@@ -60,10 +60,10 @@ export const LogoTab: React.FC<LogoTabProps> = ({
         if (picked) {
           onUploadCustomPng(picked);
         }
-        return;
       } catch {
-        // Fallback to standard input
+        // Ignore if cancelled or unavailable
       }
+      return;
     }
     fileInputRef.current?.click();
   };

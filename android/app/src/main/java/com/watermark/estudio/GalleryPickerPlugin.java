@@ -1,6 +1,7 @@
 package com.watermark.estudio;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -43,28 +44,69 @@ public class GalleryPickerPlugin extends Plugin {
             : MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
         String mime = isVideo ? "video/*" : "image/*";
 
+        // Launch ACTION_PICK directly (WITHOUT Intent.createChooser and WITHOUT ACTION_GET_CONTENT)
+        // so Android shows Photos/Gallery apps with the "Always / Just once" default option.
         Intent pickIntent = new Intent(Intent.ACTION_PICK);
         pickIntent.setDataAndType(collection, mime);
         pickIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
-        Intent launchIntent;
-        if (pickIntent.resolveActivity(getContext().getPackageManager()) != null) {
-            String chooserTitle = isVideo
-                ? "Elegir video"
-                : "Elegir foto";
-            launchIntent = Intent.createChooser(pickIntent, chooserTitle);
-        } else {
-            Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
-            fallback.addCategory(Intent.CATEGORY_OPENABLE);
-            fallback.setType(mime);
-            fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            launchIntent = fallback;
-        }
-
         try {
-            startActivityForResult(call, launchIntent, "onPickResult");
+            startActivityForResult(call, pickIntent, "onPickResult");
+            return;
+        } catch (ActivityNotFoundException ignored) {
+            // Try ACTION_PICK with mime only
         } catch (Exception e) {
             call.reject("PICK_LAUNCH_FAILED: " + e.getMessage(), e);
+            return;
+        }
+
+        Intent mimeOnlyPick = new Intent(Intent.ACTION_PICK);
+        mimeOnlyPick.setType(mime);
+        mimeOnlyPick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivityForResult(call, mimeOnlyPick, "onPickResult");
+            return;
+        } catch (ActivityNotFoundException ignored) {
+            // Fall through to Android 13+ system photo picker
+        } catch (Exception e) {
+            call.reject("PICK_LAUNCH_FAILED: " + e.getMessage(), e);
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Intent photoPicker = new Intent(MediaStore.ACTION_PICK_IMAGES);
+            photoPicker.setType(mime);
+            try {
+                startActivityForResult(call, photoPicker, "onPickResult");
+                return;
+            } catch (Exception e) {
+                call.reject("NO_GALLERY_APP: " + e.getMessage(), e);
+                return;
+            }
+        }
+
+        call.reject("NO_GALLERY_APP");
+    }
+
+    private void resolveOnUi(PluginCall call, JSObject data) {
+        Activity activity = getActivity();
+        if (activity != null) {
+            activity.runOnUiThread(() -> call.resolve(data));
+        } else {
+            call.resolve(data);
+        }
+    }
+
+    private void rejectOnUi(PluginCall call, String msg, Exception e) {
+        Activity activity = getActivity();
+        if (activity != null) {
+            activity.runOnUiThread(() -> {
+                if (e != null) call.reject(msg, e);
+                else call.reject(msg);
+            });
+        } else {
+            if (e != null) call.reject(msg, e);
+            else call.reject(msg);
         }
     }
 
@@ -140,7 +182,7 @@ public class GalleryPickerPlugin extends Plugin {
                 File outFile = new File(cacheDir, "picked_" + System.currentTimeMillis() + safeExt);
                 try (InputStream in = resolver.openInputStream(pickedUri); OutputStream out = new FileOutputStream(outFile)) {
                     if (in == null) {
-                        call.reject("OPEN_FAILED");
+                        rejectOnUi(call, "OPEN_FAILED", null);
                         return;
                     }
                     byte[] buffer = new byte[32768];
@@ -157,9 +199,9 @@ public class GalleryPickerPlugin extends Plugin {
                 ret.put("name", displayName);
                 ret.put("mimeType", mimeType);
                 ret.put("size", outFile.length());
-                call.resolve(ret);
+                resolveOnUi(call, ret);
             } catch (Exception e) {
-                call.reject("READ_ERROR: " + e.getMessage(), e);
+                rejectOnUi(call, "READ_ERROR: " + e.getMessage(), e);
             }
         });
     }
@@ -181,7 +223,7 @@ public class GalleryPickerPlugin extends Plugin {
                 String cleanPath = srcUri.getPath() != null ? srcUri.getPath() : filePath;
                 File srcFile = new File(cleanPath);
                 if (!srcFile.exists()) {
-                    call.reject("Source file does not exist");
+                    rejectOnUi(call, "Source file does not exist", null);
                     return;
                 }
 
@@ -204,13 +246,13 @@ public class GalleryPickerPlugin extends Plugin {
 
                     Uri itemUri = resolver.insert(collection, values);
                     if (itemUri == null) {
-                        call.reject("MediaStore insert failed");
+                        rejectOnUi(call, "MediaStore insert failed", null);
                         return;
                     }
 
                     try (InputStream in = new FileInputStream(srcFile); OutputStream out = resolver.openOutputStream(itemUri)) {
                         if (out == null) {
-                            call.reject("MediaStore stream failed");
+                            rejectOnUi(call, "MediaStore stream failed", null);
                             return;
                         }
                         byte[] buffer = new byte[32768];
@@ -228,7 +270,7 @@ public class GalleryPickerPlugin extends Plugin {
                     JSObject res = new JSObject();
                     res.put("saved", true);
                     res.put("album", isVideo ? "Movies/Watermark" : "Pictures/Watermark");
-                    call.resolve(res);
+                    resolveOnUi(call, res);
                 } else {
                     File dir = new File(
                         Environment.getExternalStoragePublicDirectory(
@@ -259,10 +301,10 @@ public class GalleryPickerPlugin extends Plugin {
                     JSObject res = new JSObject();
                     res.put("saved", true);
                     res.put("album", isVideo ? "Movies/Watermark" : "Pictures/Watermark");
-                    call.resolve(res);
+                    resolveOnUi(call, res);
                 }
             } catch (Exception e) {
-                call.reject("SAVE_ERROR: " + e.getMessage(), e);
+                rejectOnUi(call, "SAVE_ERROR: " + e.getMessage(), e);
             }
         });
     }

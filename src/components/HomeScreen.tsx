@@ -53,13 +53,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         return;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        if (msg.includes('PICK_LAUNCH_FAILED')) {
-          if (mode === 'photo') photoInputRef.current?.click();
-          else if (mode === 'motion_photo') motionInputRef.current?.click();
-          else videoInputRef.current?.click();
-          return;
+        if (msg.includes('NO_GALLERY_APP')) {
+          setPickError('No se encontró una aplicación de Fotos o Galería en el dispositivo.');
+        } else {
+          setPickError('No se pudo abrir la foto seleccionada. Intenta con otra.');
         }
-        setPickError('No se pudo abrir la foto seleccionada. Intenta con otra.');
         return;
       } finally {
         setIsPicking(false);
