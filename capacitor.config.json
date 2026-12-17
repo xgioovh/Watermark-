@@ -1,0 +1,9 @@
+{
+  "appId": "com.watermark.estudio",
+  "appName": "Watermark",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#111214"
+  }
+}

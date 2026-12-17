@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Watermark</string>
+    <string name="title_activity_main">Watermark</string>
+    <string name="package_name">com.watermark.estudio</string>
+    <string name="custom_url_scheme">com.watermark.estudio</string>
+</resources>

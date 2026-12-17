@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import {
   ArrowLeft,
   Bookmark,
@@ -135,6 +138,19 @@ function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function blobToBase64Data(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = typeof reader.result === 'string' ? reader.result : '';
+      const idx = res.indexOf(',');
+      resolve(idx >= 0 ? res.slice(idx + 1) : res);
+    };
+    reader.onerror = () => reject(new Error('Error leyendo archivo para exportar'));
+    reader.readAsDataURL(blob);
+  });
 }
 
 export default function App() {
@@ -710,7 +726,51 @@ export default function App() {
 
       const fileObj = new File([outBlob], outName, { type: outBlob.type });
 
-      if (
+      if (Capacitor.isNativePlatform()) {
+        const base64Data = await blobToBase64Data(outBlob);
+        if (exportAction === 'share') {
+          await Filesystem.writeFile({
+            path: outName,
+            data: base64Data,
+            directory: Directory.Cache,
+            recursive: true,
+          });
+          const uriRes = await Filesystem.getUri({
+            path: outName,
+            directory: Directory.Cache,
+          });
+          await Share.share({
+            title: outName,
+            files: [uriRes.uri],
+          });
+        } else {
+          try {
+            await Filesystem.requestPermissions();
+            await Filesystem.writeFile({
+              path: `Watermark/${outName}`,
+              data: base64Data,
+              directory: Directory.Documents,
+              recursive: true,
+            });
+            typeLabel = `${typeLabel} · Guardado en Documentos/Watermark`;
+          } catch {
+            await Filesystem.writeFile({
+              path: outName,
+              data: base64Data,
+              directory: Directory.Cache,
+              recursive: true,
+            });
+            const uriRes = await Filesystem.getUri({
+              path: outName,
+              directory: Directory.Cache,
+            });
+            await Share.share({
+              title: outName,
+              files: [uriRes.uri],
+            });
+          }
+        }
+      } else if (
         exportAction === 'share' &&
         typeof navigator !== 'undefined' &&
         navigator.canShare?.({ files: [fileObj] })
