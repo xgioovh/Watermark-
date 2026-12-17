@@ -4,16 +4,11 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import {
   ArrowLeft,
-  Bookmark,
-  Download,
   Moon,
-  Share2,
-  SlidersHorizontal,
-  Sparkles,
   Sun,
 } from 'lucide-react';
 import { DatosTab } from './components/DatosTab';
-import { EstilosTab, ToggleSwitch } from './components/EstilosTab';
+import { EstilosTab } from './components/EstilosTab';
 import { ExportOutputMode, ExportSheet } from './components/ExportSheet';
 import { HomeScreen } from './components/HomeScreen';
 import { LogoTab } from './components/LogoTab';
@@ -22,11 +17,9 @@ import {
   DynamicPalette,
   EquipmentProfile,
   ExportQuality,
-  FavoritePreset,
   LoadedMedia,
   LogoConfig,
   MediaKind,
-  SavedUserPreferences,
   WatermarkData,
   WatermarkStyleConfig,
 } from './types/watermark';
@@ -41,17 +34,11 @@ import {
 import { parseMotionPhoto } from './utils/motionPhoto';
 import { saveExportToNativeGallery } from './utils/nativeGallery';
 import { DEFAULT_PALETTE, extractPaletteFromCanvas } from './utils/palette';
-import { buildModelLabel, getFontLabel, getStyleLabel } from './utils/renderer';
 import {
-  clearUserPreferences,
   loadEquipmentProfiles,
-  loadFavorites,
   loadThemePreference,
-  loadUserPreferences,
   saveEquipmentProfiles,
-  saveFavorites,
   saveThemePreference,
-  saveUserPreferences,
 } from './utils/storage';
 import {
   captureVideoFrameAt,
@@ -160,39 +147,13 @@ export default function App() {
   const [isLoadingFile, setIsLoadingFile] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [savedPrefs, setSavedPrefs] = useState<SavedUserPreferences | null>(() =>
-    loadUserPreferences()
-  );
   const [activeTab, setActiveTab] = useState<EditorTab>('estilos');
-  const [style, setStyle] = useState<WatermarkStyleConfig>(() =>
-    savedPrefs ? { ...INITIAL_STYLE, ...savedPrefs.style } : INITIAL_STYLE
-  );
-  const [logo, setLogo] = useState<LogoConfig>(() =>
-    savedPrefs ? { ...INITIAL_LOGO, ...savedPrefs.logo } : INITIAL_LOGO
-  );
-  const [data, setData] = useState<WatermarkData>(() => {
-    const def = makeDefaultData();
-    if (!savedPrefs) return def;
-    return {
-      ...def,
-      make: savedPrefs.deviceMake,
-      model: savedPrefs.deviceModel || def.model,
-      showMake: savedPrefs.showMake,
-      showModel: savedPrefs.showModel,
-    };
-  });
+  const [style, setStyle] = useState<WatermarkStyleConfig>(INITIAL_STYLE);
+  const [logo, setLogo] = useState<LogoConfig>(INITIAL_LOGO);
+  const [data, setData] = useState<WatermarkData>(() => makeDefaultData());
   const [customLogoImg, setCustomLogoImg] = useState<HTMLImageElement | null>(null);
 
-  const [favorites, setFavorites] = useState<FavoritePreset[]>(() => loadFavorites());
-  const [activeFavoriteId, setActiveFavoriteId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<EquipmentProfile[]>(() => loadEquipmentProfiles());
-
-  const [showSaveFavModal, setShowSaveFavModal] = useState(false);
-  const [favNameInput, setFavNameInput] = useState('');
-  const [showPrefsModal, setShowPrefsModal] = useState(false);
-  const [overrideExifModel, setOverrideExifModel] = useState<boolean>(
-    () => savedPrefs?.overrideExifModel ?? true
-  );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Export state
@@ -209,6 +170,24 @@ export default function App() {
   } | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  // Block accidental long-press copy / context menu outside text inputs
+  useEffect(() => {
+    const preventNonInputContextMenu = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+    };
+    document.addEventListener('contextmenu', preventNonInputContextMenu);
+    return () => document.removeEventListener('contextmenu', preventNonInputContextMenu);
+  }, []);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -292,56 +271,6 @@ export default function App() {
     setLoadError(null);
   };
 
-  const applyFavoriteToCurrentState = useCallback(
-    (fav: FavoritePreset, mergeOverData?: WatermarkData) => {
-      setStyle({ ...INITIAL_STYLE, ...fav.style });
-      setLogo({ ...INITIAL_LOGO, ...fav.logo });
-      if (mergeOverData) {
-        setData({
-          ...mergeOverData,
-          make: fav.dataSnapshot.make || mergeOverData.make,
-          showMake: fav.dataSnapshot.showMake,
-          model: fav.dataSnapshot.model || mergeOverData.model,
-          showModel: fav.dataSnapshot.showModel,
-          focalLength: fav.dataSnapshot.focalLength || mergeOverData.focalLength,
-          showFocal: fav.dataSnapshot.showFocal,
-          showAperture: fav.dataSnapshot.showAperture,
-          showShutter: fav.dataSnapshot.showShutter,
-          showIso: fav.dataSnapshot.showIso,
-          tag: fav.dataSnapshot.tag,
-          showTag: fav.dataSnapshot.showTag,
-          phrase: fav.dataSnapshot.phrase,
-          showPhrase: fav.dataSnapshot.showPhrase,
-          dateFormat: fav.dataSnapshot.dateFormat,
-          showDate: fav.dataSnapshot.showDate,
-          showLocation: fav.dataSnapshot.showLocation,
-          showGps: fav.dataSnapshot.showGps,
-        });
-      }
-    },
-    []
-  );
-
-  const mergeSavedPrefsIntoData = useCallback(
-    (baseData: WatermarkData, prefs: SavedUserPreferences | null): WatermarkData => {
-      if (!prefs) return baseData;
-      return {
-        ...baseData,
-        make:
-          prefs.overrideExifModel || (!baseData.make && !baseData.model)
-            ? prefs.deviceMake
-            : baseData.make,
-        model:
-          prefs.overrideExifModel || !baseData.model || baseData.model === 'Mi Cámara'
-            ? prefs.deviceModel || baseData.model
-            : baseData.model,
-        showMake: prefs.showMake,
-        showModel: prefs.showModel,
-      };
-    },
-    []
-  );
-
   const handleSelectFile = async (file: File, requestedMode: MediaKind) => {
     setIsLoadingFile(true);
     setLoadError(null);
@@ -390,13 +319,7 @@ export default function App() {
         setMedia(loaded);
         setExportMode('motion_photo');
         setExportQuality('original');
-
-        const activeFav = favorites.find((f) => f.id === activeFavoriteId);
-        if (activeFav) {
-          applyFavoriteToCurrentState(activeFav, baseData);
-        } else {
-          setData(mergeSavedPrefsIntoData(baseData, savedPrefs));
-        }
+        setData(baseData);
       } else {
         // Photo or Motion Photo
         const buf = await file.arrayBuffer();
@@ -498,13 +421,7 @@ export default function App() {
         setMedia(loaded);
         setExportMode(kind === 'motion_photo' ? 'motion_photo' : 'photo_jpeg');
         setExportQuality('original');
-
-        const activeFav = favorites.find((f) => f.id === activeFavoriteId);
-        if (activeFav) {
-          applyFavoriteToCurrentState(activeFav, baseData);
-        } else {
-          setData(mergeSavedPrefsIntoData(baseData, savedPrefs));
-        }
+        setData(baseData);
       }
       setActiveTab('estilos');
     } catch (err) {
@@ -566,73 +483,6 @@ export default function App() {
     } catch {
       // Ignore rapid scrub failure
     }
-  };
-
-  const handleSaveFavorite = (name: string) => {
-    const preset: FavoritePreset = {
-      id: `fav_${Date.now()}`,
-      name,
-      createdAt: Date.now(),
-      style: { ...style },
-      logo: { ...logo },
-      dataSnapshot: {
-        make: data.make,
-        showMake: data.showMake,
-        model: data.model,
-        showModel: data.showModel,
-        focalLength: data.focalLength,
-        showFocal: data.showFocal,
-        showAperture: data.showAperture,
-        showShutter: data.showShutter,
-        showIso: data.showIso,
-        tag: data.tag,
-        showTag: data.showTag,
-        phrase: data.phrase,
-        showPhrase: data.showPhrase,
-        dateFormat: data.dateFormat,
-        showDate: data.showDate,
-        showLocation: data.showLocation,
-        showGps: data.showGps,
-      },
-    };
-    const next = [preset, ...favorites];
-    setFavorites(next);
-    saveFavorites(next);
-    setActiveFavoriteId(preset.id);
-    setShowSaveFavModal(false);
-    setFavNameInput('');
-    triggerHaptic(12);
-    setToastMsg(`Favorito "${name}" guardado`);
-  };
-
-  const handleSaveUserPreferences = () => {
-    const prefs: SavedUserPreferences = {
-      savedAt: Date.now(),
-      deviceMake: data.make,
-      deviceModel: data.model,
-      showMake: data.showMake,
-      showModel: data.showModel,
-      overrideExifModel,
-      style: { ...style },
-      logo: { ...logo },
-    };
-    const ok = saveUserPreferences(prefs);
-    if (ok) {
-      setSavedPrefs(prefs);
-      setShowPrefsModal(false);
-      triggerHaptic(12);
-      setToastMsg('Preferencias guardadas (dispositivo, logo, fuente y color)');
-    } else {
-      setToastMsg('No se pudieron guardar las preferencias');
-    }
-  };
-
-  const handleClearUserPreferences = () => {
-    clearUserPreferences();
-    setSavedPrefs(null);
-    setShowPrefsModal(false);
-    triggerHaptic(8);
-    setToastMsg('Preferencias predeterminadas restablecidas');
   };
 
   const openExportSheet = (action: 'save' | 'share') => {
@@ -841,26 +691,6 @@ export default function App() {
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           onSelectFile={handleSelectFile}
-          favorites={favorites}
-          activeFavoriteId={activeFavoriteId}
-          onApplyFavorite={(fav) => {
-            setActiveFavoriteId(fav.id);
-            applyFavoriteToCurrentState(fav);
-            setToastMsg(`Favorito "${fav.name}" seleccionado para tu próxima foto`);
-          }}
-          onRenameFavorite={(id, name) => {
-            const next = favorites.map((f) => (f.id === id ? { ...f, name } : f));
-            setFavorites(next);
-            saveFavorites(next);
-          }}
-          onDeleteFavorite={(id) => {
-            const next = favorites.filter((f) => f.id !== id);
-            setFavorites(next);
-            saveFavorites(next);
-            if (activeFavoriteId === id) setActiveFavoriteId(null);
-          }}
-          savedPrefs={savedPrefs}
-          onClearPrefs={handleClearUserPreferences}
           isLoadingFile={isLoadingFile}
           errorMsg={loadError}
         />
@@ -870,8 +700,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#111214] text-[#17191C] dark:text-[#F3F4F6] transition-colors duration-200">
-      {/* Editor Top Bar */}
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#111214] text-[#17191C] dark:text-[#F3F4F6] transition-colors duration-200 select-none">
+      {/* Minimalist Editor Top Bar */}
       <header className="sticky top-0 z-30 bg-[#FAF9F6]/85 dark:bg-[#111214]/85 liquid-surface border-b border-black/[0.06] dark:border-white/[0.07]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <button
@@ -883,79 +713,22 @@ export default function App() {
             <ArrowLeft className="w-5 h-5" />
           </button>
 
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-sm font-bold tracking-tight truncate">
-              Watermark
-            </span>
-          </div>
+          <span className="text-sm font-semibold tracking-tight truncate">
+            Watermark
+          </span>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Quality / Motion indicator chip */}
-            <button
-              type="button"
-              onClick={() => openExportSheet('save')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-black/[0.1] dark:border-white/[0.14] bg-white/80 dark:bg-white/[0.06] cursor-pointer"
-            >
-              {media.kind === 'motion_photo' || media.kind === 'video' ? (
-                <>
-                  <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--wm-accent)' }} />
-                  <span>{media.kind === 'motion_photo' ? 'Movimiento' : 'Video'}</span>
-                </>
-              ) : (
-                <span>
-                  {exportQuality === 'original'
-                    ? 'Original'
-                    : exportQuality === 'high'
-                    ? 'Alta'
-                    : 'Ligera'}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(8);
-                setShowPrefsModal(true);
-              }}
-              aria-label="Guardar preferencias"
-              title="Guardar preferencias"
-              className="min-h-[42px] min-w-[42px] rounded-full flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer relative"
-            >
-              <SlidersHorizontal className="w-4.5 h-4.5" />
-              {savedPrefs && (
-                <span
-                  className="absolute top-2 right-2 w-2 h-2 rounded-full"
-                  style={{ backgroundColor: 'var(--wm-accent)' }}
-                />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(8);
-                setShowSaveFavModal(true);
-              }}
-              aria-label="Guardar en favoritos"
-              className="min-h-[42px] min-w-[42px] rounded-full flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
-            >
-              <Bookmark className="w-4.5 h-4.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-              aria-label="Cambiar tema"
-              className="min-h-[42px] min-w-[42px] rounded-full flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4.5 h-4.5 text-amber-300" />
-              ) : (
-                <Moon className="w-4.5 h-4.5" />
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            aria-label="Cambiar tema"
+            className="min-h-[44px] min-w-[44px] -mr-2 rounded-full flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-4.5 h-4.5 text-amber-300" />
+            ) : (
+              <Moon className="w-4.5 h-4.5" />
+            )}
+          </button>
         </div>
       </header>
 
@@ -1088,219 +861,53 @@ export default function App() {
             )}
           </div>
 
-          {/* Desktop Fixed Action Buttons */}
-          <div className="hidden lg:grid grid-cols-2 gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => openExportSheet('save')}
-              className="min-h-[48px] rounded-full border border-black/15 dark:border-white/15 bg-white/80 dark:bg-white/[0.05] text-sm font-semibold flex items-center justify-center gap-2 hover:bg-black/[0.04] dark:hover:bg-white/[0.09] transition-colors cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-              <span>Guardar</span>
-            </button>
+          {/* Desktop Simple Minimalist Action Buttons */}
+          <div className="hidden lg:grid grid-cols-2 gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => openExportSheet('share')}
-              className="min-h-[48px] rounded-full text-sm font-semibold flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
+              className="min-h-[46px] rounded-xl bg-black/[0.045] dark:bg-white/[0.06] text-sm font-medium flex items-center justify-center hover:bg-black/[0.08] dark:hover:bg-white/[0.1] transition-colors cursor-pointer"
+            >
+              Compartir
+            </button>
+            <button
+              type="button"
+              onClick={() => openExportSheet('save')}
+              className="min-h-[46px] rounded-xl text-sm font-semibold flex items-center justify-center hover:opacity-95 transition-opacity cursor-pointer"
               style={{
                 backgroundColor: 'var(--wm-accent)',
                 color: 'var(--wm-accent-ink)',
               }}
             >
-              <Share2 className="w-4 h-4" />
-              <span>Compartir</span>
+              Guardar
             </button>
           </div>
         </section>
       </main>
 
-      {/* Mobile Fixed Bottom Action Bar (Guardar & Compartir) */}
+      {/* Mobile Fixed Minimalist Action Bar */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#FAF9F6]/90 dark:bg-[#111214]/90 liquid-surface border-t border-black/[0.06] dark:border-white/[0.08] px-4 py-3">
-        <div className="max-w-md mx-auto grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => openExportSheet('save')}
-            className="min-h-[46px] rounded-full border border-black/15 dark:border-white/15 bg-white/80 dark:bg-white/[0.06] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Download className="w-4 h-4" />
-            <span>Guardar</span>
-          </button>
+        <div className="max-w-md mx-auto grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => openExportSheet('share')}
-            className="min-h-[46px] rounded-full text-sm font-semibold flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+            className="min-h-[44px] rounded-xl bg-black/[0.045] dark:bg-white/[0.06] text-sm font-medium flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
+          >
+            Compartir
+          </button>
+          <button
+            type="button"
+            onClick={() => openExportSheet('save')}
+            className="min-h-[44px] rounded-xl text-sm font-semibold flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
             style={{
               backgroundColor: 'var(--wm-accent)',
               color: 'var(--wm-accent-ink)',
             }}
           >
-            <Share2 className="w-4 h-4" />
-            <span>Compartir</span>
+            Guardar
           </button>
         </div>
       </div>
-
-      {/* Save Favorite Modal */}
-      {showSaveFavModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-          onClick={() => setShowSaveFavModal(false)}
-        >
-          <form
-            className="w-full max-w-sm rounded-3xl bg-[#FAF9F6] dark:bg-[#191B1F] border border-black/10 dark:border-white/10 p-5 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSaveFavorite(favNameInput.trim() || 'Mi estilo');
-            }}
-          >
-            <h3 className="text-base font-bold mb-1">Guardar en Favoritos</h3>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-3">
-              Guarda el estilo, parámetros visibles y sello actual en tu dispositivo.
-            </p>
-            <input
-              type="text"
-              autoFocus
-              value={favNameInput}
-              onChange={(e) => setFavNameInput(e.target.value)}
-              placeholder="Ej. Glass nocturno"
-              className="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-black/[0.05] dark:bg-white/[0.07] outline-none mb-4"
-            />
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => setShowSaveFavModal(false)}
-                className="min-h-[42px] rounded-full border border-black/15 dark:border-white/15 text-xs font-semibold cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                className="min-h-[42px] rounded-full text-xs font-semibold cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--wm-accent)',
-                  color: 'var(--wm-accent-ink)',
-                }}
-              >
-                Guardar
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Save Preferences Modal */}
-      {showPrefsModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-          onClick={() => setShowPrefsModal(false)}
-        >
-          <div
-            className="w-full max-w-sm rounded-3xl bg-[#FAF9F6] dark:bg-[#191B1F] border border-black/10 dark:border-white/10 p-5 shadow-2xl flex flex-col gap-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div>
-              <h3 className="text-base font-bold">Guardar preferencias</h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                Se recordará el nombre del dispositivo, logo, tipo de letra y colores al volver a abrir la app o elegir otra foto.
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-black/[0.04] dark:bg-white/[0.05] p-3.5 flex flex-col gap-2 text-xs">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-neutral-500 dark:text-neutral-400">Dispositivo</span>
-                <span className="font-semibold truncate max-w-[190px]">
-                  {buildModelLabel(data) || 'Sin nombre'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-neutral-500 dark:text-neutral-400">Estilo y fuente</span>
-                <span className="font-semibold truncate">
-                  {getStyleLabel(style.styleId)} · {getFontLabel(style.fontFamily)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-neutral-500 dark:text-neutral-400">Logo</span>
-                <span className="font-semibold truncate max-w-[190px]">
-                  {logo.position === 'hidden'
-                    ? 'Oculto'
-                    : logo.sourceType === 'text_only'
-                    ? logo.stampText || 'Texto'
-                    : logo.sourceType === 'custom_png'
-                    ? 'PNG importado'
-                    : PRESET_LOGOS.find((p) => p.id === logo.presetId)?.label || 'Logo'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-neutral-500 dark:text-neutral-400">Colores</span>
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25"
-                    style={{ backgroundColor: style.watermarkColor || '#FFFFFF' }}
-                    title="Color de marca de agua"
-                  />
-                  <span
-                    className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25"
-                    style={{ backgroundColor: style.accentColor }}
-                    title="Color de acento"
-                  />
-                  {logo.monochromeCustomPng && (
-                    <span
-                      className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25"
-                      style={{ backgroundColor: logo.color }}
-                      title="Color del logo"
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 px-1">
-              <div>
-                <div className="text-xs font-medium">Usar siempre este dispositivo</div>
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  Mantiene tu nombre aunque la foto tenga EXIF
-                </div>
-              </div>
-              <ToggleSwitch
-                checked={overrideExifModel}
-                onChange={(v) => setOverrideExifModel(v)}
-                ariaLabel="Usar siempre este nombre de dispositivo sobre el EXIF"
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              {savedPrefs && (
-                <button
-                  type="button"
-                  onClick={handleClearUserPreferences}
-                  className="min-h-[42px] px-3.5 rounded-full border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-semibold cursor-pointer"
-                >
-                  Restablecer
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setShowPrefsModal(false)}
-                className="flex-1 min-h-[42px] rounded-full border border-black/15 dark:border-white/15 text-xs font-semibold cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveUserPreferences}
-                className="flex-1 min-h-[42px] rounded-full text-xs font-semibold cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--wm-accent)',
-                  color: 'var(--wm-accent-ink)',
-                }}
-              >
-                Guardar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Export Sheet */}
       <ExportSheet
