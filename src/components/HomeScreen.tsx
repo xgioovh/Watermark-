@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Camera, Clapperboard, Moon, Sparkles, Sun } from 'lucide-react';
 import { MediaKind } from '../types/watermark';
@@ -23,27 +23,46 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const photoInputRef = useRef<HTMLInputElement>(null);
   const motionInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
+  const [isPicking, setIsPicking] = useState(false);
+  const [pickError, setPickError] = useState<string | null>(null);
+
+  const busy = isLoadingFile || isPicking;
+  const visibleError = pickError || errorMsg;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, mode: MediaKind) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (file) {
+      setPickError(null);
       triggerHaptic(12);
       onSelectFile(file, mode);
     }
   };
 
   const handleOpenPicker = async (mode: MediaKind) => {
+    if (busy) return;
+    setPickError(null);
     triggerHaptic(8);
     if (Capacitor.isNativePlatform()) {
+      setIsPicking(true);
       try {
         const picked = await pickMediaFromNativeGallery(mode);
         if (picked) {
           onSelectFile(picked, mode);
         }
         return;
-      } catch {
-        // Fallback to standard picker if native chooser fails
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (msg.includes('PICK_LAUNCH_FAILED')) {
+          if (mode === 'photo') photoInputRef.current?.click();
+          else if (mode === 'motion_photo') motionInputRef.current?.click();
+          else videoInputRef.current?.click();
+          return;
+        }
+        setPickError('No se pudo abrir la foto seleccionada. Intenta con otra.');
+        return;
+      } finally {
+        setIsPicking(false);
       }
     }
     if (mode === 'photo') photoInputRef.current?.click();
@@ -105,19 +124,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             Elige un archivo
           </h1>
 
-          {errorMsg && (
+          {visibleError && (
             <div
               role="alert"
               className="mb-5 px-4 py-3 rounded-xl bg-red-500/10 text-red-700 dark:text-red-300 text-xs"
             >
-              {errorMsg}
+              {visibleError}
             </div>
           )}
 
-          {isLoadingFile && (
+          {busy && (
             <div className="mb-5 px-4 py-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] text-xs flex items-center gap-3">
               <span className="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" />
-              <span>Abriendo galería...</span>
+              <span>Abriendo archivo...</span>
             </div>
           )}
 
@@ -125,9 +144,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             <button
               type="button"
-              disabled={isLoadingFile}
+              disabled={busy}
               onClick={() => handleOpenPicker('photo')}
-              className="col-span-2 md:col-span-1 min-h-[136px] md:min-h-[168px] rounded-2xl bg-white/80 dark:bg-white/[0.035] border border-black/[0.07] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/20 active:scale-[0.985] transition-all flex flex-col items-center justify-center gap-3 p-6 cursor-pointer"
+              className="col-span-2 md:col-span-1 min-h-[136px] md:min-h-[168px] rounded-2xl bg-white/80 dark:bg-white/[0.035] border border-black/[0.07] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/20 active:scale-[0.985] transition-all flex flex-col items-center justify-center gap-3 p-6 cursor-pointer disabled:opacity-60"
             >
               <Camera className="w-7 h-7 stroke-[1.6]" style={{ color: 'var(--wm-accent)' }} />
               <span className="text-base font-semibold tracking-tight">Foto</span>
@@ -135,9 +154,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             <button
               type="button"
-              disabled={isLoadingFile}
+              disabled={busy}
               onClick={() => handleOpenPicker('motion_photo')}
-              className="min-h-[116px] md:min-h-[168px] rounded-2xl bg-white/60 dark:bg-white/[0.025] border border-black/[0.06] dark:border-white/[0.07] hover:border-black/20 dark:hover:border-white/20 active:scale-[0.985] transition-all flex flex-col items-center justify-center gap-2.5 p-5 cursor-pointer"
+              className="min-h-[116px] md:min-h-[168px] rounded-2xl bg-white/60 dark:bg-white/[0.025] border border-black/[0.06] dark:border-white/[0.07] hover:border-black/20 dark:hover:border-white/20 active:scale-[0.985] transition-all flex flex-col items-center justify-center gap-2.5 p-5 cursor-pointer disabled:opacity-60"
             >
               <Sparkles className="w-6 h-6 stroke-[1.6] text-neutral-600 dark:text-neutral-300" />
               <span className="text-sm font-medium tracking-tight">Movimiento</span>
@@ -145,9 +164,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             <button
               type="button"
-              disabled={isLoadingFile}
+              disabled={busy}
               onClick={() => handleOpenPicker('video')}
-              className="min-h-[116px] md:min-h-[168px] rounded-2xl bg-white/60 dark:bg-white/[0.025] border border-black/[0.06] dark:border-white/[0.07] hover:border-black/20 dark:hover:border-white/20 active:scale-[0.985] transition-all flex flex-col items-center justify-center gap-2.5 p-5 cursor-pointer"
+              className="min-h-[116px] md:min-h-[168px] rounded-2xl bg-white/60 dark:bg-white/[0.025] border border-black/[0.06] dark:border-white/[0.07] hover:border-black/20 dark:hover:border-white/20 active:scale-[0.985] transition-all flex flex-col items-center justify-center gap-2.5 p-5 cursor-pointer disabled:opacity-60"
             >
               <Clapperboard className="w-6 h-6 stroke-[1.6] text-neutral-600 dark:text-neutral-300" />
               <span className="text-sm font-medium tracking-tight">Video</span>

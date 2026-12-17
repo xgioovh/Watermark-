@@ -1,8 +1,10 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
 import { MediaKind } from '../types/watermark';
 
 interface PickedMediaResult {
   path: string;
+  cacheName?: string;
   name: string;
   mimeType: string;
   size: number;
@@ -19,15 +21,55 @@ interface GalleryPickerPluginInterface {
 
 const GalleryPicker = registerPlugin<GalleryPickerPluginInterface>('GalleryPicker');
 
+function base64ToUint8Array(base64: string): Uint8Array {
+  const clean = base64.includes(',') ? base64.split(',')[1] : base64;
+  const bin = atob(clean);
+  const len = bin.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return bytes;
+}
+
 export async function pickMediaFromNativeGallery(mode: MediaKind): Promise<File | null> {
   if (!Capacitor.isNativePlatform()) return null;
   try {
     const res = await GalleryPicker.pickMedia({ mode });
+    const fallbackMime =
+      res.mimeType || (mode === 'video' ? 'video/mp4' : 'image/jpeg');
     const fileUrl = Capacitor.convertFileSrc(res.path);
-    const response = await fetch(fileUrl);
-    const blob = await response.blob();
+
+    let blob: Blob | null = null;
+    try {
+      const response = await fetch(fileUrl);
+      if (response.ok) {
+        blob = await response.blob();
+      }
+    } catch {
+      blob = null;
+    }
+
+    if (!blob || blob.size === 0) {
+      const readRes = res.cacheName
+        ? await Filesystem.readFile({ path: res.cacheName, directory: Directory.Cache })
+        : await Filesystem.readFile({
+            path: res.path.startsWith('file://') ? res.path : `file://${res.path}`,
+          });
+      if (typeof readRes.data === 'string') {
+        const bytes = base64ToUint8Array(readRes.data);
+        blob = new Blob([bytes.buffer as ArrayBuffer], { type: fallbackMime });
+      } else if (readRes.data instanceof Blob) {
+        blob = readRes.data;
+      }
+    }
+
+    if (!blob || blob.size === 0) {
+      throw new Error('No se pudo leer el archivo seleccionado');
+    }
+
     return new File([blob], res.name || 'media', {
-      type: res.mimeType || blob.type || (mode === 'video' ? 'video/mp4' : 'image/jpeg'),
+      type: res.mimeType || blob.type || fallbackMime,
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
