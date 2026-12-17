@@ -1,0 +1,6 @@
+{
+  "name": "Watermark",
+  "description": "Editor minimalista local para agregar marcos y marcas de agua de cámara fotográfica en fotos, fotos en movimiento y videos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
