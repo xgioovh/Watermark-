@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { Eraser, Plus, Type } from 'lucide-react';
 import {
   DynamicPalette,
@@ -10,6 +11,7 @@ import {
 } from '../types/watermark';
 import { triggerHaptic } from '../utils/haptics';
 import { getProcessedPresetLogo, PRESET_LOGOS } from '../utils/logoTools';
+import { pickMediaFromNativeGallery } from '../utils/nativeGallery';
 import { SliderRow, ToggleSwitch } from './EstilosTab';
 
 interface LogoTabProps {
@@ -50,6 +52,22 @@ export const LogoTab: React.FC<LogoTabProps> = ({
     };
   }, []);
 
+  const handleOpenPngPicker = async () => {
+    triggerHaptic(8);
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const picked = await pickMediaFromNativeGallery('photo');
+        if (picked) {
+          onUploadCustomPng(picked);
+        }
+        return;
+      } catch {
+        // Fallback to standard input
+      }
+    }
+    fileInputRef.current?.click();
+  };
+
   const activeLogoUrl =
     logo.sourceType === 'custom_png' && logo.customPngDataUrl
       ? logo.customPngDataUrl
@@ -75,7 +93,7 @@ export const LogoTab: React.FC<LogoTabProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <input
         ref={fileInputRef}
         type="file"
@@ -91,11 +109,11 @@ export const LogoTab: React.FC<LogoTabProps> = ({
         }}
       />
 
-      {/* Compact Fixed Preview Box with Light/Dark Contrast Switch */}
+      {/* Compact Preview Strip */}
       <div
-        className={`sticky top-0 z-10 rounded-2xl p-4 border transition-colors flex items-center justify-between gap-3 shadow-sm ${
+        className={`rounded-2xl px-4 py-3 border transition-colors flex items-center justify-between gap-3 ${
           previewDarkBg
-            ? 'bg-[#1B1D21] text-white border-white/10'
+            ? 'bg-[#191B1F] text-white border-white/10'
             : 'bg-white text-[#17191C] border-black/10'
         }`}
       >
@@ -111,7 +129,7 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                     src={activeLogoUrl}
                     monochrome={logo.monochromeCustomPng}
                     color={logo.color}
-                    heightPx={Math.min(64, Math.round(24 * logo.size))}
+                    heightPx={Math.min(52, Math.round(22 * logo.size))}
                   />
                 </div>
               )}
@@ -121,14 +139,14 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                 logo.showDivider &&
                 logo.position !== 'no_divider' && (
                   <div
-                    className={`h-7 w-px ${
+                    className={`h-6 w-px ${
                       previewDarkBg ? 'bg-white/25' : 'bg-black/20'
                     }`}
                   />
                 )}
               {(logo.sourceType === 'text_only' || logo.showStampText) && (
                 <span
-                  className={`text-base tracking-wide truncate ${
+                  className={`text-sm tracking-wide truncate ${
                     logo.stampWeight === 'light'
                       ? 'font-normal'
                       : logo.stampWeight === 'bold'
@@ -152,19 +170,19 @@ export const LogoTab: React.FC<LogoTabProps> = ({
         <button
           type="button"
           onClick={() => setPreviewDarkBg((v) => !v)}
-          className={`px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0 border cursor-pointer ${
+          className={`px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 cursor-pointer ${
             previewDarkBg
-              ? 'bg-white/10 border-white/15 text-white'
-              : 'bg-black/5 border-black/10 text-neutral-800'
+              ? 'bg-white/10 text-white'
+              : 'bg-black/5 text-neutral-800'
           }`}
         >
-          {previewDarkBg ? 'Fondo oscuro' : 'Fondo claro'}
+          {previewDarkBg ? 'Oscuro' : 'Claro'}
         </button>
       </div>
 
-      {/* Logos Grid + Dotted "+ PNG" Button */}
-      <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#191B1F]/90 border border-black/[0.06] dark:border-white/[0.08]">
-        <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-3">
+      {/* Logos Grid */}
+      <div>
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-2.5">
           logos
         </div>
         <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
@@ -191,20 +209,15 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                     position: logo.position === 'hidden' ? 'auto' : logo.position,
                   });
                 }}
-                className={`h-14 rounded-2xl flex flex-col items-center justify-center p-2 border transition-all cursor-pointer ${
+                className={`h-13 rounded-2xl flex items-center justify-center p-2 transition-all cursor-pointer ${
                   needsDarkCell
-                    ? 'bg-[#1D1F24] border-white/10'
-                    : 'bg-black/[0.03] dark:bg-white/[0.07] border-black/[0.07] dark:border-white/[0.1]'
+                    ? 'bg-[#1D1F24]'
+                    : 'bg-black/[0.035] dark:bg-white/[0.06]'
                 } ${
                   active
-                    ? 'ring-2 ring-offset-2 dark:ring-offset-[#191B1F] border-transparent scale-[1.03]'
+                    ? 'ring-2 ring-offset-2 dark:ring-offset-[#111214] scale-[1.02]'
                     : 'hover:scale-[1.02]'
                 }`}
-                style={
-                  active
-                    ? { outlineColor: 'var(--wm-accent)' }
-                    : undefined
-                }
               >
                 <img
                   src={thumbSrc}
@@ -226,10 +239,10 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                   position: logo.position === 'hidden' ? 'auto' : logo.position,
                 })
               }
-              className={`h-14 rounded-2xl flex items-center justify-center p-2 border overflow-hidden cursor-pointer bg-black/[0.03] dark:bg-white/[0.07] ${
+              className={`h-13 rounded-2xl flex items-center justify-center p-2 overflow-hidden cursor-pointer bg-black/[0.035] dark:bg-white/[0.06] ${
                 logo.sourceType === 'custom_png'
-                  ? 'ring-2 ring-offset-2 border-transparent dark:ring-offset-[#191B1F]'
-                  : 'border-black/15 dark:border-white/15'
+                  ? 'ring-2 ring-offset-2 dark:ring-offset-[#111214]'
+                  : ''
               }`}
             >
               <img
@@ -252,10 +265,10 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                 position: logo.position === 'hidden' ? 'auto' : logo.position,
               });
             }}
-            className={`h-14 rounded-2xl border flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer ${
+            className={`h-13 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer bg-black/[0.035] dark:bg-white/[0.05] ${
               logo.sourceType === 'text_only'
-                ? 'ring-2 ring-offset-2 border-transparent dark:ring-offset-[#191B1F] bg-black/[0.04] dark:bg-white/[0.08]'
-                : 'border-black/15 dark:border-white/20 hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
+                ? 'ring-2 ring-offset-2 dark:ring-offset-[#111214]'
+                : ''
             }`}
           >
             <Type className="w-4 h-4" />
@@ -264,84 +277,37 @@ export const LogoTab: React.FC<LogoTabProps> = ({
 
           <button
             type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="h-14 rounded-2xl border border-dashed border-black/25 dark:border-white/25 flex items-center justify-center gap-1 text-xs font-semibold hover:bg-black/[0.03] dark:hover:bg-white/[0.05] cursor-pointer"
+            onClick={handleOpenPngPicker}
+            className="h-13 rounded-2xl border border-dashed border-black/20 dark:border-white/20 flex items-center justify-center gap-1 text-xs font-semibold hover:bg-black/[0.03] dark:hover:bg-white/[0.05] cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>PNG</span>
           </button>
         </div>
-
-        {/* Monochrome tint & Local Background Removal */}
-        <div className="mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-xs font-medium">Recolorear en un solo tono</span>
-            <ToggleSwitch
-              checked={logo.monochromeCustomPng}
-              onChange={(v) => onChange({ ...logo, monochromeCustomPng: v })}
-              ariaLabel="Recolorear logo en un solo tono"
-            />
-          </div>
-
-          {logo.sourceType === 'custom_png' && logo.customPngDataUrl && (
-            <>
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Eraser className="w-4 h-4 text-neutral-500" />
-                  <div>
-                    <div className="text-xs font-medium">Quitar fondo sólido</div>
-                    <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                      Respeta PNGs que ya tienen transparencia
-                    </div>
-                  </div>
-                </div>
-                <ToggleSwitch
-                  checked={logo.removeBackground}
-                  onChange={(v) => {
-                    triggerHaptic(8);
-                    onChange({ ...logo, removeBackground: v });
-                  }}
-                  ariaLabel="Quitar fondo sólido"
-                />
-              </div>
-
-              {logo.removeBackground && (
-                <SliderRow
-                  label="Tolerancia de fondo"
-                  valueLabel={`${logo.bgTolerance}`}
-                  min={5}
-                  max={90}
-                  step={1}
-                  value={logo.bgTolerance}
-                  onChange={(v) => onChange({ ...logo, bgTolerance: v })}
-                />
-              )}
-            </>
-          )}
-        </div>
       </div>
 
-      {/* Color Palette */}
-      <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#191B1F]/90 border border-black/[0.06] dark:border-white/[0.08]">
-        <div className="flex items-center justify-between mb-2.5">
-          <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-            Color del logo (tinte)
-          </span>
-          <span className="text-xs font-mono-tabular text-neutral-400">
-            {logo.monochromeCustomPng ? logo.color.toUpperCase() : 'ORIGINAL'}
-          </span>
+      {/* Color & Transparency */}
+      <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.07] flex flex-col gap-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-medium">Recolorear en un solo tono</span>
+          <ToggleSwitch
+            checked={logo.monochromeCustomPng}
+            onChange={(v) => onChange({ ...logo, monochromeCustomPng: v })}
+            ariaLabel="Recolorear logo en un solo tono"
+          />
         </div>
-        <div className="flex items-center gap-2.5 flex-wrap">
+
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => {
               triggerHaptic(6);
               onChange({ ...logo, monochromeCustomPng: false });
             }}
-            className={`px-3 h-8 rounded-full text-[11px] font-semibold border cursor-pointer ${
+            className={`px-3 h-7 rounded-full text-[11px] font-semibold cursor-pointer ${
               !logo.monochromeCustomPng
-                ? 'border-transparent'
-                : 'border-black/15 dark:border-white/20'
+                ? ''
+                : 'bg-black/[0.04] dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300'
             }`}
             style={
               !logo.monochromeCustomPng
@@ -372,16 +338,16 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                     color: s.hex,
                   });
                 }}
-                className={`w-8 h-8 rounded-full border transition-transform cursor-pointer ${
+                className={`w-7 h-7 rounded-full border transition-transform cursor-pointer ${
                   active
-                    ? 'scale-110 ring-2 ring-offset-2 ring-neutral-900 dark:ring-white dark:ring-offset-[#191B1F]'
+                    ? 'scale-110 ring-2 ring-offset-2 ring-neutral-900 dark:ring-white dark:ring-offset-[#111214]'
                     : 'border-black/15 dark:border-white/20 hover:scale-105'
                 }`}
                 style={{ backgroundColor: s.hex }}
               />
             );
           })}
-          <label className="w-8 h-8 rounded-full border border-dashed border-black/25 dark:border-white/30 flex items-center justify-center text-xs font-bold cursor-pointer overflow-hidden relative">
+          <label className="w-7 h-7 rounded-full border border-dashed border-black/25 dark:border-white/30 flex items-center justify-center text-xs font-bold cursor-pointer overflow-hidden relative">
             <span>+</span>
             <input
               type="color"
@@ -397,27 +363,54 @@ export const LogoTab: React.FC<LogoTabProps> = ({
             />
           </label>
         </div>
+
+        {logo.sourceType === 'custom_png' && logo.customPngDataUrl && (
+          <div className="pt-2 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Eraser className="w-4 h-4 text-neutral-500" />
+                <span className="text-xs font-medium">Quitar fondo sólido</span>
+              </div>
+              <ToggleSwitch
+                checked={logo.removeBackground}
+                onChange={(v) => {
+                  triggerHaptic(8);
+                  onChange({ ...logo, removeBackground: v });
+                }}
+                ariaLabel="Quitar fondo sólido"
+              />
+            </div>
+
+            {logo.removeBackground && (
+              <SliderRow
+                label="Tolerancia"
+                valueLabel={`${logo.bgTolerance}`}
+                min={5}
+                max={90}
+                step={1}
+                value={logo.bgTolerance}
+                onChange={(v) => onChange({ ...logo, bgTolerance: v })}
+              />
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Written Logo Name & Independent Font Builder */}
-      <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#191B1F]/90 border border-black/[0.06] dark:border-white/[0.08] flex flex-col gap-3">
-        <div>
-          <label
-            htmlFor="logo-written-name"
-            className="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1"
-          >
-            Nombre escrito del logo (separado del dispositivo)
-          </label>
-          <input
-            id="logo-written-name"
-            type="text"
-            maxLength={24}
-            value={logo.stampText}
-            placeholder="Ej. LEICA, STUDIO, Mi Marca"
-            onChange={(e) => onChange({ ...logo, stampText: e.target.value })}
-            className="w-full px-3 py-2 text-sm font-semibold rounded-xl bg-black/[0.04] dark:bg-white/[0.06] outline-none"
-          />
+      {/* Written Logo Name */}
+      <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.07] flex flex-col gap-3">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+          Nombre del logo
         </div>
+
+        <input
+          id="logo-written-name"
+          type="text"
+          maxLength={24}
+          value={logo.stampText}
+          placeholder="Ej. LEICA, STUDIO"
+          onChange={(e) => onChange({ ...logo, stampText: e.target.value })}
+          className="w-full px-3 py-2 text-sm font-semibold rounded-xl bg-black/[0.035] dark:bg-white/[0.05] outline-none"
+        />
 
         {logo.sourceType !== 'text_only' && (
           <div className="flex items-center justify-between gap-3">
@@ -430,50 +423,45 @@ export const LogoTab: React.FC<LogoTabProps> = ({
           </div>
         )}
 
-        <div>
-          <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">
-            Fuente del nombre del logo (independiente)
-          </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {(
-              [
-                { id: 'inherit', label: 'Igual al estilo' },
-                { id: 'modern_sans', label: 'Geométrica' },
-                { id: 'editorial_serif', label: 'Editorial' },
-                { id: 'condensed', label: 'Condensada' },
-                { id: 'mono', label: 'Técnica' },
-                { id: 'humanist', label: 'Clásica' },
-              ] as { id: WatermarkFontId | 'inherit'; label: string }[]
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => {
-                  triggerHaptic(6);
-                  onChange({ ...logo, stampFont: f.id });
-                }}
-                className={`py-2 px-1.5 rounded-xl text-[11px] font-medium border cursor-pointer truncate ${
-                  (logo.stampFont || 'inherit') === f.id
-                    ? 'border-transparent'
-                    : 'border-black/[0.06] dark:border-white/[0.08]'
-                }`}
-                style={
-                  (logo.stampFont || 'inherit') === f.id
-                    ? {
-                        backgroundColor: 'var(--wm-accent-soft)',
-                        color: 'var(--wm-accent)',
-                      }
-                    : undefined
-                }
-              >
-                <span style={{ fontFamily: stampFontCss[f.id] }}>{f.label}</span>
-              </button>
-            ))}
-          </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {(
+            [
+              { id: 'inherit', label: 'Igual al estilo' },
+              { id: 'modern_sans', label: 'Geométrica' },
+              { id: 'editorial_serif', label: 'Editorial' },
+              { id: 'condensed', label: 'Condensada' },
+              { id: 'mono', label: 'Técnica' },
+              { id: 'humanist', label: 'Clásica' },
+            ] as { id: WatermarkFontId | 'inherit'; label: string }[]
+          ).map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => {
+                triggerHaptic(6);
+                onChange({ ...logo, stampFont: f.id });
+              }}
+              className={`py-2 px-1.5 rounded-xl text-[11px] font-medium cursor-pointer truncate ${
+                (logo.stampFont || 'inherit') === f.id
+                  ? ''
+                  : 'bg-black/[0.03] dark:bg-white/[0.04]'
+              }`}
+              style={
+                (logo.stampFont || 'inherit') === f.id
+                  ? {
+                      backgroundColor: 'var(--wm-accent-soft)',
+                      color: 'var(--wm-accent)',
+                    }
+                  : undefined
+              }
+            >
+              <span style={{ fontFamily: stampFontCss[f.id] }}>{f.label}</span>
+            </button>
+          ))}
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-medium">Línea divisoria vertical</span>
+          <span className="text-xs font-medium">Línea divisoria</span>
           <ToggleSwitch
             checked={logo.showDivider}
             onChange={(v) => onChange({ ...logo, showDivider: v })}
@@ -481,45 +469,40 @@ export const LogoTab: React.FC<LogoTabProps> = ({
           />
         </div>
 
-        <div>
-          <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">
-            Peso tipográfico
-          </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {(
-              [
-                { id: 'light', label: 'Ligero' },
-                { id: 'medium', label: 'Medio' },
-                { id: 'bold', label: 'Negrita' },
-              ] as { id: StampWeight; label: string }[]
-            ).map((w) => (
-              <button
-                key={w.id}
-                type="button"
-                onClick={() => onChange({ ...logo, stampWeight: w.id })}
-                className={`py-2 rounded-xl text-xs font-medium border cursor-pointer ${
-                  logo.stampWeight === w.id
-                    ? 'border-transparent'
-                    : 'border-black/[0.06] dark:border-white/[0.08]'
-                }`}
-                style={
-                  logo.stampWeight === w.id
-                    ? {
-                        backgroundColor: 'var(--wm-accent-soft)',
-                        color: 'var(--wm-accent)',
-                      }
-                    : undefined
-                }
-              >
-                {w.label}
-              </button>
-            ))}
-          </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {(
+            [
+              { id: 'light', label: 'Ligero' },
+              { id: 'medium', label: 'Medio' },
+              { id: 'bold', label: 'Negrita' },
+            ] as { id: StampWeight; label: string }[]
+          ).map((w) => (
+            <button
+              key={w.id}
+              type="button"
+              onClick={() => onChange({ ...logo, stampWeight: w.id })}
+              className={`py-2 rounded-xl text-xs font-medium cursor-pointer ${
+                logo.stampWeight === w.id
+                  ? ''
+                  : 'bg-black/[0.03] dark:bg-white/[0.04]'
+              }`}
+              style={
+                logo.stampWeight === w.id
+                  ? {
+                      backgroundColor: 'var(--wm-accent-soft)',
+                      color: 'var(--wm-accent)',
+                    }
+                  : undefined
+              }
+            >
+              {w.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Size, Opacity & Position */}
-      <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#191B1F]/90 border border-black/[0.06] dark:border-white/[0.08] flex flex-col gap-3.5">
+      <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.07] flex flex-col gap-3.5">
         <SliderRow
           label="Tamaño"
           valueLabel={`${Math.round(logo.size * 100)}%`}
@@ -539,45 +522,40 @@ export const LogoTab: React.FC<LogoTabProps> = ({
           onChange={(v) => onChange({ ...logo, opacity: v })}
         />
 
-        <div>
-          <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">
-            Posición y visibilidad
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-            {(
-              [
-                { id: 'auto', label: 'Según estilo' },
-                { id: 'left_of_model', label: 'Junto al modelo' },
-                { id: 'top_center', label: 'Centrado superior' },
-                { id: 'no_divider', label: 'Sin divisor' },
-                { id: 'hidden', label: 'Oculto' },
-              ] as { id: LogoPosition; label: string }[]
-            ).map((pos) => (
-              <button
-                key={pos.id}
-                type="button"
-                onClick={() => {
-                  triggerHaptic(6);
-                  onChange({ ...logo, position: pos.id });
-                }}
-                className={`py-2 px-2.5 rounded-xl text-xs font-medium border cursor-pointer ${
-                  logo.position === pos.id
-                    ? 'border-transparent'
-                    : 'border-black/[0.06] dark:border-white/[0.08]'
-                }`}
-                style={
-                  logo.position === pos.id
-                    ? {
-                        backgroundColor: 'var(--wm-accent-soft)',
-                        color: 'var(--wm-accent)',
-                      }
-                    : undefined
-                }
-              >
-                {pos.label}
-              </button>
-            ))}
-          </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+          {(
+            [
+              { id: 'auto', label: 'Según estilo' },
+              { id: 'left_of_model', label: 'Junto al modelo' },
+              { id: 'top_center', label: 'Superior' },
+              { id: 'no_divider', label: 'Sin divisor' },
+              { id: 'hidden', label: 'Oculto' },
+            ] as { id: LogoPosition; label: string }[]
+          ).map((pos) => (
+            <button
+              key={pos.id}
+              type="button"
+              onClick={() => {
+                triggerHaptic(6);
+                onChange({ ...logo, position: pos.id });
+              }}
+              className={`py-2 px-2.5 rounded-xl text-xs font-medium cursor-pointer ${
+                logo.position === pos.id
+                  ? ''
+                  : 'bg-black/[0.03] dark:bg-white/[0.04]'
+              }`}
+              style={
+                logo.position === pos.id
+                  ? {
+                      backgroundColor: 'var(--wm-accent-soft)',
+                      color: 'var(--wm-accent)',
+                    }
+                  : undefined
+              }
+            >
+              {pos.label}
+            </button>
+          ))}
         </div>
       </div>
     </div>

@@ -1,12 +1,11 @@
 import React, { useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
-  Bookmark,
   Camera,
   ChevronRight,
   Clapperboard,
   Moon,
   Pencil,
-  SlidersHorizontal,
   Sparkles,
   Sun,
   Trash2,
@@ -14,6 +13,7 @@ import {
 import { FavoritePreset, MediaKind, SavedUserPreferences } from '../types/watermark';
 import { triggerHaptic } from '../utils/haptics';
 import { PRESET_LOGOS } from '../utils/logoTools';
+import { pickMediaFromNativeGallery } from '../utils/nativeGallery';
 import { getFontLabel, getStyleLabel } from '../utils/renderer';
 
 interface HomeScreenProps {
@@ -63,13 +63,41 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     }
   };
 
+  const handleOpenPicker = async (mode: MediaKind) => {
+    triggerHaptic(8);
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const picked = await pickMediaFromNativeGallery(mode);
+        if (picked) {
+          onSelectFile(picked, mode);
+        }
+        return;
+      } catch {
+        // Fallback to standard picker if native chooser fails
+      }
+    }
+    if (mode === 'photo') photoInputRef.current?.click();
+    else if (mode === 'motion_photo') motionInputRef.current?.click();
+    else videoInputRef.current?.click();
+  };
+
+  const pickerCards: {
+    mode: MediaKind;
+    title: string;
+    subtitle: string;
+    Icon: typeof Camera;
+  }[] = [
+    { mode: 'photo', title: 'Foto', subtitle: 'JPEG, PNG, WebP', Icon: Camera },
+    { mode: 'motion_photo', title: 'Movimiento', subtitle: 'Motion Photo', Icon: Sparkles },
+    { mode: 'video', title: 'Video', subtitle: 'Clip o portada', Icon: Clapperboard },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#111214] text-[#17191C] dark:text-[#F3F4F6] transition-colors duration-200">
-      {/* Hidden native pickers */}
       <input
         ref={photoInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/heic,image/*"
+        accept="image/*"
         className="hidden"
         onChange={(e) => handleFileChange(e, 'photo')}
       />
@@ -83,14 +111,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <input
         ref={videoInputRef}
         type="file"
-        accept="video/mp4,video/quicktime,video/webm,video/*"
+        accept="video/*"
         className="hidden"
         onChange={(e) => handleFileChange(e, 'video')}
       />
 
       {/* Minimalist Top Bar */}
-      <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-5 flex items-center justify-between gap-8">
-        <span className="text-xl font-bold tracking-tight whitespace-nowrap shrink-0">
+      <header className="w-full max-w-5xl mx-auto px-5 sm:px-8 pt-5 pb-3 flex items-center justify-between gap-8">
+        <span className="text-lg font-bold tracking-tight whitespace-nowrap shrink-0">
           Watermark
         </span>
 
@@ -101,23 +129,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onToggleTheme();
           }}
           aria-label={theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-          className="min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.07] border border-black/[0.07] dark:border-white/[0.09] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+          className="min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center bg-black/[0.035] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.07] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
         >
           {theme === 'dark' ? (
-            <Sun className="w-5 h-5 text-amber-300" />
+            <Sun className="w-4.5 h-4.5 text-amber-300" />
           ) : (
-            <Moon className="w-5 h-5 text-neutral-700" />
+            <Moon className="w-4.5 h-4.5 text-neutral-700" />
           )}
         </button>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 pb-12 pt-2 lg:pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left / Primary Column: App Lens Icon + 3 Stacked Picker Cards */}
+      <main className="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 pb-10 pt-4 lg:pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left / Primary Column */}
         <section className="lg:col-span-7 flex flex-col items-center lg:items-stretch">
-          {/* Translucent Circular Center Icon */}
           <div className="flex flex-col items-center lg:items-start text-center lg:text-left mb-7">
-            <div className="relative w-20 h-20 rounded-full p-1.5 bg-white/70 dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/[0.12] shadow-lg shadow-black/[0.05] dark:shadow-black/40 liquid-surface mb-4">
+            <div className="w-14 h-14 rounded-full p-1 bg-white/80 dark:bg-white/[0.05] border border-black/[0.07] dark:border-white/[0.1] mb-3.5">
               <img
                 src={APP_LOGO_SRC}
                 alt="Watermark"
@@ -125,128 +152,70 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               />
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-balance">
-              Marcos y marcas de cámara
+              Marcos de cámara
             </h1>
-            <p className="mt-1.5 text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-md leading-relaxed">
-              Procesamiento 100% local en tu dispositivo. Selecciona una foto, foto en movimiento o video para comenzar.
+            <p className="mt-1 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
+              100% local en tu dispositivo
             </p>
           </div>
 
           {errorMsg && (
             <div
               role="alert"
-              className="w-full mb-4 px-4 py-3 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-300 text-sm"
+              className="w-full mb-4 px-4 py-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-300 text-xs"
             >
               {errorMsg}
             </div>
           )}
 
           {isLoadingFile && (
-            <div className="w-full mb-4 px-4 py-3 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] text-sm flex items-center gap-3">
-              <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
-              <span>Analizando archivo y metadatos locales...</span>
+            <div className="w-full mb-4 px-4 py-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-xs flex items-center gap-3">
+              <span className="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" />
+              <span>Abriendo desde galería...</span>
             </div>
           )}
 
-          {/* 3 Wide Stacked Cards */}
-          <div className="w-full flex flex-col gap-3.5">
-            <button
-              type="button"
-              disabled={isLoadingFile}
-              onClick={() => {
-                triggerHaptic(8);
-                photoInputRef.current?.click();
-              }}
-              className="group w-full text-left p-5 rounded-3xl bg-white/85 dark:bg-[#191B1F]/90 border border-black/[0.07] dark:border-white/[0.08] shadow-sm hover:shadow-md hover:border-black/15 dark:hover:border-white/20 active:scale-[0.99] transition-all flex items-center gap-4 cursor-pointer min-h-[84px]"
-            >
-              <div
-                className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
-                style={{
-                  backgroundColor: 'var(--wm-accent-soft)',
-                  color: 'var(--wm-accent)',
-                }}
+          {/* 3 Minimalist Stacked Picker Cards */}
+          <div className="w-full flex flex-col gap-2.5">
+            {pickerCards.map(({ mode, title, subtitle, Icon }) => (
+              <button
+                key={mode}
+                type="button"
+                disabled={isLoadingFile}
+                onClick={() => handleOpenPicker(mode)}
+                className="group w-full text-left px-4 py-3.5 rounded-2xl bg-white/75 dark:bg-white/[0.035] border border-black/[0.06] dark:border-white/[0.07] hover:border-black/15 dark:hover:border-white/15 active:scale-[0.99] transition-all flex items-center gap-3.5 cursor-pointer min-h-[64px]"
               >
-                <Camera className="w-6 h-6" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-base font-semibold tracking-tight">Foto</div>
-                <div className="text-sm text-neutral-500 dark:text-neutral-400 truncate">
-                  JPEG, PNG o WebP con lectura automática EXIF
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+                  style={{
+                    backgroundColor: 'var(--wm-accent-soft)',
+                    color: 'var(--wm-accent)',
+                  }}
+                >
+                  <Icon className="w-5 h-5" />
                 </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-neutral-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
-            </button>
-
-            <button
-              type="button"
-              disabled={isLoadingFile}
-              onClick={() => {
-                triggerHaptic(8);
-                motionInputRef.current?.click();
-              }}
-              className="group w-full text-left p-5 rounded-3xl bg-white/85 dark:bg-[#191B1F]/90 border border-black/[0.07] dark:border-white/[0.08] shadow-sm hover:shadow-md hover:border-black/15 dark:hover:border-white/20 active:scale-[0.99] transition-all flex items-center gap-4 cursor-pointer min-h-[84px]"
-            >
-              <div
-                className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
-                style={{
-                  backgroundColor: 'var(--wm-accent-soft)',
-                  color: 'var(--wm-accent)',
-                }}
-              >
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-base font-semibold tracking-tight">Movimiento</div>
-                <div className="text-sm text-neutral-500 dark:text-neutral-400 truncate">
-                  Motion Photo JPEG con clip MP4 incrustado y portada editable
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm sm:text-base font-semibold tracking-tight leading-tight">
+                    {title}
+                  </div>
+                  <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                    {subtitle}
+                  </div>
                 </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-neutral-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
-            </button>
-
-            <button
-              type="button"
-              disabled={isLoadingFile}
-              onClick={() => {
-                triggerHaptic(8);
-                videoInputRef.current?.click();
-              }}
-              className="group w-full text-left p-5 rounded-3xl bg-white/85 dark:bg-[#191B1F]/90 border border-black/[0.07] dark:border-white/[0.08] shadow-sm hover:shadow-md hover:border-black/15 dark:hover:border-white/20 active:scale-[0.99] transition-all flex items-center gap-4 cursor-pointer min-h-[84px]"
-            >
-              <div
-                className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
-                style={{
-                  backgroundColor: 'var(--wm-accent-soft)',
-                  color: 'var(--wm-accent)',
-                }}
-              >
-                <Clapperboard className="w-6 h-6" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-base font-semibold tracking-tight">Video</div>
-                <div className="text-sm text-neutral-500 dark:text-neutral-400 truncate">
-                  Recorta un fragmento y conviértelo en Foto en Movimiento o clip
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-neutral-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
-            </button>
+                <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              </button>
+            ))}
           </div>
         </section>
 
         {/* Right / Bottom Section: Preferencias activas + Favoritos */}
         <section className="lg:col-span-5 w-full flex flex-col gap-5">
           {savedPrefs && (
-            <div className="p-4 rounded-3xl bg-white/85 dark:bg-[#191B1F]/90 border border-black/[0.07] dark:border-white/[0.09] shadow-sm">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-2">
-                  <SlidersHorizontal
-                    className="w-4 h-4 shrink-0"
-                    style={{ color: 'var(--wm-accent)' }}
-                  />
-                  <span className="text-xs font-semibold tracking-tight">
-                    Preferencias guardadas
-                  </span>
-                </div>
+            <div className="px-4 py-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.07]">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="text-xs font-semibold tracking-tight text-neutral-700 dark:text-neutral-200">
+                  Preferencias activas
+                </span>
                 <button
                   type="button"
                   onClick={() => {
@@ -254,22 +223,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     onClearPrefs();
                   }}
                   aria-label="Restablecer preferencias guardadas"
-                  className="text-[11px] font-medium text-neutral-500 hover:text-red-500 px-2 py-1 rounded-lg hover:bg-red-500/10 cursor-pointer"
+                  className="text-[11px] font-medium text-neutral-500 hover:text-red-500 px-2 py-0.5 rounded-lg hover:bg-red-500/10 cursor-pointer"
                 >
                   Restablecer
                 </button>
               </div>
-              <div className="text-xs text-neutral-600 dark:text-neutral-300 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-semibold">
-                  {[savedPrefs.showMake ? savedPrefs.deviceMake : '', savedPrefs.showModel ? savedPrefs.deviceModel : '']
+              <div className="text-xs text-neutral-500 dark:text-neutral-400 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <span className="font-medium text-neutral-800 dark:text-neutral-200">
+                  {[
+                    savedPrefs.showMake ? savedPrefs.deviceMake : '',
+                    savedPrefs.showModel ? savedPrefs.deviceModel : '',
+                  ]
                     .filter(Boolean)
                     .join(' ') || 'Según foto'}
                 </span>
-                <span className="opacity-40">·</span>
+                <span aria-hidden="true">·</span>
                 <span>{getStyleLabel(savedPrefs.style.styleId)}</span>
-                <span className="opacity-40">·</span>
+                <span aria-hidden="true">·</span>
                 <span>{getFontLabel(savedPrefs.style.fontFamily)}</span>
-                <span className="opacity-40">·</span>
+                <span aria-hidden="true">·</span>
                 <span>
                   {savedPrefs.logo.position === 'hidden'
                     ? 'Sin logo'
@@ -277,135 +249,119 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     ? savedPrefs.logo.stampText || 'Texto'
                     : savedPrefs.logo.sourceType === 'custom_png'
                     ? 'PNG propio'
-                    : PRESET_LOGOS.find((p) => p.id === savedPrefs.logo.presetId)?.label || 'Logo'}
+                    : PRESET_LOGOS.find((p) => p.id === savedPrefs.logo.presetId)?.label ||
+                      'Logo'}
                 </span>
-                <span
-                  className="w-3 h-3 rounded-full border border-black/15 dark:border-white/25 inline-block"
-                  style={{ backgroundColor: savedPrefs.style.watermarkColor || '#FFFFFF' }}
-                  title="Color de marca"
-                />
               </div>
             </div>
           )}
 
           <div>
-            <div className="flex items-center justify-between mb-3.5 px-1">
-              <h2 className="text-base font-semibold tracking-tight">Favoritos</h2>
-            {favorites.length > 0 && (
-              <span className="text-xs text-neutral-500 dark:text-neutral-400 font-mono-tabular">
-                {favorites.length} {favorites.length === 1 ? 'estilo' : 'estilos'}
-              </span>
-            )}
-          </div>
+            <div className="flex items-center justify-between mb-2.5 px-1">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                Favoritos
+              </h2>
+              {favorites.length > 0 && (
+                <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono-tabular">
+                  {favorites.length}
+                </span>
+              )}
+            </div>
 
-          {favorites.length === 0 ? (
-            <div className="p-6 rounded-3xl bg-white/60 dark:bg-[#191B1F]/60 border border-dashed border-black/10 dark:border-white/10 text-center">
-              <div className="w-11 h-11 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-neutral-400">
-                <Bookmark className="w-5 h-5" />
-              </div>
-              <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            {favorites.length === 0 ? (
+              <div className="px-4 py-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.025] border border-black/[0.04] dark:border-white/[0.05] text-xs text-neutral-500 dark:text-neutral-400">
                 Sin estilos guardados
-              </p>
-              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                Personaliza un marco, sello y parámetros en el editor y guárdalo como favorito para reutilizarlo con un toque.
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2.5">
-              {favorites.map((fav) => {
-                const isSelected = activeFavoriteId === fav.id;
-                const isEditing = editingFavId === fav.id;
-                return (
-                  <div
-                    key={fav.id}
-                    className={`p-4 rounded-2xl border transition-all ${
-                      isSelected
-                        ? 'bg-white dark:bg-[#1D2025] border-black/25 dark:border-white/30 shadow-sm'
-                        : 'bg-white/80 dark:bg-[#191B1F]/80 border-black/[0.06] dark:border-white/[0.08]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      {isEditing ? (
-                        <form
-                          className="flex-1 flex items-center gap-2"
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            if (editingFavName.trim()) {
-                              onRenameFavorite(fav.id, editingFavName.trim());
-                            }
-                            setEditingFavId(null);
-                          }}
-                        >
-                          <input
-                            type="text"
-                            autoFocus
-                            value={editingFavName}
-                            onChange={(e) => setEditingFavName(e.target.value)}
-                            className="flex-1 px-3 py-1.5 text-sm rounded-xl bg-black/[0.04] dark:bg-white/[0.08] outline-none"
-                          />
-                          <button
-                            type="submit"
-                            className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 cursor-pointer"
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {favorites.map((fav) => {
+                  const isSelected = activeFavoriteId === fav.id;
+                  const isEditing = editingFavId === fav.id;
+                  return (
+                    <div
+                      key={fav.id}
+                      className={`px-4 py-3 rounded-2xl border transition-all ${
+                        isSelected
+                          ? 'bg-white dark:bg-white/[0.06] border-black/20 dark:border-white/25'
+                          : 'bg-white/70 dark:bg-white/[0.03] border-black/[0.06] dark:border-white/[0.07]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        {isEditing ? (
+                          <form
+                            className="flex-1 flex items-center gap-2"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              if (editingFavName.trim()) {
+                                onRenameFavorite(fav.id, editingFavName.trim());
+                              }
+                              setEditingFavId(null);
+                            }}
                           >
-                            Guardar
-                          </button>
-                        </form>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            triggerHaptic(8);
-                            onApplyFavorite(fav);
-                          }}
-                          className="flex-1 text-left min-w-0 cursor-pointer"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span
-                              className="w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{ backgroundColor: fav.style.accentColor }}
+                            <input
+                              type="text"
+                              autoFocus
+                              value={editingFavName}
+                              onChange={(e) => setEditingFavName(e.target.value)}
+                              className="flex-1 px-3 py-1.5 text-sm rounded-xl bg-black/[0.04] dark:bg-white/[0.08] outline-none"
                             />
-                            <span className="text-sm font-semibold truncate">{fav.name}</span>
-                          </div>
-                          <div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 truncate">
-                            {getStyleLabel(fav.style.styleId)}
-                            {fav.dataSnapshot.model ? ` · ${fav.dataSnapshot.model}` : ''}
-                            {isSelected ? ' · Activo al abrir' : ''}
-                          </div>
-                        </button>
-                      )}
+                            <button
+                              type="submit"
+                              className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 cursor-pointer"
+                            >
+                              Guardar
+                            </button>
+                          </form>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic(8);
+                              onApplyFavorite(fav);
+                            }}
+                            className="flex-1 text-left min-w-0 cursor-pointer"
+                          >
+                            <div className="text-sm font-semibold truncate">{fav.name}</div>
+                            <div className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400 truncate">
+                              {getStyleLabel(fav.style.styleId)}
+                              {fav.dataSnapshot.model ? ` · ${fav.dataSnapshot.model}` : ''}
+                              {isSelected ? ' · Activo' : ''}
+                            </div>
+                          </button>
+                        )}
 
-                      {!isEditing && (
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingFavId(fav.id);
-                              setEditingFavName(fav.name);
-                            }}
-                            aria-label="Renombrar favorito"
-                            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-neutral-500 hover:bg-black/[0.05] dark:hover:bg-white/[0.07] cursor-pointer"
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              triggerHaptic(10);
-                              onDeleteFavorite(fav.id);
-                            }}
-                            aria-label="Eliminar favorito"
-                            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-neutral-500 hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      )}
+                        {!isEditing && (
+                          <div className="flex items-center gap-0.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingFavId(fav.id);
+                                setEditingFavName(fav.name);
+                              }}
+                              aria-label="Renombrar favorito"
+                              className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-neutral-500 hover:bg-black/[0.05] dark:hover:bg-white/[0.07] cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                triggerHaptic(10);
+                                onDeleteFavorite(fav.id);
+                              }}
+                              aria-label="Eliminar favorito"
+                              className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-neutral-500 hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
       </main>

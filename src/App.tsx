@@ -7,7 +7,6 @@ import {
   Bookmark,
   Download,
   Moon,
-  Save,
   Share2,
   SlidersHorizontal,
   Sparkles,
@@ -40,6 +39,7 @@ import {
   processCustomPngLogo,
 } from './utils/logoTools';
 import { parseMotionPhoto } from './utils/motionPhoto';
+import { saveExportToNativeGallery } from './utils/nativeGallery';
 import { DEFAULT_PALETTE, extractPaletteFromCanvas } from './utils/palette';
 import { buildModelLabel, getFontLabel, getStyleLabel } from './utils/renderer';
 import {
@@ -745,29 +745,53 @@ export default function App() {
           });
         } else {
           try {
-            await Filesystem.requestPermissions();
+            const tempCacheName = `export_${Date.now()}_${outName}`;
             await Filesystem.writeFile({
-              path: `Watermark/${outName}`,
-              data: base64Data,
-              directory: Directory.Documents,
-              recursive: true,
-            });
-            typeLabel = `${typeLabel} · Guardado en Documentos/Watermark`;
-          } catch {
-            await Filesystem.writeFile({
-              path: outName,
+              path: tempCacheName,
               data: base64Data,
               directory: Directory.Cache,
               recursive: true,
             });
             const uriRes = await Filesystem.getUri({
-              path: outName,
+              path: tempCacheName,
               directory: Directory.Cache,
             });
-            await Share.share({
-              title: outName,
-              files: [uriRes.uri],
-            });
+            const album = await saveExportToNativeGallery(
+              uriRes.uri,
+              outName,
+              outBlob.type || 'image/jpeg'
+            );
+            await Filesystem.deleteFile({
+              path: tempCacheName,
+              directory: Directory.Cache,
+            }).catch(() => {});
+            typeLabel = `${typeLabel} · Guardado en Galería (${album || 'Pictures/Watermark'})`;
+          } catch {
+            try {
+              await Filesystem.requestPermissions();
+              await Filesystem.writeFile({
+                path: `Watermark/${outName}`,
+                data: base64Data,
+                directory: Directory.Documents,
+                recursive: true,
+              });
+              typeLabel = `${typeLabel} · Guardado en Documentos/Watermark`;
+            } catch {
+              await Filesystem.writeFile({
+                path: outName,
+                data: base64Data,
+                directory: Directory.Cache,
+                recursive: true,
+              });
+              const uriRes = await Filesystem.getUri({
+                path: outName,
+                directory: Directory.Cache,
+              });
+              await Share.share({
+                title: outName,
+                files: [uriRes.uri],
+              });
+            }
           }
         }
       } else if (
@@ -970,10 +994,10 @@ export default function App() {
           />
         </section>
 
-        {/* Right: Segmented Pill Tabs + Controls + Desktop Actions */}
-        <section className="lg:col-span-5 flex flex-col gap-4">
-          {/* 3-Tab Segmented Pill */}
-          <div className="p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.07] grid grid-cols-3 gap-1">
+        {/* Right: Minimalist Segmented Tabs + Controls + Desktop Actions */}
+        <section className="lg:col-span-5 flex flex-col gap-5">
+          {/* 3-Tab Minimalist Segmented Pill */}
+          <div className="p-1 rounded-full bg-black/[0.045] dark:bg-white/[0.06] grid grid-cols-3 gap-1">
             {(
               [
                 { id: 'estilos', label: 'Estilos' },
@@ -990,57 +1014,17 @@ export default function App() {
                     triggerHaptic(6);
                     setActiveTab(tab.id);
                   }}
-                  className={`min-h-[40px] rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  className={`min-h-[38px] rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     active
-                      ? 'shadow-sm'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                      ? 'bg-white dark:bg-[#24272D] text-[#17191C] dark:text-white shadow-sm'
+                      : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                   }`}
-                  style={
-                    active
-                      ? {
-                          backgroundColor: 'var(--wm-accent-soft)',
-                          color: 'var(--wm-accent)',
-                        }
-                      : undefined
-                  }
                 >
                   {tab.label}
                 </button>
               );
             })}
           </div>
-
-          {/* Quick Save Preferences Bar */}
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(8);
-              setShowPrefsModal(true);
-            }}
-            className="w-full min-h-[42px] px-4 rounded-2xl bg-white/80 dark:bg-[#191B1F]/90 border border-black/[0.07] dark:border-white/[0.09] flex items-center justify-between gap-2.5 text-xs font-semibold hover:border-black/20 dark:hover:border-white/25 transition-colors cursor-pointer"
-          >
-            <span className="flex items-center gap-2 truncate">
-              <Save className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--wm-accent)' }} />
-              <span className="truncate">Guardar preferencias predeterminadas</span>
-            </span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
-                savedPrefs
-                  ? ''
-                  : 'bg-black/[0.05] dark:bg-white/[0.08] text-neutral-500 dark:text-neutral-400'
-              }`}
-              style={
-                savedPrefs
-                  ? {
-                      backgroundColor: 'var(--wm-accent-soft)',
-                      color: 'var(--wm-accent)',
-                    }
-                  : undefined
-              }
-            >
-              {savedPrefs ? 'Guardadas' : 'Configurar'}
-            </span>
-          </button>
 
           {/* Tab Panel Content */}
           <div className="min-h-[340px]">
