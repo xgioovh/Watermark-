@@ -17,6 +17,8 @@ interface GalleryPickerPluginInterface {
     fileName: string;
     mimeType: string;
   }): Promise<{ saved: boolean; album: string }>;
+  getDeviceName(): Promise<{ name: string }>;
+  setNativeTheme(options: { theme: 'light' | 'dark' }): Promise<void>;
 }
 
 const GalleryPicker = registerPlugin<GalleryPickerPluginInterface>('GalleryPicker');
@@ -88,4 +90,23 @@ export async function saveExportToNativeGallery(
   if (!Capacitor.isNativePlatform()) return null;
   const res = await GalleryPicker.saveToGallery({ filePath, fileName, mimeType });
   return res.album || 'Pictures/Watermark';
+}
+
+export async function getNativeDeviceName(): Promise<string | null> {
+  if (!Capacitor.isNativePlatform()) return null;
+  try {
+    const res = await GalleryPicker.getDeviceName();
+    return res.name?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setNativeTheme(theme: 'light' | 'dark'): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    await GalleryPicker.setNativeTheme({ theme });
+  } catch {
+    // Ignore on older builds
+  }
 }

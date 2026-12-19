@@ -2,17 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import {
-  ArrowLeft,
-  Moon,
-  Sun,
-} from 'lucide-react';
+import { ArrowLeft, Settings } from 'lucide-react';
 import { DatosTab } from './components/DatosTab';
 import { EstilosTab } from './components/EstilosTab';
 import { ExportOutputMode, ExportSheet } from './components/ExportSheet';
 import { HomeScreen } from './components/HomeScreen';
 import { LogoTab } from './components/LogoTab';
 import { PreviewCanvas } from './components/PreviewCanvas';
+import { SettingsSheet } from './components/SettingsSheet';
 import {
   DynamicPalette,
   EquipmentProfile,
@@ -23,8 +20,10 @@ import {
   WatermarkData,
   WatermarkStyleConfig,
 } from './types/watermark';
+import { resolveMarketingDeviceName } from './utils/deviceModels';
 import { decodeImageWithOrientation, parseJpegExif } from './utils/exif';
 import { triggerHaptic } from './utils/haptics';
+import { LanguageSetting, resolveLanguage } from './utils/i18n';
 import {
   getProcessedPresetLogo,
   loadImageElement,
@@ -32,12 +31,23 @@ import {
   processCustomPngLogo,
 } from './utils/logoTools';
 import { parseMotionPhoto } from './utils/motionPhoto';
-import { saveExportToNativeGallery } from './utils/nativeGallery';
-import { DEFAULT_PALETTE, extractPaletteFromCanvas } from './utils/palette';
+import {
+  getNativeDeviceName,
+  saveExportToNativeGallery,
+} from './utils/nativeGallery';
+import {
+  applyDynamicPaletteToRoot,
+  DEFAULT_PALETTE,
+  extractPaletteFromCanvas,
+} from './utils/palette';
 import {
   loadEquipmentProfiles,
+  loadLanguagePreference,
+  loadSavedDeviceName,
   loadThemePreference,
   saveEquipmentProfiles,
+  saveLanguagePreference,
+  saveSavedDeviceName,
   saveThemePreference,
 } from './utils/storage';
 import {
@@ -59,11 +69,13 @@ const INITIAL_STYLE: WatermarkStyleConfig = {
   textScale: 1.0,
   watermarkOpacity: 1.0,
   watermarkColor: '#FFFFFF',
+  watermarkBgColor: '#FFFFFF',
+  useAutoBgColor: false,
   fontFamily: 'modern_sans',
   accentColor: '#E53935',
-  glassBlur: 7,
-  glassRefraction: 0.78,
-  glassOpacity: 0.14,
+  glassBlur: 3,
+  glassRefraction: 0.65,
+  glassOpacity: 0.08,
   glassRadius: 100,
 };
 
@@ -96,7 +108,7 @@ function makeDefaultData(): WatermarkData {
   return {
     make: '',
     showMake: true,
-    model: 'Mi Cámara',
+    model: 'Mi Dispositivo',
     showModel: true,
     focalLength: '',
     showFocal: true,
@@ -142,6 +154,11 @@ function blobToBase64Data(blob: Blob): Promise<string> {
 
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadThemePreference());
+  const [language, setLanguage] = useState<LanguageSetting>(() => loadLanguagePreference());
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const { code: langCode, dir: textDir, t } = resolveLanguage(language);
+
   const [palette, setPalette] = useState<DynamicPalette>(DEFAULT_PALETTE);
   const [media, setMedia] = useState<LoadedMedia | null>(null);
   const [isLoadingFile, setIsLoadingFile] = useState(false);
@@ -150,8 +167,15 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<EditorTab>('estilos');
   const [style, setStyle] = useState<WatermarkStyleConfig>(INITIAL_STYLE);
   const [logo, setLogo] = useState<LogoConfig>(INITIAL_LOGO);
-  const [data, setData] = useState<WatermarkData>(() => makeDefaultData());
+  const [data, setData] = useState<WatermarkData>(() => {
+    const savedName = loadSavedDeviceName();
+    const base = makeDefaultData();
+    return savedName !== null ? { ...base, model: savedName } : base;
+  });
   const [customLogoImg, setCustomLogoImg] = useState<HTMLImageElement | null>(null);
+
+  const savedDeviceNameRef = useRef<string | null>(loadSavedDeviceName());
+  const nativeDeviceNameRef = useRef<string | null>(null);
 
   const [profiles, setProfiles] = useState<EquipmentProfile[]>(() => loadEquipmentProfiles());
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -189,22 +213,44 @@ export default function App() {
     return () => document.removeEventListener('contextmenu', preventNonInputContextMenu);
   }, []);
 
-  // Sync dark mode class on <html>
+  // Load real Android device name (resolved to marketing name) when user hasn't saved a custom name yet
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') root.classList.add('dark');
-    else root.classList.remove('dark');
-    saveThemePreference(theme);
-  }, [theme]);
+    if (savedDeviceNameRef.current !== null) return;
+    let cancelled = false;
+    (async () => {
+      const rawDevName = await getNativeDeviceName();
+      if (cancelled || !rawDevName) return;
+      const friendlyName = resolveMarketingDeviceName('', rawDevName) || rawDevName;
+      nativeDeviceNameRef.current = friendlyName;
+      if (savedDeviceNameRef.current === null) {
+        setData((prev) => ({ ...prev, model: friendlyName, make: '' }));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  // Sync dynamic Material You CSS variables
+  // Apply detected/chosen language & reading direction (including RTL support)
   useEffect(() => {
-    const root = document.documentElement;
-    const accent = theme === 'dark' ? palette.darkAccent : palette.lightAccent;
-    root.style.setProperty('--wm-accent', accent);
-    root.style.setProperty('--wm-accent-soft', palette.softSurface);
-    root.style.setProperty('--wm-accent-ink', theme === 'dark' ? '#111214' : '#FFFFFF');
+    document.documentElement.lang = langCode;
+    document.documentElement.dir = textDir;
+  }, [langCode, textDir]);
+
+  // Sync dynamic Material You + Liquid Glass CSS variables + Light/Dark theme
+  useEffect(() => {
+    applyDynamicPaletteToRoot(palette, theme);
   }, [palette, theme]);
+
+  const handleChangeTheme = (next: 'light' | 'dark') => {
+    setTheme(next);
+    saveThemePreference(next);
+  };
+
+  const handleChangeLanguage = (next: LanguageSetting) => {
+    setLanguage(next);
+    saveLanguagePreference(next);
+  };
 
   // Auto-hide toast
   useEffect(() => {
@@ -288,9 +334,16 @@ export default function App() {
         const defaultEnd = Math.min(probe.durationSec, 4.0);
         const coverSec = Math.min(defaultEnd, Math.max(0, 0.25));
 
+        const resolvedDeviceName =
+          savedDeviceNameRef.current !== null
+            ? savedDeviceNameRef.current
+            : nativeDeviceNameRef.current || 'Mi Dispositivo';
+
         const baseData: WatermarkData = {
           ...makeDefaultData(),
           dateTimeRaw: probe.dateTimeRaw,
+          model: resolvedDeviceName,
+          make: '',
         };
 
         const loaded: LoadedMedia = {
@@ -342,8 +395,8 @@ export default function App() {
               coverJpegBytes: new Uint8Array(buf),
             };
 
-        if (requestedMode === 'motion_photo' && !motionRes.isMotionPhoto) {
-          setToastMsg('No se detectó video incrustado; abierto como foto fija.');
+        if (motionRes.isMotionPhoto) {
+          setToastMsg(t.motionDetected);
         }
 
         const coverBlob = new Blob([motionRes.coverJpegBytes.buffer as ArrayBuffer], {
@@ -385,10 +438,20 @@ export default function App() {
           }
         }
 
+        const exifMarketingName = resolveMarketingDeviceName(
+          exifRes.data.make,
+          exifRes.data.model
+        );
+        const resolvedDeviceName =
+          savedDeviceNameRef.current !== null
+            ? savedDeviceNameRef.current
+            : exifMarketingName || nativeDeviceNameRef.current || 'Mi Dispositivo';
+
         const baseData: WatermarkData = {
           ...makeDefaultData(),
           ...exifRes.data,
-          model: exifRes.data.model || exifRes.data.make ? exifRes.data.model || '' : 'Mi Cámara',
+          model: resolvedDeviceName,
+          make: '',
           showGps: false, // always OFF by default for privacy
         };
 
@@ -452,13 +515,26 @@ export default function App() {
 
   const handleRestoreOriginals = () => {
     if (!media) return;
+    const exifMarketingName = resolveMarketingDeviceName(
+      media.originalExifData.make,
+      media.originalExifData.model
+    );
+    const resolvedDeviceName =
+      exifMarketingName ||
+      nativeDeviceNameRef.current ||
+      savedDeviceNameRef.current ||
+      'Mi Dispositivo';
+    savedDeviceNameRef.current = null;
+    saveSavedDeviceName(resolvedDeviceName);
     setData((prev) => ({
       ...makeDefaultData(),
       ...media.originalExifData,
+      model: resolvedDeviceName,
+      make: '',
       dateFormat: prev.dateFormat,
       showGps: false,
     }));
-    setToastMsg('Metadatos originales restaurados');
+    setToastMsg(t.restoredToast);
   };
 
   const handleSelectCoverTime = async (timeSec: number) => {
@@ -688,11 +764,21 @@ export default function App() {
     return (
       <>
         <HomeScreen
-          theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          t={t}
+          onOpenSettings={() => setSettingsOpen(true)}
           onSelectFile={handleSelectFile}
+          onPaletteChange={setPalette}
           isLoadingFile={isLoadingFile}
           errorMsg={loadError}
+        />
+        <SettingsSheet
+          open={settingsOpen}
+          theme={theme}
+          language={language}
+          t={t}
+          onChangeTheme={handleChangeTheme}
+          onChangeLanguage={handleChangeLanguage}
+          onClose={() => setSettingsOpen(false)}
         />
         {toastMsg && <ToastBanner message={toastMsg} />}
       </>
@@ -700,40 +786,46 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#111214] text-[#17191C] dark:text-[#F3F4F6] transition-colors duration-200 select-none">
-      {/* Minimalist Editor Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#FAF9F6]/85 dark:bg-[#111214]/85 liquid-surface border-b border-black/[0.06] dark:border-white/[0.07]">
+    <div className="min-h-screen flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none relative overflow-x-clip">
+      {/* Subtle floating light orbs tuned dynamically by Material You palette */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+        <div className="ios-orb ios-orb-1 absolute -top-24 -left-20 w-80 h-80 rounded-full blur-[96px]" />
+        <div className="ios-orb ios-orb-2 absolute top-1/3 -right-24 w-84 h-84 rounded-full blur-[108px]" style={{ animationDelay: '-5s' }} />
+        <div className="ios-orb ios-orb-3 absolute -bottom-24 left-1/4 w-80 h-80 rounded-full blur-[96px]" style={{ animationDelay: '-9s' }} />
+      </div>
+
+      {/* Liquid Glass Top Bar */}
+      <header className="sticky top-0 z-30 wm-header">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={handleCloseEditor}
-            aria-label="Volver al inicio"
-            className="min-h-[44px] min-w-[44px] -ml-2 rounded-full flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
+            aria-label={t.back}
+            className="min-h-[40px] min-w-[40px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-4.5 h-4.5" />
           </button>
 
-          <span className="text-sm font-semibold tracking-tight truncate">
+          <span className="text-[15px] font-semibold tracking-tight truncate text-[var(--wm-fg)]">
             Watermark
           </span>
 
           <button
             type="button"
-            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-            aria-label="Cambiar tema"
-            className="min-h-[44px] min-w-[44px] -mr-2 rounded-full flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
+            onClick={() => {
+              triggerHaptic(6);
+              setSettingsOpen(true);
+            }}
+            aria-label={t.settings}
+            className="min-h-[40px] min-w-[40px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer"
           >
-            {theme === 'dark' ? (
-              <Sun className="w-4.5 h-4.5 text-amber-300" />
-            ) : (
-              <Moon className="w-4.5 h-4.5" />
-            )}
+            <Settings className="w-[18px] h-[18px]" />
           </button>
         </div>
       </header>
 
       {/* Main Editor Workspace */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-24 lg:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-28 lg:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left: Live Preview & Motion/Video Timeline */}
         <section className="lg:col-span-7 lg:sticky lg:top-20">
           <PreviewCanvas
@@ -743,6 +835,7 @@ export default function App() {
             logo={logo}
             palette={palette}
             customLogoImg={customLogoImg}
+            t={t}
             onUpdateTrim={(start, end) =>
               setMedia((prev) =>
                 prev
@@ -767,15 +860,15 @@ export default function App() {
           />
         </section>
 
-        {/* Right: Minimalist Segmented Tabs + Controls + Desktop Actions */}
-        <section className="lg:col-span-5 flex flex-col gap-5">
-          {/* 3-Tab Minimalist Segmented Pill */}
-          <div className="p-1 rounded-full bg-black/[0.045] dark:bg-white/[0.06] grid grid-cols-3 gap-1">
+        {/* Right: Liquid Glass Segmented Tabs + Controls + Desktop Actions */}
+        <section className="lg:col-span-5 flex flex-col gap-4">
+          {/* 3-Tab Liquid Glass Segmented Pill */}
+          <div className="p-1.5 rounded-full ios-glass grid grid-cols-3 gap-1">
             {(
               [
-                { id: 'estilos', label: 'Estilos' },
-                { id: 'datos', label: 'Datos' },
-                { id: 'logo', label: 'Logo' },
+                { id: 'estilos', label: t.tabStyles },
+                { id: 'datos', label: t.tabData },
+                { id: 'logo', label: t.tabLogo },
               ] as { id: EditorTab; label: string }[]
             ).map((tab) => {
               const active = activeTab === tab.id;
@@ -789,8 +882,8 @@ export default function App() {
                   }}
                   className={`min-h-[38px] rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     active
-                      ? 'bg-white dark:bg-[#24272D] text-[#17191C] dark:text-white shadow-sm'
-                      : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                      ? 'ios-glass-active text-[var(--wm-fg)]'
+                      : 'text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)]'
                   }`}
                 >
                   {tab.label}
@@ -799,14 +892,15 @@ export default function App() {
             })}
           </div>
 
-          {/* Tab Panel Content */}
-          <div className="min-h-[340px]">
+          {/* Tab Panel Content inside frosted Liquid Glass card */}
+          <div className="min-h-[340px] rounded-[28px] ios-glass p-4 sm:p-5">
             {activeTab === 'estilos' && (
               <EstilosTab
                 style={style}
                 palette={palette}
                 mediaKind={media.kind}
                 logoSize={logo.size}
+                t={t}
                 onChange={setStyle}
                 onChangeLogoSize={(size) => setLogo((prev) => ({ ...prev, size }))}
               />
@@ -818,7 +912,14 @@ export default function App() {
                   media.kind === 'photo' || media.kind === 'motion_photo'
                 }
                 profiles={profiles}
-                onChange={setData}
+                t={t}
+                onChange={(next) => {
+                  if (next.model !== data.model) {
+                    savedDeviceNameRef.current = next.model;
+                    saveSavedDeviceName(next.model);
+                  }
+                  setData(next);
+                }}
                 onRestoreOriginals={handleRestoreOriginals}
                 onSaveProfile={(name) => {
                   const prof: EquipmentProfile = {
@@ -855,56 +956,49 @@ export default function App() {
               <LogoTab
                 logo={logo}
                 palette={palette}
+                t={t}
                 onChange={setLogo}
                 onUploadCustomPng={handleUploadCustomPng}
               />
             )}
           </div>
 
-          {/* Desktop Simple Minimalist Action Buttons */}
-          <div className="hidden lg:grid grid-cols-2 gap-2.5 pt-2">
+          {/* Desktop Liquid Glass Action Buttons */}
+          <div className="hidden lg:grid grid-cols-2 gap-3 pt-1">
             <button
               type="button"
               onClick={() => openExportSheet('share')}
-              className="min-h-[46px] rounded-xl bg-black/[0.045] dark:bg-white/[0.06] text-sm font-medium flex items-center justify-center hover:bg-black/[0.08] dark:hover:bg-white/[0.1] transition-colors cursor-pointer"
+              className="min-h-[48px] rounded-full ios-glass text-sm font-medium text-[var(--wm-fg)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
             >
-              Compartir
+              {t.share}
             </button>
             <button
               type="button"
               onClick={() => openExportSheet('save')}
-              className="min-h-[46px] rounded-xl text-sm font-semibold flex items-center justify-center hover:opacity-95 transition-opacity cursor-pointer"
-              style={{
-                backgroundColor: 'var(--wm-accent)',
-                color: 'var(--wm-accent-ink)',
-              }}
+              className="min-h-[48px] rounded-full ios-glass-btn-primary text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer"
             >
-              Guardar
+              {t.save}
             </button>
           </div>
         </section>
       </main>
 
-      {/* Mobile Fixed Minimalist Action Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#FAF9F6]/90 dark:bg-[#111214]/90 liquid-surface border-t border-black/[0.06] dark:border-white/[0.08] px-4 py-3">
-        <div className="max-w-md mx-auto grid grid-cols-2 gap-2.5">
+      {/* Mobile Floating Liquid Glass Dock */}
+      <div className="lg:hidden fixed bottom-3.5 left-4 right-4 z-30">
+        <div className="max-w-md mx-auto p-1.5 rounded-full ios-glass-strong grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => openExportSheet('share')}
-            className="min-h-[44px] rounded-xl bg-black/[0.045] dark:bg-white/[0.06] text-sm font-medium flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
+            className="min-h-[44px] rounded-full ios-glass-pill text-sm font-medium text-[var(--wm-fg)] flex items-center justify-center cursor-pointer active:scale-[0.97] transition-transform"
           >
-            Compartir
+            {t.share}
           </button>
           <button
             type="button"
             onClick={() => openExportSheet('save')}
-            className="min-h-[44px] rounded-xl text-sm font-semibold flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
-            style={{
-              backgroundColor: 'var(--wm-accent)',
-              color: 'var(--wm-accent-ink)',
-            }}
+            className="min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold flex items-center justify-center cursor-pointer active:scale-[0.97] transition-transform"
           >
-            Guardar
+            {t.save}
           </button>
         </div>
       </div>
@@ -920,11 +1014,22 @@ export default function App() {
         progressPct={exportProgress}
         resultInfo={exportResult}
         errorMsg={exportError}
+        t={t}
         onChangeQuality={setExportQuality}
         onChangeOutputMode={setExportMode}
         onConfirm={runExport}
         onCancelProcess={() => abortRef.current?.abort()}
         onClose={() => setExportOpen(false)}
+      />
+
+      <SettingsSheet
+        open={settingsOpen}
+        theme={theme}
+        language={language}
+        t={t}
+        onChangeTheme={handleChangeTheme}
+        onChangeLanguage={handleChangeLanguage}
+        onClose={() => setSettingsOpen(false)}
       />
 
       {toastMsg && <ToastBanner message={toastMsg} />}
@@ -933,7 +1038,7 @@ export default function App() {
 }
 
 const ToastBanner: React.FC<{ message: string }> = ({ message }) => (
-  <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-neutral-900/90 dark:bg-white/95 text-white dark:text-neutral-900 text-xs font-semibold shadow-lg backdrop-blur-md pointer-events-none">
+  <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full ios-glass-strong text-[var(--wm-fg)] text-xs font-semibold pointer-events-none whitespace-nowrap">
     {message}
   </div>
 );

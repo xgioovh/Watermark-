@@ -14,7 +14,9 @@ export const MOTION_END_ONLY_STYLES: WatermarkStyleId[] = [
   'liquid_glass',
   'classic_center',
   'lab_bar',
+  'minimal_bar',
   'compact_corner',
+  'inline_pro',
 ];
 
 export function getStyleLabel(id: WatermarkStyleId): string {
@@ -25,6 +27,8 @@ export function getStyleLabel(id: WatermarkStyleId): string {
       return 'Esquina';
     case 'lab_bar':
       return 'Barra';
+    case 'minimal_bar':
+      return 'Minimal';
     case 'passepartout':
       return 'Marco';
     case 'live_moment':
@@ -39,6 +43,8 @@ export function getStyleLabel(id: WatermarkStyleId): string {
       return 'Galería';
     case 'center_split':
       return 'Horizonte';
+    case 'inline_pro':
+      return 'Firma';
   }
 }
 
@@ -160,6 +166,49 @@ function hexToRgba(hex: string, alpha: number): string {
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function resolveWatermarkBgHex(style: WatermarkStyleConfig, palette: DynamicPalette): string {
+  if (style.useAutoBgColor) return palette.labAutoBg;
+  return style.watermarkBgColor || '#FFFFFF';
+}
+
+function resolveOnSurfaceTextColors(
+  bgHex: string,
+  wmColorHex: string
+): { primary: string; secondary: string; muted: string; divider: string } {
+  const upperWm = (wmColorHex || '#FFFFFF').toUpperCase();
+  const bgIsLight = isColorLight(bgHex);
+  const isDefaultWhite = upperWm === '#FFFFFF';
+
+  // Auto-contrast if user leaves default white text on a light bar/frame
+  if (bgIsLight && isDefaultWhite) {
+    return {
+      primary: '#121316',
+      secondary: '#4A4E57',
+      muted: '#6A6F7A',
+      divider: 'rgba(18, 19, 22, 0.22)',
+    };
+  }
+
+  return {
+    primary: hexToRgba(wmColorHex, 1),
+    secondary: hexToRgba(wmColorHex, 0.84),
+    muted: hexToRgba(wmColorHex, 0.72),
+    divider: hexToRgba(wmColorHex, bgIsLight ? 0.26 : 0.3),
+  };
+}
+
+function buildCompactExifParts(data: WatermarkData): string[] {
+  const parts: string[] = [];
+  if (data.showFocal && data.focalLength.trim()) parts.push(data.focalLength.trim());
+  if (data.showAperture && data.aperture.trim()) parts.push(data.aperture.trim());
+  if (data.showShutter && data.shutterSpeed.trim()) parts.push(data.shutterSpeed.trim());
+  if (data.showIso && data.iso.trim()) {
+    const rawIso = data.iso.trim().replace(/^iso\s*/i, '');
+    parts.push(`ISO${rawIso}`);
+  }
+  return parts;
 }
 
 function getLogoDrawDimensions(
@@ -339,7 +388,8 @@ function renderLiquidGlassCapsule(
   blurPx: number,
   refractionStrength: number,
   glassOpacity: number,
-  isLightText = true
+  isLightText = true,
+  tintHex?: string
 ): void {
   const r = Math.max(4, Math.min(radius, h / 2, w / 2));
   const ix = Math.max(0, Math.floor(x));
@@ -348,7 +398,7 @@ function renderLiquidGlassCapsule(
   const ih = Math.min(bgCanvas.height - iy, Math.ceil(h));
   if (iw <= 4 || ih <= 4) return;
 
-  const pad = Math.ceil(Math.max(blurPx * 1.6, ih * 0.28, 28));
+  const pad = Math.ceil(Math.max(blurPx * 1.8, ih * 0.34, 32));
   const sx = Math.max(0, ix - pad);
   const sy = Math.max(0, iy - pad);
   const sw = Math.min(bgCanvas.width - sx, iw + pad * 2);
@@ -371,19 +421,28 @@ function renderLiquidGlassCapsule(
   if (blurPx <= 0.5) {
     blurCtx.drawImage(sharpPatch, 0, 0);
   } else if (filterSupported) {
-    blurCtx.filter = `blur(${blurPx}px)`;
+    blurCtx.filter = `blur(${blurPx}px) saturate(1.42) contrast(1.04)`;
     blurCtx.drawImage(sharpPatch, 0, 0);
     blurCtx.filter = 'none';
   } else {
-    const factor = Math.max(2, Math.round(blurPx / 2));
-    const tiny = document.createElement('canvas');
-    tiny.width = Math.max(4, Math.round(sw / factor));
-    tiny.height = Math.max(4, Math.round(sh / factor));
-    const tctx = tiny.getContext('2d');
-    if (tctx) {
-      tctx.drawImage(sharpPatch, 0, 0, tiny.width, tiny.height);
-      blurCtx.drawImage(tiny, 0, 0, sw, sh);
+    // Progressive smooth multi-step downscale/upscale blur for WebViews without ctx.filter
+    let cur: HTMLCanvasElement = sharpPatch;
+    const steps = Math.max(2, Math.min(4, Math.ceil(blurPx / 6)));
+    for (let s = 0; s < steps; s++) {
+      const next = document.createElement('canvas');
+      next.width = Math.max(6, Math.round(cur.width * 0.55));
+      next.height = Math.max(6, Math.round(cur.height * 0.55));
+      const nctx = next.getContext('2d');
+      if (nctx) {
+        nctx.imageSmoothingEnabled = true;
+        nctx.imageSmoothingQuality = 'high';
+        nctx.drawImage(cur, 0, 0, next.width, next.height);
+        cur = next;
+      }
     }
+    blurCtx.imageSmoothingEnabled = true;
+    blurCtx.imageSmoothingQuality = 'high';
+    blurCtx.drawImage(cur, 0, 0, sw, sh);
   }
 
   const sharpData = sharpCtx.getImageData(0, 0, sw, sh).data;
@@ -404,8 +463,9 @@ function renderLiquidGlassCapsule(
   const halfH = ih / 2;
   const innerHalfW = Math.max(0, halfW - r);
   const innerHalfH = Math.max(0, halfH - r);
-  const rimWidth = Math.max(8, Math.min(ih * 0.34, r * 0.95));
-  const maxShift = refractionStrength * Math.max(8, ih * 0.2);
+  const rimWidth = Math.max(10, Math.min(ih * 0.42, r * 1.05));
+  const maxShift = refractionStrength * Math.max(10, ih * 0.24);
+  const satBoost = filterSupported ? 1.08 : 1.38;
 
   const sampleBilinear = (src: Uint8ClampedArray, fx: number, fy: number, ch: number): number => {
     const cx = Math.max(0, Math.min(sw - 1.001, fx));
@@ -446,6 +506,11 @@ function renderLiquidGlassCapsule(
       const baseX = ox + px;
       const baseY = oy + py;
 
+      let rr = 0;
+      let gg = 0;
+      let bb = 0;
+      let rimGlow = 0;
+
       if (distFromEdge < rimWidth && maxShift > 0.2) {
         let nx = 0;
         let ny = 0;
@@ -460,30 +525,39 @@ function renderLiquidGlassCapsule(
         }
 
         const t = Math.max(0, Math.min(1, 1 - distFromEdge / rimWidth));
-        // Meniscus power curve matching liquid glass lens edge distortion
-        const curve = Math.pow(t, 1.75);
+        // Optical curved glass lens meniscus curve with gentle chromatic dispersion
+        const curve = Math.pow(t, 1.68);
         const disp = curve * maxShift;
-        const sharpMix = Math.min(0.85, curve * 0.85);
+        const sharpMix = Math.min(0.88, curve * 0.86);
 
-        const rSample =
-          sampleBilinear(blurData, baseX + nx * disp * 1.16, baseY + ny * disp * 1.16, 0) * (1 - sharpMix) +
-          sampleBilinear(sharpData, baseX + nx * disp * 1.16, baseY + ny * disp * 1.16, 0) * sharpMix;
-        const gSample =
+        rr =
+          sampleBilinear(blurData, baseX + nx * disp * 1.24, baseY + ny * disp * 1.24, 0) * (1 - sharpMix) +
+          sampleBilinear(sharpData, baseX + nx * disp * 1.24, baseY + ny * disp * 1.24, 0) * sharpMix;
+        gg =
           sampleBilinear(blurData, baseX + nx * disp, baseY + ny * disp, 1) * (1 - sharpMix) +
           sampleBilinear(sharpData, baseX + nx * disp, baseY + ny * disp, 1) * sharpMix;
-        const bSample =
-          sampleBilinear(blurData, baseX + nx * disp * 0.8, baseY + ny * disp * 0.8, 2) * (1 - sharpMix) +
-          sampleBilinear(sharpData, baseX + nx * disp * 0.8, baseY + ny * disp * 0.8, 2) * sharpMix;
+        bb =
+          sampleBilinear(blurData, baseX + nx * disp * 0.74, baseY + ny * disp * 0.74, 2) * (1 - sharpMix) +
+          sampleBilinear(sharpData, baseX + nx * disp * 0.74, baseY + ny * disp * 0.74, 2) * sharpMix;
 
-        out[outIdx] = rSample;
-        out[outIdx + 1] = gSample;
-        out[outIdx + 2] = bSample;
+        // Subtle Fresnel specular reflection right along the curved bevel
+        rimGlow = Math.pow(t, 2.8) * (ny > 0 ? 34 : ny < 0 ? 22 : 14);
       } else {
         const bIdx = ((oy + py) * sw + (ox + px)) * 4;
-        out[outIdx] = blurData[bIdx];
-        out[outIdx + 1] = blurData[bIdx + 1];
-        out[outIdx + 2] = blurData[bIdx + 2];
+        rr = blurData[bIdx];
+        gg = blurData[bIdx + 1];
+        bb = blurData[bIdx + 2];
       }
+
+      // Apply optical vibrancy boost so Liquid Glass feels luminous rather than muddy
+      const lum = rr * 0.299 + gg * 0.587 + bb * 0.114;
+      rr = lum + (rr - lum) * satBoost + rimGlow;
+      gg = lum + (gg - lum) * satBoost + rimGlow;
+      bb = lum + (bb - lum) * satBoost + rimGlow * 1.08;
+
+      out[outIdx] = Math.max(0, Math.min(255, rr));
+      out[outIdx + 1] = Math.max(0, Math.min(255, gg));
+      out[outIdx + 2] = Math.max(0, Math.min(255, bb));
 
       const alpha = sd > -0.75 ? Math.max(0, Math.min(1, 0.75 - sd)) : 1;
       out[outIdx + 3] = Math.round(alpha * 255);
@@ -494,10 +568,11 @@ function renderLiquidGlassCapsule(
 
   const clampedOp = Math.max(0, Math.min(1, glassOpacity));
 
+  // Soft ambient shadow beneath the glass pill for subtle floating separation
   ctx.save();
-  ctx.shadowColor = `rgba(0, 0, 0, ${0.08 + clampedOp * 0.24})`;
-  ctx.shadowBlur = Math.max(10, ih * 0.24);
-  ctx.shadowOffsetY = Math.max(2, ih * 0.06);
+  ctx.shadowColor = `rgba(0, 0, 0, ${0.14 + clampedOp * 0.18})`;
+  ctx.shadowBlur = Math.max(12, ih * 0.24);
+  ctx.shadowOffsetY = Math.max(3, ih * 0.06);
   roundRectPath(ctx, ix, iy, iw, ih, r);
   ctx.fillStyle = 'rgba(0,0,0,0.01)';
   ctx.fill();
@@ -508,37 +583,71 @@ function renderLiquidGlassCapsule(
   ctx.clip();
   ctx.drawImage(outCanvas, ix, iy);
 
-  // Full-range glass opacity:
-  // 0.0 -> ultra clear transparent glass
-  // 0.14 -> classic Apple Liquid Glass
-  // 0.40 .. 1.0 -> progressively frosted / opaque body while preserving edge legibility
-  if (clampedOp > 0.2) {
-    const bodyAlpha = Math.min(0.92, Math.pow((clampedOp - 0.2) / 0.8, 0.92) * 0.92);
-    ctx.fillStyle = isLightText
-      ? `rgba(20, 23, 28, ${bodyAlpha})`
-      : `rgba(248, 249, 251, ${bodyAlpha})`;
+  // Crystal-clear glass interior body tint (keeps underlying photo sharp & luminous like reference)
+  const hasCustomTint = Boolean(tintHex);
+  const bodyAlpha = hasCustomTint
+    ? Math.min(0.88, clampedOp <= 0.18 ? clampedOp * 0.95 : 0.17 + Math.pow((clampedOp - 0.18) / 0.82, 0.92) * 0.71)
+    : clampedOp <= 0.12
+    ? clampedOp * 0.45
+    : Math.min(0.82, 0.054 + Math.pow((clampedOp - 0.12) / 0.88, 0.95) * 0.76);
+
+  if (bodyAlpha > 0.004) {
+    ctx.fillStyle = hasCustomTint
+      ? hexToRgba(tintHex!, bodyAlpha)
+      : isLightText
+      ? `rgba(255, 255, 255, ${Math.min(0.22, bodyAlpha * 0.65)})`
+      : `rgba(255, 255, 255, ${bodyAlpha})`;
     ctx.fillRect(ix, iy, iw, ih);
   }
 
-  // Subtle translucent glass sheen + specular top highlight
-  const sheenScale = Math.min(1, clampedOp / 0.14);
-  const sheen = ctx.createLinearGradient(ix, iy, ix, iy + ih);
-  sheen.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.45, 0.04 + clampedOp * 0.42)})`);
-  sheen.addColorStop(0.24, `rgba(255, 255, 255, ${Math.min(0.22, clampedOp * 0.28) * sheenScale})`);
-  sheen.addColorStop(0.76, `rgba(18, 22, 24, ${Math.min(0.26, clampedOp * 0.34) * sheenScale})`);
-  sheen.addColorStop(1, `rgba(255, 255, 255, ${Math.min(0.35, 0.03 + clampedOp * 0.32)})`);
-  ctx.fillStyle = sheen;
-  ctx.fillRect(ix, iy, iw, ih);
+  // Ultra-subtle curved-edge glass sheen (brighter near perimeter, clear in center)
+  const edgeGlowTop = ctx.createLinearGradient(ix, iy, ix, iy + ih * 0.28);
+  edgeGlowTop.addColorStop(0, 'rgba(255, 255, 255, 0.26)');
+  edgeGlowTop.addColorStop(0.4, 'rgba(255, 255, 255, 0.05)');
+  edgeGlowTop.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = edgeGlowTop;
+  ctx.fillRect(ix, iy, iw, ih * 0.28);
 
-  // Thin luminous glass outline
-  const edgeAlpha = 0.32 + Math.min(0.48, clampedOp * 0.65);
+  const edgeGlowBot = ctx.createLinearGradient(ix, iy + ih, ix, iy + ih * 0.7);
+  edgeGlowBot.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+  edgeGlowBot.addColorStop(0.42, 'rgba(255, 255, 255, 0.04)');
+  edgeGlowBot.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = edgeGlowBot;
+  ctx.fillRect(ix, iy + ih * 0.7, iw, ih * 0.3);
+
+  // Subtle curved meniscus reflection on left & right semicircular capsule ends
+  const endRad = r * 1.15;
+  const leftMen = ctx.createRadialGradient(ix + r * 0.15, iy + ih * 0.5, r * 0.15, ix + r * 0.4, iy + ih * 0.5, endRad);
+  leftMen.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
+  leftMen.addColorStop(0.55, 'rgba(255, 255, 255, 0.04)');
+  leftMen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = leftMen;
+  ctx.fillRect(ix, iy, endRad * 1.4, ih);
+
+  const rightMen = ctx.createRadialGradient(ix + iw - r * 0.15, iy + ih * 0.5, r * 0.15, ix + iw - r * 0.4, iy + ih * 0.5, endRad);
+  rightMen.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
+  rightMen.addColorStop(0.55, 'rgba(255, 255, 255, 0.04)');
+  rightMen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = rightMen;
+  ctx.fillRect(ix + iw - endRad * 1.4, iy, endRad * 1.4, ih);
+
+  // Crisp soft inner specular halo hugging the continuous outline
+  const haloW = Math.max(2, ih * 0.028);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = haloW;
+  roundRectPath(ctx, ix + haloW * 0.6, iy + haloW * 0.6, iw - haloW * 1.2, ih - haloW * 1.2, Math.max(2, r - haloW * 0.5));
+  ctx.stroke();
+
+  // Sharp continuous luminous glass rim contour (matching reference pill edge)
   const borderGrad = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
-  borderGrad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.85, edgeAlpha + 0.15)})`);
-  borderGrad.addColorStop(0.5, `rgba(255, 255, 255, ${edgeAlpha * 0.42})`);
-  borderGrad.addColorStop(1, `rgba(255, 255, 255, ${Math.min(0.78, edgeAlpha + 0.08)})`);
+  borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+  borderGrad.addColorStop(0.26, 'rgba(255, 255, 255, 0.66)');
+  borderGrad.addColorStop(0.52, 'rgba(255, 255, 255, 0.74)');
+  borderGrad.addColorStop(0.78, 'rgba(255, 244, 228, 0.68)');
+  borderGrad.addColorStop(1, 'rgba(255, 255, 255, 0.9)');
   ctx.strokeStyle = borderGrad;
-  ctx.lineWidth = Math.max(1.2, ih * 0.015);
-  roundRectPath(ctx, ix + 0.5, iy + 0.5, iw - 1, ih - 1, r);
+  ctx.lineWidth = Math.max(1.4, Math.min(3.2, ih * 0.015));
+  roundRectPath(ctx, ix + 0.8, iy + 0.8, iw - 1.6, ih - 1.6, r);
   ctx.stroke();
 
   ctx.restore();
@@ -585,6 +694,12 @@ export function renderWatermark({
   if (style.styleId === 'lab_bar') {
     labBarH = Math.round(
       Math.max(64, Math.min(imgW, imgH) * 0.118 * wmScale) * Math.min(1.2, txtScale)
+    );
+    outW = imgW;
+    outH = imgH + labBarH;
+  } else if (style.styleId === 'minimal_bar') {
+    labBarH = Math.round(
+      Math.max(72, Math.min(imgW, imgH) * 0.132 * wmScale) * Math.min(1.2, txtScale)
     );
     outW = imgW;
     outH = imgH + labBarH;
@@ -647,30 +762,38 @@ export function renderWatermark({
     }
   }
 
+  const frameBgHex = resolveWatermarkBgHex(style, palette);
+  const hasCustomBg = Boolean(style.useAutoBgColor) || frameBgHex.toUpperCase() !== '#FFFFFF';
+
   // Base image / frame backdrop
   if (style.styleId === 'passepartout') {
     ctx.save();
-    const coverScale = Math.max(outW / imgW, outH / imgH) * 1.18;
-    const bw = imgW * coverScale;
-    const bh = imgH * coverScale;
-    const bx = (outW - bw) / 2;
-    const by = (outH - bh) / 2;
-    const blurAmt = Math.max(26, Math.round(outW * 0.048));
-    const ctxHasFilter = typeof (ctx as { filter?: string }).filter === 'string';
-    if (ctxHasFilter) {
-      ctx.filter = `blur(${blurAmt}px) brightness(0.74) saturate(1.1)`;
-      ctx.drawImage(workingImgCanvas, bx, by, bw, bh);
-      ctx.filter = 'none';
+    if (hasCustomBg) {
+      ctx.fillStyle = frameBgHex;
+      ctx.fillRect(0, 0, outW, outH);
     } else {
-      ctx.drawImage(workingImgCanvas, bx, by, bw, bh);
-      ctx.fillStyle = 'rgba(0,0,0,0.38)';
+      const coverScale = Math.max(outW / imgW, outH / imgH) * 1.18;
+      const bw = imgW * coverScale;
+      const bh = imgH * coverScale;
+      const bx = (outW - bw) / 2;
+      const by = (outH - bh) / 2;
+      const blurAmt = Math.max(26, Math.round(outW * 0.048));
+      const ctxHasFilter = typeof (ctx as { filter?: string }).filter === 'string';
+      if (ctxHasFilter) {
+        ctx.filter = `blur(${blurAmt}px) brightness(0.74) saturate(1.1)`;
+        ctx.drawImage(workingImgCanvas, bx, by, bw, bh);
+        ctx.filter = 'none';
+      } else {
+        ctx.drawImage(workingImgCanvas, bx, by, bw, bh);
+        ctx.fillStyle = 'rgba(0,0,0,0.38)';
+        ctx.fillRect(0, 0, outW, outH);
+      }
+      const vig = ctx.createLinearGradient(0, outH - padBottom * 1.15, 0, outH);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.28)');
+      ctx.fillStyle = vig;
       ctx.fillRect(0, 0, outW, outH);
     }
-    const vig = ctx.createLinearGradient(0, outH - padBottom * 1.15, 0, outH);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(0,0,0,0.28)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, outW, outH);
 
     ctx.shadowColor = 'rgba(0,0,0,0.24)';
     ctx.shadowBlur = Math.max(8, outW * 0.015);
@@ -682,28 +805,30 @@ export function renderWatermark({
     style.styleId === 'side_rail' ||
     style.styleId === 'gallery_frame'
   ) {
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = frameBgHex;
     ctx.fillRect(0, 0, outW, outH);
     ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
   } else {
     ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
   }
 
-  // Subtle bottom gradient scrim for borderless overlay styles (1, 2, 5)
+  // Subtle bottom gradient scrim for borderless overlay styles (1, 2, 5, 10)
   if (
     overlayMul > 0.01 &&
     style.showBottomScrim &&
     (style.styleId === 'classic_center' ||
       style.styleId === 'compact_corner' ||
-      style.styleId === 'live_moment')
+      style.styleId === 'live_moment' ||
+      style.styleId === 'inline_pro')
   ) {
     ctx.save();
     ctx.globalAlpha = overlayMul;
     const scrimH = imgH * 0.25;
+    const scrimBase = hasCustomBg ? frameBgHex : '#000000';
     const grad = ctx.createLinearGradient(0, imgH - scrimH, 0, imgH);
-    grad.addColorStop(0, 'rgba(0,0,0,0)');
-    grad.addColorStop(0.6, 'rgba(0,0,0,0.22)');
-    grad.addColorStop(1, 'rgba(0,0,0,0.48)');
+    grad.addColorStop(0, hexToRgba(scrimBase, 0));
+    grad.addColorStop(0.6, hexToRgba(scrimBase, hasCustomBg ? 0.28 : 0.22));
+    grad.addColorStop(1, hexToRgba(scrimBase, hasCustomBg ? 0.56 : 0.48));
     ctx.fillStyle = grad;
     ctx.fillRect(0, imgH - scrimH, imgW, scrimH);
     ctx.restore();
@@ -953,31 +1078,11 @@ export function renderWatermark({
   // ============================================================================
   else if (style.styleId === 'lab_bar') {
     const barY = imgH;
-    let barBg = '#FFFFFF';
-    let textPrimary = '#121316';
-    let textSecondary = '#52565E';
-    let dividerColor = '#C8CCD4';
-
-    if (style.labBarTone === 'dark') {
-      barBg = '#141518';
-      textPrimary = wmTextPrimary;
-      textSecondary = wmTextMuted;
-      dividerColor = 'rgba(255,255,255,0.24)';
-    } else if (style.labBarTone === 'auto') {
-      barBg = palette.labAutoBg;
-      const isDefaultWhite = wmColorHex.toUpperCase() === '#FFFFFF';
-      textPrimary = isDefaultWhite ? palette.labAutoText : wmTextPrimary;
-      textSecondary = isDefaultWhite
-        ? isColorLight(barBg)
-          ? 'rgba(20,22,26,0.72)'
-          : 'rgba(255,255,255,0.76)'
-        : wmTextMuted;
-      dividerColor = isColorLight(barBg) ? 'rgba(20,22,26,0.22)' : 'rgba(255,255,255,0.24)';
-    } else {
-      const isPureWhite = wmColorHex.toUpperCase() === '#FFFFFF';
-      textPrimary = isPureWhite ? '#121316' : wmTextPrimary;
-      textSecondary = isPureWhite ? '#52565E' : wmTextMuted;
-    }
+    const barBg = frameBgHex;
+    const surfaceColors = resolveOnSurfaceTextColors(barBg, wmColorHex);
+    const textPrimary = surfaceColors.primary;
+    const textSecondary = surfaceColors.secondary;
+    const dividerColor = surfaceColors.divider;
 
     // Draw full bar background cleanly even if watermark fades in at end of Motion Photo
     ctx.save();
@@ -1070,10 +1175,15 @@ export function renderWatermark({
     const titlePx = Math.max(11, 26 * unit);
     const subPx = Math.max(9, 21 * unit);
     const badgeSize = Math.max(18, 30 * unit * logo.size);
+    const pSurface = hasCustomBg
+      ? resolveOnSurfaceTextColors(frameBgHex, wmColorHex)
+      : { primary: wmTextPrimary, secondary: wmTextSecondary, muted: wmTextMuted, divider: hexToRgba(wmColorHex, 0.65) };
 
     ctx.save();
-    ctx.shadowColor = isColorLight(wmColorHex) ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.2)';
-    ctx.shadowBlur = Math.max(2, 4 * unit);
+    if (!hasCustomBg) {
+      ctx.shadowColor = isColorLight(wmColorHex) ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.2)';
+      ctx.shadowBlur = Math.max(2, 4 * unit);
+    }
 
     ctx.textBaseline = 'middle';
     const hasSub = Boolean(subMeta || exifParts.length > 0);
@@ -1104,7 +1214,7 @@ export function renderWatermark({
         imgY + imgH + padBottom * 0.2,
         badgeSize * 0.9,
         fontPrimary,
-        wmTextPrimary
+        pSurface.primary
       );
     } else if (showLogo && logoMetrics.dw > 0) {
       drawLogoUnit(
@@ -1115,7 +1225,7 @@ export function renderWatermark({
         topY,
         badgeSize,
         fontPrimary,
-        wmTextPrimary
+        pSurface.primary
       );
       lx += logoSpace;
     }
@@ -1123,7 +1233,7 @@ export function renderWatermark({
     ctx.textAlign = 'left';
     if (modelLabel) {
       ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-      ctx.fillStyle = wmTextPrimary;
+      ctx.fillStyle = pSurface.primary;
       ctx.fillText(modelLabel, lx, topY);
       lx += wModel;
     }
@@ -1131,7 +1241,7 @@ export function renderWatermark({
     if (modelLabel && tagLabel) {
       if (hasDiv) {
         const dx = lx + divSpace / 2;
-        ctx.strokeStyle = hexToRgba(wmColorHex, 0.65);
+        ctx.strokeStyle = pSurface.divider;
         ctx.lineWidth = Math.max(1, 1.5 * unit);
         ctx.beginPath();
         ctx.moveTo(dx, topY - titlePx * 0.4);
@@ -1143,14 +1253,14 @@ export function renderWatermark({
 
     if (tagLabel) {
       ctx.font = `600 ${Math.round(titlePx)}px ${fontPrimary}`;
-      ctx.fillStyle = wmTextPrimary;
+      ctx.fillStyle = pSurface.primary;
       ctx.fillText(tagLabel, lx, topY);
     }
 
     const botLine = subMeta || exifParts.join(' · ');
     if (botLine) {
       ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
-      ctx.fillStyle = wmTextSecondary;
+      ctx.fillStyle = pSurface.secondary;
       ctx.textAlign = 'center';
       ctx.fillText(botLine, cx, botY);
     }
@@ -1245,10 +1355,10 @@ export function renderWatermark({
   else if (style.styleId === 'liquid_glass') {
     if (overlayMul > 0.01) {
       const unit = baseScale * txtScale;
-      const marginX = Math.max(16, imgW * 0.056);
-      const marginBottom = Math.max(18, imgH * 0.044);
+      const marginX = Math.max(14, imgW * 0.044);
+      const marginBottom = Math.max(16, imgH * 0.04);
       const pillW = imgW - marginX * 2;
-      const pillH = Math.max(56, Math.min(imgH * 0.26, 128 * unit));
+      const pillH = Math.max(54, Math.min(imgH * 0.22, 122 * unit));
       const pillX = marginX;
       const pillY = imgH - marginBottom - pillH;
       const minR = Math.max(4, 6 * baseScale);
@@ -1265,20 +1375,21 @@ export function renderWatermark({
         pillW,
         pillH,
         radius,
-        style.glassBlur * Math.max(0.65, baseScale),
+        style.glassBlur * Math.max(0.45, baseScale),
         style.glassRefraction,
         style.glassOpacity,
-        lightText
+        lightText,
+        hasCustomBg ? frameBgHex : undefined
       );
 
-      const innerPadX = Math.max(18, pillH * 0.36);
+      const innerPadX = Math.max(18, pillH * 0.42);
       const cy = pillY + pillH / 2;
-      const modelPx = Math.max(12, Math.min(pillH * 0.29, 28 * unit));
-      const metaPx = Math.max(9, Math.min(pillH * 0.21, 20.5 * unit));
-      const logoSize = Math.max(20, Math.min(pillH * 0.88, 42 * unit * logo.size));
+      const modelPx = Math.max(12, Math.min(pillH * 0.27, 29 * unit));
+      const metaPx = Math.max(9.5, Math.min(pillH * 0.225, 22.5 * unit));
+      const logoSize = Math.max(22, Math.min(pillH * 0.56, 52 * unit * logo.size));
 
       ctx.save();
-      ctx.shadowColor = lightText ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.18)';
+      ctx.shadowColor = lightText ? 'rgba(0,0,0,0.44)' : 'rgba(255,255,255,0.22)';
       ctx.shadowBlur = Math.max(3, 6 * unit);
       ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
 
@@ -1295,25 +1406,26 @@ export function renderWatermark({
           fontPrimary,
           wmTextPrimary
         );
-        lx += metrics.dw + innerPadX * 0.45;
+        lx += metrics.dw + innerPadX * 0.42;
       }
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       if (modelLabel) {
-        ctx.font = `700 ${Math.round(modelPx)}px ${fontPrimary}`;
+        ctx.font = `600 ${Math.round(modelPx)}px ${fontPrimary}`;
         ctx.fillStyle = wmTextPrimary;
         if (tagLabel) {
-          ctx.fillText(modelLabel, lx, cy - modelPx * 0.38);
-          ctx.font = `500 ${Math.round(metaPx * 0.9)}px ${fontPrimary}`;
+          ctx.fillText(modelLabel, lx, cy - modelPx * 0.36);
+          ctx.font = `500 ${Math.round(metaPx * 0.88)}px ${fontPrimary}`;
           ctx.fillStyle = wmTextSecondary;
-          ctx.fillText(tagLabel, lx, cy + modelPx * 0.54);
+          ctx.fillText(tagLabel, lx, cy + modelPx * 0.52);
         } else {
           ctx.fillText(modelLabel, lx, cy);
         }
       }
 
-      const exifDots = exifParts.join(' · ');
+      // Reference-style compact dot-joined optical params (e.g. 27mm·f/1.6·1/4132s·ISO50)
+      const exifDots = buildCompactExifParts(data).join('·');
       const dateFull =
         data.showDate && data.dateTimeRaw
           ? formatExifDate(data.dateTimeRaw, data.dateFormat)
@@ -1325,9 +1437,9 @@ export function renderWatermark({
           ? `${data.gpsCoords.trim()}${dateFull ? ' · ' + dateFull : ''}`
           : dateFull;
 
-      ctx.font = `600 ${Math.round(metaPx)}px ${fontPrimary}`;
+      ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
       const exifW = exifDots ? ctx.measureText(exifDots).width : 0;
-      ctx.font = `500 ${Math.round(metaPx * 0.95)}px ${fontPrimary}`;
+      ctx.font = `500 ${Math.round(metaPx * 0.96)}px ${fontPrimary}`;
       const subW = extraLoc ? ctx.measureText(extraLoc).width : 0;
       const rightBlockW = Math.max(exifW, subW);
 
@@ -1336,15 +1448,15 @@ export function renderWatermark({
 
       ctx.textAlign = 'right';
       if (exifDots && extraLoc) {
-        ctx.font = `600 ${Math.round(metaPx)}px ${fontPrimary}`;
+        ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
         ctx.fillStyle = wmTextPrimary;
-        ctx.fillText(exifDots, rx, cy - metaPx * 0.66);
+        ctx.fillText(exifDots, rx, cy - metaPx * 0.62);
 
-        ctx.font = `500 ${Math.round(metaPx * 0.95)}px ${fontPrimary}`;
-        ctx.fillStyle = wmTextSecondary;
-        ctx.fillText(extraLoc, rx, cy + metaPx * 0.72);
+        ctx.font = `500 ${Math.round(metaPx * 0.96)}px ${fontPrimary}`;
+        ctx.fillStyle = wmTextPrimary;
+        ctx.fillText(extraLoc, rx, cy + metaPx * 0.68);
       } else if (exifDots) {
-        ctx.font = `600 ${Math.round(metaPx)}px ${fontPrimary}`;
+        ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
         ctx.fillStyle = wmTextPrimary;
         ctx.fillText(exifDots, rx, cy);
       } else if (extraLoc) {
@@ -1361,11 +1473,11 @@ export function renderWatermark({
         ctx.strokeStyle =
           style.accentColor !== '#E53935'
             ? style.accentColor
-            : hexToRgba(wmColorHex, 0.34);
-        ctx.lineWidth = Math.max(1, 1.5 * unit);
+            : hexToRgba(wmColorHex, 0.42);
+        ctx.lineWidth = Math.max(1, 1.4 * unit);
         ctx.beginPath();
-        ctx.moveTo(divX, cy - pillH * 0.25);
-        ctx.lineTo(divX, cy + pillH * 0.25);
+        ctx.moveTo(divX, cy - pillH * 0.24);
+        ctx.lineTo(divX, cy + pillH * 0.24);
         ctx.stroke();
       }
 
@@ -1398,10 +1510,10 @@ export function renderWatermark({
   // ============================================================================
   else if (style.styleId === 'tech_cards') {
     const unit = (outW / 1000) * wmScale * txtScale;
-    const isPureWhite = wmColorHex.toUpperCase() === '#FFFFFF';
-    const textPrimary = isPureWhite ? '#121316' : wmTextPrimary;
-    const textSecondary = isPureWhite ? '#7A7E87' : wmTextMuted;
-    const borderCol = isPureWhite ? 'rgba(18,19,22,0.22)' : hexToRgba(wmColorHex, 0.35);
+    const surfaceColors = resolveOnSurfaceTextColors(frameBgHex, wmColorHex);
+    const textPrimary = surfaceColors.primary;
+    const textSecondary = surfaceColors.muted;
+    const borderCol = surfaceColors.divider;
 
     const cx = outW / 2;
     const topLineY = imgY + imgH + padBottom * 0.28;
@@ -1511,10 +1623,10 @@ export function renderWatermark({
   // ============================================================================
   else if (style.styleId === 'side_rail') {
     const unit = baseScale * txtScale;
-    const isPureWhite = wmColorHex.toUpperCase() === '#FFFFFF';
-    const textPrimary = isPureWhite ? '#121316' : wmTextPrimary;
-    const textSecondary = isPureWhite ? '#52565E' : wmTextMuted;
-    const divCol = isPureWhite ? 'rgba(18,19,22,0.28)' : hexToRgba(wmColorHex, 0.35);
+    const surfaceColors = resolveOnSurfaceTextColors(frameBgHex, wmColorHex);
+    const textPrimary = surfaceColors.primary;
+    const textSecondary = surfaceColors.secondary;
+    const divCol = surfaceColors.divider;
 
     const padEdge = Math.max(22, outH * 0.032);
     const exifPx = Math.max(10, Math.min(railW * 0.24, 21 * unit));
@@ -1587,10 +1699,10 @@ export function renderWatermark({
   // ============================================================================
   else if (style.styleId === 'gallery_frame') {
     const unit = (outW / 1000) * wmScale * txtScale;
-    const isPureWhite = wmColorHex.toUpperCase() === '#FFFFFF';
-    const textPrimary = isPureWhite ? '#121316' : wmTextPrimary;
-    const textSecondary = isPureWhite ? '#6E737D' : wmTextMuted;
-    const divCol = isPureWhite ? 'rgba(18,19,22,0.45)' : hexToRgba(wmColorHex, 0.45);
+    const surfaceColors = resolveOnSurfaceTextColors(frameBgHex, wmColorHex);
+    const textPrimary = surfaceColors.primary;
+    const textSecondary = surfaceColors.muted;
+    const divCol = surfaceColors.divider;
 
     const topY = padTop * 0.56;
     const titlePx = Math.max(11, Math.min(padTop * 0.34, 24 * unit));
@@ -1828,6 +1940,249 @@ export function renderWatermark({
     }
 
     ctx.restore();
+  }
+
+  // ============================================================================
+  // STYLE 11: Minimal (2 líneas izquierda + logo cuadrado derecha)
+  // ============================================================================
+  else if (style.styleId === 'minimal_bar') {
+    const barY = imgH;
+    const barBg = frameBgHex;
+    const surfaceColors = resolveOnSurfaceTextColors(barBg, wmColorHex);
+    const textPrimary = surfaceColors.primary;
+    const textSecondary = surfaceColors.secondary;
+
+    // Draw full bottom bar background cleanly even if watermark fades in at end of Motion Photo
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = barBg;
+    ctx.fillRect(0, barY, outW, labBarH);
+    ctx.restore();
+
+    if (overlayMul > 0.01) {
+      const unit = baseScale * txtScale;
+      const padX = Math.max(20, outW * 0.046);
+      const centerY = barY + labBarH / 2;
+      const titlePx = Math.max(13, Math.min(labBarH * 0.28, 34 * unit));
+      const exifPx = Math.max(10, Math.min(labBarH * 0.21, 24 * unit));
+      const badgeSize = Math.max(26, Math.min(labBarH * 0.54, 62 * unit * logo.size));
+
+      const compactExif = buildCompactExifParts(data).join(' ');
+      const line2 = compactExif || tagLabel || (data.showLocation ? data.location.trim() : '');
+      const hasLine1 = Boolean(modelLabel);
+      const hasLine2 = Boolean(line2);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      if (hasLine1 && hasLine2) {
+        ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+        ctx.fillStyle = textPrimary;
+        ctx.fillText(modelLabel, padX, centerY - labBarH * 0.145);
+
+        ctx.font = `400 ${Math.round(exifPx)}px ${fontPrimary}`;
+        ctx.fillStyle = textSecondary;
+        ctx.fillText(line2, padX, centerY + labBarH * 0.175);
+      } else if (hasLine1) {
+        ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+        ctx.fillStyle = textPrimary;
+        ctx.fillText(modelLabel, padX, centerY);
+      } else if (hasLine2) {
+        ctx.font = `400 ${Math.round(exifPx)}px ${fontPrimary}`;
+        ctx.fillStyle = textSecondary;
+        ctx.fillText(line2, padX, centerY);
+      }
+
+      if (showLogo) {
+        const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
+        const logoX =
+          logo.position === 'top_center'
+            ? outW / 2
+            : outW - padX - metrics.dw * 0.5;
+        drawLogoUnit(ctx, logo, customLogoImg, logoX, centerY, badgeSize, fontPrimary, textPrimary);
+      }
+    }
+  }
+
+  // ============================================================================
+  // STYLE 12: Firma centrada en línea (ej. HUAWEI Mate60 Pro | XMAGE)
+  // ============================================================================
+  else if (style.styleId === 'inline_pro') {
+    if (overlayMul > 0.01) {
+      const unit = baseScale * txtScale;
+      const cx = imgW / 2;
+      const bottomPad = Math.max(20, imgH * 0.042);
+      const titlePx = Math.max(12, 28 * unit);
+      const metaPx = Math.max(9, 17.5 * unit);
+      const logoSize = Math.max(16, 26 * unit * logo.size);
+      const lightText = isColorLight(wmColorHex);
+
+      ctx.save();
+      ctx.shadowColor = lightText ? 'rgba(0,0,0,0.46)' : 'rgba(255,255,255,0.22)';
+      ctx.shadowBlur = Math.max(4, 8 * unit);
+      ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
+
+      // Build clean uppercase-F optical parameters line (e.g. "82mm  F2.0  1/100s  ISO50")
+      const inlineExifParts: string[] = [];
+      if (data.showFocal && data.focalLength.trim()) {
+        inlineExifParts.push(data.focalLength.trim());
+      }
+      if (data.showAperture && data.aperture.trim()) {
+        const rawAp = data.aperture.trim().replace(/^f\/?/i, 'F');
+        inlineExifParts.push(rawAp);
+      }
+      if (data.showShutter && data.shutterSpeed.trim()) {
+        inlineExifParts.push(data.shutterSpeed.trim());
+      }
+      if (data.showIso && data.iso.trim()) {
+        const rawIso = data.iso.trim().replace(/^iso\s*/i, '');
+        inlineExifParts.push(`ISO${rawIso}`);
+      }
+      const exifLine = inlineExifParts.join('   ');
+
+      let cursorY = imgH - bottomPad;
+
+      // Optional Line 3: date / location if enabled
+      if (subMeta) {
+        ctx.font = `400 ${Math.round(metaPx * 0.88)}px ${fontPrimary}`;
+        ctx.fillStyle = wmTextMuted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(subMeta, cx, cursorY);
+        cursorY -= metaPx * 1.45;
+      }
+
+      // Line 2: centered spaced optical specs
+      if (exifLine) {
+        ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
+        ctx.fillStyle = wmTextSecondary;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(exifLine, cx, cursorY);
+        cursorY -= titlePx * 1.38;
+      }
+
+      // Line 1: [BOLD Brand] [Regular Model] | [Logo] (or alternate logo positions)
+      const trimmedModel = modelLabel.trim();
+      const firstSpace = trimmedModel.indexOf(' ');
+      const brandWord = firstSpace > 0 ? trimmedModel.slice(0, firstSpace) : trimmedModel;
+      const modelRest = firstSpace > 0 ? trimmedModel.slice(firstSpace) : '';
+
+      const boldFont = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+      const regFont = `400 ${Math.round(titlePx)}px ${fontPrimary}`;
+
+      ctx.font = boldFont;
+      const wBrand = brandWord ? ctx.measureText(brandWord).width : 0;
+      ctx.font = regFont;
+      const wRest = modelRest ? ctx.measureText(modelRest).width : 0;
+      const wTag = tagLabel ? ctx.measureText(`  ${tagLabel}`).width : 0;
+      const wModelTotal = wBrand + wRest + wTag;
+
+      const logoInline = showLogo && logo.position !== 'top_center';
+      const logoMetrics = logoInline
+        ? measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary)
+        : { dw: 0, dh: 0 };
+      const hasLogoInline = logoInline && logoMetrics.dw > 0;
+      const divGap = titlePx * 0.56;
+      const showDiv =
+        hasLogoInline &&
+        wModelTotal > 0 &&
+        logo.showDivider &&
+        logo.position !== 'no_divider';
+      const sepTotal = hasLogoInline && wModelTotal > 0 ? divGap * 2 : 0;
+      const line1W = wModelTotal + sepTotal + logoMetrics.dw;
+      const line1CenterY = cursorY - titlePx * 0.36;
+
+      if (showLogo && logo.position === 'top_center') {
+        const topMetrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize * 1.15, fontPrimary);
+        drawLogoUnit(
+          ctx,
+          logo,
+          customLogoImg,
+          cx,
+          cursorY - titlePx * 1.15 - topMetrics.dh * 0.5,
+          logoSize * 1.15,
+          fontPrimary,
+          wmTextPrimary
+        );
+      }
+
+      let lx = cx - line1W / 2;
+
+      const drawInlineModel = () => {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        if (brandWord) {
+          ctx.font = boldFont;
+          ctx.fillStyle = wmTextPrimary;
+          ctx.fillText(brandWord, lx, cursorY);
+          lx += wBrand;
+        }
+        if (modelRest) {
+          ctx.font = regFont;
+          ctx.fillStyle = wmTextPrimary;
+          ctx.fillText(modelRest, lx, cursorY);
+          lx += wRest;
+        }
+        if (tagLabel) {
+          ctx.font = regFont;
+          ctx.fillStyle = wmTextSecondary;
+          ctx.fillText(`  ${tagLabel}`, lx, cursorY);
+          lx += wTag;
+        }
+      };
+
+      const drawInlineDivider = () => {
+        if (!showDiv) {
+          lx += sepTotal;
+          return;
+        }
+        const divX = lx + divGap;
+        ctx.strokeStyle =
+          style.accentColor !== '#E53935'
+            ? style.accentColor
+            : hexToRgba(wmColorHex, 0.72);
+        ctx.lineWidth = Math.max(1.2, 1.6 * unit);
+        ctx.beginPath();
+        ctx.moveTo(divX, line1CenterY - titlePx * 0.4);
+        ctx.lineTo(divX, line1CenterY + titlePx * 0.4);
+        ctx.stroke();
+        lx += sepTotal;
+      };
+
+      if (hasLogoInline && logo.position === 'left_of_model') {
+        drawLogoUnit(
+          ctx,
+          logo,
+          customLogoImg,
+          lx + logoMetrics.dw / 2,
+          line1CenterY,
+          logoSize,
+          fontPrimary,
+          wmTextPrimary
+        );
+        lx += logoMetrics.dw;
+        if (wModelTotal > 0) drawInlineDivider();
+        drawInlineModel();
+      } else {
+        drawInlineModel();
+        if (hasLogoInline) {
+          if (wModelTotal > 0) drawInlineDivider();
+          drawLogoUnit(
+            ctx,
+            logo,
+            customLogoImg,
+            lx + logoMetrics.dw / 2,
+            line1CenterY,
+            logoSize,
+            fontPrimary,
+            wmTextPrimary
+          );
+        }
+      }
+
+      ctx.restore();
+    }
   }
 
   ctx.restore();

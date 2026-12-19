@@ -8,6 +8,7 @@ import {
   WatermarkStyleConfig,
 } from '../types/watermark';
 import { triggerHaptic } from '../utils/haptics';
+import { UIStrings } from '../utils/i18n';
 import {
   computeMotionWatermarkAlpha,
   MOTION_END_ONLY_STYLES,
@@ -21,6 +22,7 @@ interface PreviewCanvasProps {
   logo: LogoConfig;
   palette: DynamicPalette;
   customLogoImg: HTMLImageElement | null;
+  t: UIStrings;
   onUpdateTrim: (startSec: number, endSec: number) => void;
   onSelectCoverTime: (timeSec: number) => void;
   onToggleAudio: () => void;
@@ -34,6 +36,7 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
   logo,
   palette,
   customLogoImg,
+  t,
   onUpdateTrim,
   onSelectCoverTime,
   onToggleAudio,
@@ -131,11 +134,11 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
 
   return (
     <div className="flex flex-col gap-3.5">
-      {/* Large Rounded Preview Canvas */}
-      <div className="relative w-full rounded-3xl overflow-hidden bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08] shadow-sm flex items-center justify-center">
+      {/* Large Rounded Liquid Glass Preview Frame */}
+      <div className="relative w-full rounded-[28px] overflow-hidden ios-glass p-1.5 flex items-center justify-center">
         <canvas
           ref={canvasRef}
-          className="max-w-full max-h-[54vh] lg:max-h-[66vh] w-auto h-auto object-contain block"
+          className="max-w-full max-h-[54vh] lg:max-h-[66vh] w-auto h-auto object-contain block rounded-[22px]"
         />
 
         {media.videoUrl && (
@@ -153,26 +156,26 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
                 triggerHaptic(8);
                 setIsPlaying((p) => !p);
               }}
-              aria-label={isPlaying ? 'Pausar reproducción' : 'Reproducir movimiento'}
-              className="absolute top-3.5 right-3.5 min-h-[40px] px-3.5 rounded-full bg-black/55 text-white text-xs font-semibold flex items-center gap-1.5 backdrop-blur-md border border-white/20 hover:bg-black/70 transition-colors cursor-pointer"
+              aria-label={isPlaying ? t.pause : t.play}
+              className="absolute top-3.5 right-3.5 min-h-[38px] px-3.5 rounded-full ios-glass-strong text-[var(--wm-fg)] text-xs font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
             >
               {isPlaying ? (
                 <>
                   <Pause className="w-3.5 h-3.5" />
-                  <span>Pausar</span>
+                  <span>{t.pause}</span>
                 </>
               ) : (
                 <>
                   <Play className="w-3.5 h-3.5" />
-                  <span>Reproducir</span>
+                  <span>{t.play}</span>
                 </>
               )}
             </button>
             {media.kind === 'motion_photo' &&
               style.motionWatermarkEndOnly &&
               MOTION_END_ONLY_STYLES.includes(style.styleId) && (
-                <div className="absolute bottom-3.5 left-3.5 px-3 py-1.5 rounded-full bg-black/55 text-white text-[11px] font-medium backdrop-blur-md border border-white/15 pointer-events-none">
-                  {isPlaying ? 'Aparece al final del movimiento' : 'Modo final del movimiento activo'}
+                <div className="absolute bottom-3.5 left-3.5 px-3 py-1.5 rounded-full ios-glass-strong text-[var(--wm-fg)] text-[11px] font-medium pointer-events-none">
+                  {t.motionEndOnly}
                 </div>
               )}
           </>
@@ -181,12 +184,12 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
 
       {/* Motion Photo & Video Timeline + Quick Pills (Audio & GPS) */}
       {media.videoUrl && (
-        <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-[#191B1F]/90 border border-black/[0.06] dark:border-white/[0.08] flex flex-col gap-3">
+        <div className="p-4 rounded-[24px] ios-glass flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="text-xs font-medium text-neutral-600 dark:text-neutral-300 font-mono-tabular">
+            <div className="text-xs font-medium text-[var(--wm-fg-muted)] font-mono-tabular">
               {media.kind === 'video'
-                ? `Clip: ${trimmedDuration.toFixed(1)}s · ~${estMb} MB`
-                : `Movimiento: ${media.durationSec.toFixed(1)}s`}
+                ? `${t.video}: ${trimmedDuration.toFixed(1)}s · ~${estMb} MB`
+                : `${t.motionDetected} · ${media.durationSec.toFixed(1)}s`}
             </div>
 
             <div className="flex items-center gap-2">
@@ -215,7 +218,7 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
                 ) : (
                   <VolumeX className="w-3.5 h-3.5" />
                 )}
-                <span>Audio</span>
+                <span>{t.audio}</span>
               </button>
 
               <button
@@ -248,8 +251,8 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
           {media.kind === 'video' && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <div className="flex justify-between text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
-                  <span>Inicio</span>
+                <div className="flex justify-between text-[11px] text-[var(--wm-fg-muted)] mb-1">
+                  <span>{t.start}</span>
                   <span className="font-mono-tabular">{media.trimStartSec.toFixed(1)}s</span>
                 </div>
                 <input
@@ -268,8 +271,8 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
                 />
               </div>
               <div>
-                <div className="flex justify-between text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
-                  <span>Fin (rec. 1.5–5s)</span>
+                <div className="flex justify-between text-[11px] text-[var(--wm-fg-muted)] mb-1">
+                  <span>{t.end} (1.5–5s)</span>
                   <span className="font-mono-tabular">{media.trimEndSec.toFixed(1)}s</span>
                 </div>
                 <input
@@ -291,8 +294,8 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
 
           {/* Cover Frame Selector */}
           <div>
-            <div className="flex justify-between text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
-              <span>Fotograma de portada</span>
+            <div className="flex justify-between text-[11px] text-[var(--wm-fg-muted)] mb-1">
+              <span>{t.coverFrame}</span>
               <span className="font-mono-tabular">{media.coverTimeSec.toFixed(2)}s</span>
             </div>
             <input

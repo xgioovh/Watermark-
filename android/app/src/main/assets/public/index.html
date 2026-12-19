@@ -3,17 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#F3F6FB" />
     <title>Watermark</title>
     <meta name="description" content="Editor minimalista local para agregar marcos y marcas de agua de cámara fotográfica en fotos, fotos en movimiento y videos." />
     <meta property="og:title" content="Watermark" />
     <meta property="og:description" content="Editor minimalista local para agregar marcos y marcas de agua de cámara fotográfica en fotos, fotos en movimiento y videos." />
     <meta property="og:type" content="website" />
-    <link rel="icon" type="image/jpeg" href="/assets/aistudio/28e90664610648146508a9bbaca66111_6876ec07.jpg" />
-    <link rel="apple-touch-icon" href="/assets/aistudio/28e90664610648146508a9bbaca66111_6876ec07.jpg" />
-    <script type="module" crossorigin src="/assets/index-QSG1gujT.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-ByyP4V1v.css">
+    <link rel="icon" type="image/jpeg" href="/assets/app_icon.jpg" />
+    <link rel="apple-touch-icon" href="/assets/app_icon.jpg" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('wm_theme_v1');
+          var isDark = saved === 'dark';
+          var root = document.documentElement;
+          root.classList.toggle('dark', isDark);
+          root.style.colorScheme = isDark ? 'dark' : 'light';
+          root.style.backgroundColor = isDark ? '#070A12' : '#F3F6FB';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isDark ? '#070A12' : '#F3F6FB');
+        } catch (e) {}
+      })();
+    </script>
+    <style>html,body{margin:0}html.dark,html.dark body{color:#f5f7fa;background-color:#070a12}html:not(.dark),html:not(.dark) body{color:#111622;background-color:#f3f6fb}</style>
+    <script type="module" crossorigin src="/assets/index-CCyZmitI.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BOsfDC4t.css">
   </head>
-  <body class="bg-[#FAF9F6] text-[#17191C] dark:bg-[#111214] dark:text-[#F3F4F6] antialiased selection:bg-black/10 dark:selection:bg-white/15">
+  <body class="antialiased selection:bg-white/15">
     <div id="root"></div>
   </body>
 </html>

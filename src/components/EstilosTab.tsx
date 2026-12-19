@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   DynamicPalette,
   MediaKind,
@@ -7,6 +7,7 @@ import {
   WatermarkStyleId,
 } from '../types/watermark';
 import { triggerHaptic } from '../utils/haptics';
+import { UIStrings } from '../utils/i18n';
 import { MOTION_END_ONLY_STYLES } from '../utils/renderer';
 
 interface EstilosTabProps {
@@ -14,6 +15,7 @@ interface EstilosTabProps {
   palette: DynamicPalette;
   mediaKind: MediaKind;
   logoSize: number;
+  t: UIStrings;
   onChange: (next: WatermarkStyleConfig) => void;
   onChangeLogoSize: (size: number) => void;
 }
@@ -25,6 +27,7 @@ const STYLE_OPTIONS: {
   { id: 'classic_center', shortLabel: 'Clásica' },
   { id: 'compact_corner', shortLabel: 'Esquina' },
   { id: 'lab_bar', shortLabel: 'Barra' },
+  { id: 'minimal_bar', shortLabel: 'Minimal' },
   { id: 'passepartout', shortLabel: 'Marco' },
   { id: 'live_moment', shortLabel: 'Live' },
   { id: 'liquid_glass', shortLabel: 'Glass' },
@@ -32,6 +35,7 @@ const STYLE_OPTIONS: {
   { id: 'side_rail', shortLabel: 'Lateral' },
   { id: 'gallery_frame', shortLabel: 'Galería' },
   { id: 'center_split', shortLabel: 'Horizonte' },
+  { id: 'inline_pro', shortLabel: 'Firma' },
 ];
 
 const FONT_OPTIONS: {
@@ -46,9 +50,21 @@ const FONT_OPTIONS: {
   { id: 'humanist', label: 'Clásica', cssFamily: '"DM Sans", sans-serif' },
 ];
 
-const WATERMARK_COLOR_PRESETS = [
-  { label: 'Blanco', hex: '#FFFFFF' },
-  { label: 'Gris oscuro', hex: '#24262B' },
+const NAMED_COLORS: { label: string; hex: string }[] = [
+  { label: 'Blanco puro', hex: '#FFFFFF' },
+  { label: 'Crema marfil', hex: '#F5F0E6' },
+  { label: 'Gris perla', hex: '#D8DCE3' },
+  { label: 'Gris titanio', hex: '#5A606B' },
+  { label: 'Negro carbón', hex: '#17191C' },
+  { label: 'Azul zafiro', hex: '#1B4FD8' },
+  { label: 'Cian océano', hex: '#0EA5E9' },
+  { label: 'Verde esmeralda', hex: '#0F9D58' },
+  { label: 'Verde salvia', hex: '#556B5B' },
+  { label: 'Dorado champán', hex: '#D4AF37' },
+  { label: 'Naranja ámbar', hex: '#F59E0B' },
+  { label: 'Rojo carmesí', hex: '#DC2626' },
+  { label: 'Rosa coral', hex: '#F43F5E' },
+  { label: 'Morado lavanda', hex: '#8B5CF6' },
 ];
 
 export const EstilosTab: React.FC<EstilosTabProps> = ({
@@ -56,13 +72,17 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
   palette,
   mediaKind,
   logoSize,
+  t,
   onChange,
   onChangeLogoSize,
 }) => {
+  const [colorTarget, setColorTarget] = useState<'text' | 'bg'>('text');
+
   const isBorderless =
     style.styleId === 'classic_center' ||
     style.styleId === 'compact_corner' ||
-    style.styleId === 'live_moment';
+    style.styleId === 'live_moment' ||
+    style.styleId === 'inline_pro';
 
   const quickColors = [
     { label: 'Rojo clásico', hex: '#E53935' },
@@ -72,17 +92,20 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
     { label: 'Dinámico', hex: palette.lightAccent },
   ];
 
-  const activeWatermarkColor = (style.watermarkColor || '#FFFFFF').toUpperCase();
-  const isCustomWatermarkColor = !WATERMARK_COLOR_PRESETS.some(
-    (p) => p.hex.toUpperCase() === activeWatermarkColor
-  );
+  const activeTextColor = (style.watermarkColor || '#FFFFFF').toUpperCase();
+  const activeBgColor = (style.watermarkBgColor || '#FFFFFF').toUpperCase();
+  const activeTargetHex = colorTarget === 'text' ? activeTextColor : activeBgColor;
+  const activeIsAutoBg = colorTarget === 'bg' && Boolean(style.useAutoBgColor);
+  const isCustomColor =
+    !activeIsAutoBg &&
+    !NAMED_COLORS.some((p) => p.hex.toUpperCase() === activeTargetHex);
 
   return (
     <div className="flex flex-col gap-5">
       {/* Horizontal Style Strip */}
       <div>
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-2.5">
-          Estilo
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--wm-fg-subtle)] mb-2.5">
+          {t.style}
         </div>
         <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-1">
           {STYLE_OPTIONS.map((opt) => {
@@ -95,24 +118,15 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
                   triggerHaptic(8);
                   onChange({ ...style, styleId: opt.id });
                 }}
-                className={`shrink-0 flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl transition-all min-w-[72px] cursor-pointer ${
+                className={`shrink-0 flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl transition-all min-w-[72px] cursor-pointer border ${
                   active
-                    ? ''
-                    : 'bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.07]'
+                    ? 'ios-glass-active text-[var(--wm-fg)]'
+                    : 'bg-[var(--wm-input-bg)] border-[var(--wm-glass-card-border)] text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)]'
                 }`}
-                style={
-                  active
-                    ? {
-                        backgroundColor: 'var(--wm-accent-soft)',
-                        color: 'var(--wm-accent)',
-                        boxShadow: 'inset 0 0 0 1.5px var(--wm-accent)',
-                      }
-                    : undefined
-                }
               >
                 <StyleMiniGraphic id={opt.id} />
                 <span className="text-[11px] font-semibold whitespace-nowrap">
-                  {opt.shortLabel}
+                  {getLocalizedStyleLabel(opt.id, t)}
                 </span>
               </button>
             );
@@ -124,11 +138,11 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
       {mediaKind === 'motion_photo' && (
         <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-3">
           <div>
-            <div className="text-sm font-medium">Mostrar al final del movimiento</div>
-            <div className="text-xs text-neutral-500 dark:text-neutral-400">
+            <div className="text-sm font-medium">{t.motionEndOnly}</div>
+            <div className="text-xs text-[var(--wm-fg-muted)]">
               {MOTION_END_ONLY_STYLES.includes(style.styleId)
-                ? 'Disponible en Glass, Clásica, Barra y Esquina'
-                : 'Solo en Glass, Clásica, Barra o Esquina'}
+                ? 'Glass, Clásica, Barra, Minimal, Esquina'
+                : 'Glass, Clásica, Barra, Minimal, Esquina'}
             </div>
           </div>
           <ToggleSwitch
@@ -141,62 +155,17 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
               triggerHaptic(8);
               onChange({ ...style, motionWatermarkEndOnly: v });
             }}
-            ariaLabel="Mostrar marca de agua solo al final de la foto en movimiento"
+            ariaLabel={t.motionEndOnly}
           />
-        </div>
-      )}
-
-      {/* Style 3: Lab Bar Tone */}
-      {style.styleId === 'lab_bar' && (
-        <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.07]">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-2">
-            Tono de barra
-          </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {(
-              [
-                { id: 'white', label: 'Blanco' },
-                { id: 'dark', label: 'Gris oscuro' },
-                { id: 'auto', label: 'Auto' },
-              ] as const
-            ).map((tone) => {
-              const active = style.labBarTone === tone.id;
-              return (
-                <button
-                  key={tone.id}
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic(6);
-                    onChange({ ...style, labBarTone: tone.id });
-                  }}
-                  className={`min-h-[40px] px-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? ''
-                      : 'bg-black/[0.035] dark:bg-white/[0.05] text-neutral-600 dark:text-neutral-300'
-                  }`}
-                  style={
-                    active
-                      ? {
-                          backgroundColor: 'var(--wm-accent)',
-                          color: 'var(--wm-accent-ink)',
-                        }
-                      : undefined
-                  }
-                >
-                  {tone.label}
-                </button>
-              );
-            })}
-          </div>
         </div>
       )}
 
       {/* Style 6: Liquid Glass Controls */}
       {style.styleId === 'liquid_glass' && (
-        <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.07] flex flex-col gap-3.5">
+        <div className="pt-4 border-t border-[var(--wm-divider)] flex flex-col gap-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-              Cristal
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--wm-fg-subtle)]">
+              {t.glass}
             </span>
             <div className="flex items-center gap-1">
               {[
@@ -235,7 +204,7 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
           </div>
 
           <SliderRow
-            label="Bordes"
+            label={t.radius}
             valueLabel={`${Math.round(style.glassRadius)}%`}
             min={0}
             max={100}
@@ -244,7 +213,7 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
             onChange={(v) => onChange({ ...style, glassRadius: v })}
           />
           <SliderRow
-            label="Desenfoque"
+            label={t.blur}
             valueLabel={`${Math.round(style.glassBlur)} px`}
             min={0}
             max={36}
@@ -253,7 +222,7 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
             onChange={(v) => onChange({ ...style, glassBlur: v })}
           />
           <SliderRow
-            label="Refracción"
+            label={t.refraction}
             valueLabel={`${Math.round(style.glassRefraction * 100)}%`}
             min={0}
             max={1}
@@ -263,7 +232,7 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
           />
           <div>
             <SliderRow
-              label="Opacidad del cristal"
+              label={t.glassOpacity}
               valueLabel={`${Math.round(style.glassOpacity * 100)}%`}
               min={0}
               max={1}
@@ -311,10 +280,10 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
       )}
 
       {/* Typography & Watermark Color */}
-      <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.07] flex flex-col gap-4">
+      <div className="pt-4 border-t border-[var(--wm-divider)] flex flex-col gap-4">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-2">
-            Fuente
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--wm-fg-subtle)] mb-2">
+            {t.font}
           </div>
           <div className="grid grid-cols-5 gap-1.5">
             {FONT_OPTIONS.map((font) => {
@@ -358,65 +327,149 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-              Color de marca
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--wm-fg-subtle)]">
+              {t.colors}
             </span>
-            <span className="text-[11px] font-mono-tabular text-neutral-400">
-              {activeWatermarkColor}
+            <span className="text-[11px] font-mono-tabular text-[var(--wm-fg-subtle)]">
+              {activeIsAutoBg ? 'AUTO' : activeTargetHex}
             </span>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {WATERMARK_COLOR_PRESETS.map((preset) => {
-              const active = activeWatermarkColor === preset.hex.toUpperCase();
+
+          {/* Switch between Text Color and Background/Frame Color */}
+          <div className="p-1 rounded-2xl ios-glass-card grid grid-cols-2 gap-1 mb-3">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(6);
+                setColorTarget('text');
+              }}
+              className={`min-h-[36px] rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                colorTarget === 'text'
+                  ? 'ios-glass-active text-[var(--wm-fg)]'
+                  : 'text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)]'
+              }`}
+            >
+              <span
+                className="w-2.5 h-2.5 rounded-full border border-black/20 dark:border-white/30"
+                style={{ backgroundColor: activeTextColor }}
+              />
+              <span>{t.textDetails}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(6);
+                setColorTarget('bg');
+              }}
+              className={`min-h-[36px] rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                colorTarget === 'bg'
+                  ? 'ios-glass-active text-[var(--wm-fg)]'
+                  : 'text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)]'
+              }`}
+            >
+              <span
+                className="w-2.5 h-2.5 rounded-full border border-black/20 dark:border-white/30"
+                style={{
+                  backgroundColor: style.useAutoBgColor
+                    ? palette.labAutoBg
+                    : activeBgColor,
+                }}
+              />
+              <span>{t.bgFrame}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5">
+            {colorTarget === 'bg' && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(6);
+                  onChange({ ...style, useAutoBgColor: true });
+                }}
+                className={`min-h-[38px] px-2.5 rounded-xl flex items-center gap-2 text-xs font-medium text-left transition-all cursor-pointer ${
+                  activeIsAutoBg
+                    ? 'ring-2 ring-neutral-900 dark:ring-white bg-black/[0.04] dark:bg-white/[0.08]'
+                    : 'bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.07]'
+                }`}
+              >
+                <span
+                  className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0"
+                  style={{ backgroundColor: palette.labAutoBg }}
+                />
+                <span className="truncate">{t.autoPhoto}</span>
+              </button>
+            )}
+
+            {NAMED_COLORS.map((preset) => {
+              const active =
+                !activeIsAutoBg &&
+                activeTargetHex === preset.hex.toUpperCase();
               return (
                 <button
-                  key={preset.hex}
+                  key={`${colorTarget}-${preset.hex}`}
                   type="button"
                   onClick={() => {
                     triggerHaptic(6);
-                    onChange({ ...style, watermarkColor: preset.hex });
+                    if (colorTarget === 'text') {
+                      onChange({ ...style, watermarkColor: preset.hex });
+                    } else {
+                      onChange({
+                        ...style,
+                        watermarkBgColor: preset.hex,
+                        useAutoBgColor: false,
+                      });
+                    }
                   }}
-                  className={`min-h-[38px] px-3 rounded-full flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
+                  className={`min-h-[38px] px-2.5 rounded-xl flex items-center gap-2 text-xs font-medium text-left transition-all cursor-pointer ${
                     active
-                      ? 'ring-2 ring-offset-1 ring-neutral-900 dark:ring-white dark:ring-offset-[#111214]'
-                      : 'bg-black/[0.035] dark:bg-white/[0.05]'
+                      ? 'ring-2 ring-neutral-900 dark:ring-white bg-black/[0.04] dark:bg-white/[0.08]'
+                      : 'bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.07]'
                   }`}
                 >
                   <span
-                    className="w-3.5 h-3.5 rounded-full border border-black/15 dark:border-white/25 shrink-0"
+                    className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0"
                     style={{ backgroundColor: preset.hex }}
                   />
-                  <span>{preset.label}</span>
+                  <span className="truncate">{preset.label}</span>
                 </button>
               );
             })}
 
             <label
-              className={`min-h-[38px] px-3 rounded-full flex items-center gap-2 text-xs font-semibold cursor-pointer relative overflow-hidden transition-all ${
-                isCustomWatermarkColor
-                  ? 'ring-2 ring-offset-1 ring-neutral-900 dark:ring-white dark:ring-offset-[#111214]'
-                  : 'border border-dashed border-black/20 dark:border-white/25'
+              className={`min-h-[38px] px-2.5 rounded-xl flex items-center gap-2 text-xs font-semibold cursor-pointer relative overflow-hidden transition-all ${
+                isCustomColor
+                  ? 'ring-2 ring-neutral-900 dark:ring-white bg-black/[0.04] dark:bg-white/[0.08]'
+                  : 'border border-dashed border-black/20 dark:border-white/25 hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
               }`}
             >
               <span
-                className="w-3.5 h-3.5 rounded-full border border-black/15 dark:border-white/25 shrink-0 flex items-center justify-center text-[10px] font-bold"
+                className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0 flex items-center justify-center text-[10px] font-bold"
                 style={
-                  isCustomWatermarkColor
-                    ? { backgroundColor: activeWatermarkColor }
+                  isCustomColor
+                    ? { backgroundColor: activeTargetHex }
                     : undefined
                 }
               >
-                {!isCustomWatermarkColor ? '+' : ''}
+                {!isCustomColor ? '+' : ''}
               </span>
-              <span>Crear color</span>
+              <span className="truncate">{t.createColor}</span>
               <input
                 type="color"
-                aria-label="Crear color personalizado para la marca de agua"
-                value={style.watermarkColor || '#FFFFFF'}
-                onChange={(e) =>
-                  onChange({ ...style, watermarkColor: e.target.value })
-                }
+                aria-label="Crear color personalizado"
+                value={colorTarget === 'text' ? style.watermarkColor || '#FFFFFF' : style.watermarkBgColor || '#FFFFFF'}
+                onChange={(e) => {
+                  if (colorTarget === 'text') {
+                    onChange({ ...style, watermarkColor: e.target.value });
+                  } else {
+                    onChange({
+                      ...style,
+                      watermarkBgColor: e.target.value,
+                      useAutoBgColor: false,
+                    });
+                  }
+                }}
                 className="opacity-0 absolute inset-0 cursor-pointer"
               />
             </label>
@@ -426,11 +479,11 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
 
       {/* Borderless Bottom Scrim */}
       {isBorderless && (
-        <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-3">
+        <div className="pt-4 border-t border-[var(--wm-divider)] flex items-center justify-between gap-3">
           <div>
-            <div className="text-sm font-medium">Sombra inferior</div>
-            <div className="text-xs text-neutral-500 dark:text-neutral-400">
-              Mejora contraste en fotos claras
+            <div className="text-sm font-medium">{t.bottomScrim}</div>
+            <div className="text-xs text-[var(--wm-fg-muted)]">
+              {t.bottomScrimHint}
             </div>
           </div>
           <ToggleSwitch
@@ -439,15 +492,15 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
               triggerHaptic(8);
               onChange({ ...style, showBottomScrim: v });
             }}
-            ariaLabel="Sombra inferior sutil"
+            ariaLabel={t.bottomScrim}
           />
         </div>
       )}
 
       {/* Proportions & Accent */}
-      <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.07] flex flex-col gap-3.5">
+      <div className="pt-4 border-t border-[var(--wm-divider)] flex flex-col gap-3.5">
         <SliderRow
-          label="Tamaño del logo"
+          label={t.logoSize}
           valueLabel={`${Math.round(logoSize * 100)}%`}
           min={0.5}
           max={2.6}
@@ -456,7 +509,7 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
           onChange={onChangeLogoSize}
         />
         <SliderRow
-          label="Tamaño de marca"
+          label={t.markSize}
           valueLabel={`${Math.round((style.watermarkScale ?? 1) * 100)}%`}
           min={0.65}
           max={1.45}
@@ -465,7 +518,7 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
           onChange={(v) => onChange({ ...style, watermarkScale: v })}
         />
         <SliderRow
-          label="Escala de texto"
+          label={t.textScale}
           valueLabel={`${Math.round(style.textScale * 100)}%`}
           min={0.75}
           max={1.35}
@@ -474,7 +527,7 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
           onChange={(v) => onChange({ ...style, textScale: v })}
         />
         <SliderRow
-          label="Opacidad"
+          label={t.opacity}
           valueLabel={`${Math.round(style.watermarkOpacity * 100)}%`}
           min={0.35}
           max={1}
@@ -485,10 +538,10 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
 
         <div className="pt-1">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-              Acento y divisores
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--wm-fg-subtle)]">
+              {t.accentDividers}
             </span>
-            <span className="text-[11px] font-mono-tabular text-neutral-400">
+            <span className="text-[11px] font-mono-tabular text-[var(--wm-fg-subtle)]">
               {style.accentColor.toUpperCase()}
             </span>
           </div>
@@ -506,7 +559,7 @@ export const EstilosTab: React.FC<EstilosTabProps> = ({
                   }}
                   className={`w-7 h-7 rounded-full border transition-transform cursor-pointer ${
                     active
-                      ? 'scale-110 ring-2 ring-offset-2 ring-neutral-900 dark:ring-white dark:ring-offset-[#111214]'
+                      ? 'scale-110 ring-2 ring-offset-2 ring-neutral-900 dark:ring-white dark:ring-offset-[#07080B]'
                       : 'border-black/15 dark:border-white/20 hover:scale-105'
                   }`}
                   style={{ backgroundColor: c.hex }}
@@ -557,6 +610,15 @@ const StyleMiniGraphic: React.FC<{ id: WatermarkStyleId }> = ({ id }) => {
           <div className="w-3 h-0.5 bg-current opacity-80 rounded-full" />
           <div className="w-1.5 h-1.5 rounded-full bg-red-500" />
           <div className="w-3 h-0.5 bg-current opacity-50 rounded-full" />
+        </div>
+      )}
+      {id === 'minimal_bar' && (
+        <div className="w-full h-3 bg-white dark:bg-neutral-900 rounded-b-sm flex items-center justify-between px-1 border-t border-black/10 dark:border-white/10">
+          <div className="flex flex-col gap-0.5">
+            <div className="w-4 h-[2.5px] bg-current opacity-90 rounded-full" />
+            <div className="w-5 h-0.5 bg-current opacity-45 rounded-full" />
+          </div>
+          <div className="w-2 h-2 rounded-[2px] bg-blue-600 shrink-0" />
         </div>
       )}
       {id === 'passepartout' && (
@@ -615,9 +677,48 @@ const StyleMiniGraphic: React.FC<{ id: WatermarkStyleId }> = ({ id }) => {
           <div className="w-3.5 h-0.5 rounded-full opacity-70" style={{ backgroundColor: stroke }} />
         </div>
       )}
+      {id === 'inline_pro' && (
+        <div className="flex flex-col items-center gap-0.5 mb-0.5">
+          <div className="flex items-center gap-0.5">
+            <div className="w-4 h-[2.5px] rounded-full opacity-90" style={{ backgroundColor: stroke }} />
+            <div className="w-[1px] h-2 opacity-55" style={{ backgroundColor: stroke }} />
+            <div className="w-2.5 h-1 rounded-[1px] opacity-80" style={{ backgroundColor: stroke }} />
+          </div>
+          <div className="w-6 h-0.5 rounded-full opacity-45" style={{ backgroundColor: stroke }} />
+        </div>
+      )}
     </div>
   );
 };
+
+function getLocalizedStyleLabel(id: WatermarkStyleId, t: UIStrings): string {
+  switch (id) {
+    case 'classic_center':
+      return t.styleClassic;
+    case 'compact_corner':
+      return t.styleCorner;
+    case 'lab_bar':
+      return t.styleBar;
+    case 'minimal_bar':
+      return t.styleMinimal;
+    case 'passepartout':
+      return t.styleFrame;
+    case 'live_moment':
+      return t.styleLive;
+    case 'liquid_glass':
+      return t.styleGlass;
+    case 'tech_cards':
+      return t.styleCards;
+    case 'side_rail':
+      return t.styleRail;
+    case 'gallery_frame':
+      return t.styleGallery;
+    case 'center_split':
+      return t.styleSplit;
+    case 'inline_pro':
+      return t.styleInline;
+  }
+}
 
 export const SliderRow: React.FC<{
   label: string;
@@ -630,10 +731,10 @@ export const SliderRow: React.FC<{
 }> = ({ label, valueLabel, min, max, step, value, onChange }) => (
   <div>
     <div className="flex items-center justify-between mb-1">
-      <span className="text-xs font-medium text-neutral-600 dark:text-neutral-300">
+      <span className="text-xs font-medium text-[var(--wm-fg-muted)]">
         {label}
       </span>
-      <span className="text-xs font-mono-tabular text-neutral-400">
+      <span className="text-xs font-mono-tabular text-[var(--wm-fg-subtle)]">
         {valueLabel}
       </span>
     </div>

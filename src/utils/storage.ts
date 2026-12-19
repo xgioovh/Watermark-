@@ -1,4 +1,5 @@
 import { EquipmentProfile, FavoritePreset, SavedUserPreferences } from '../types/watermark';
+import { LANGUAGE_OPTIONS, LanguageSetting } from './i18n';
 
 const FAVORITES_KEY = 'wm_favorites_v1';
 const PROFILES_KEY = 'wm_equipment_profiles_v1';
@@ -43,13 +44,12 @@ export function saveEquipmentProfiles(items: EquipmentProfile[]): void {
   }
 }
 
+const LANG_KEY = 'wm_language_v1';
+
 export function loadThemePreference(): 'light' | 'dark' {
   try {
     const v = localStorage.getItem(THEME_KEY);
     if (v === 'dark' || v === 'light') return v;
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
   } catch {
     // Ignore
   }
@@ -59,6 +59,45 @@ export function loadThemePreference(): 'light' | 'dark' {
 export function saveThemePreference(theme: 'light' | 'dark'): void {
   try {
     localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadLanguagePreference(): LanguageSetting {
+  try {
+    const v = localStorage.getItem(LANG_KEY);
+    if (v && LANGUAGE_OPTIONS.some((opt) => opt.code === v)) {
+      return v as LanguageSetting;
+    }
+  } catch {
+    // Ignore
+  }
+  return 'auto';
+}
+
+export function saveLanguagePreference(lang: LanguageSetting): void {
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    // Ignore
+  }
+}
+
+const DEVICE_NAME_KEY = 'wm_device_name_v1';
+
+export function loadSavedDeviceName(): string | null {
+  try {
+    const v = localStorage.getItem(DEVICE_NAME_KEY);
+    return v !== null ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSavedDeviceName(name: string): void {
+  try {
+    localStorage.setItem(DEVICE_NAME_KEY, name);
   } catch {
     // Ignore
   }

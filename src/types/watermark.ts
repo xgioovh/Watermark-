@@ -8,7 +8,9 @@ export type WatermarkStyleId =
   | 'tech_cards'
   | 'side_rail'
   | 'gallery_frame'
-  | 'center_split';
+  | 'center_split'
+  | 'minimal_bar'
+  | 'inline_pro';
 
 export type LabBarTone = 'white' | 'dark' | 'auto';
 
@@ -34,11 +36,23 @@ export type PresetLogoId =
   | 'leica_shield'
   | 'hasselblad'
   | 'zeiss'
-  | 'sony'
   | 'canon_red'
   | 'canon_black'
   | 'apple'
   | 'samsung'
+  | 'google_pixel'
+  | 'sony'
+  | 'xiaomi'
+  | 'redmi'
+  | 'oppo'
+  | 'vivo'
+  | 'realme'
+  | 'nothing'
+  | 'asus'
+  | 'nokia'
+  | 'lg'
+  | 'tecno'
+  | 'infinix'
   | 'honor'
   | 'huawei'
   | 'nubia'
@@ -104,7 +118,9 @@ export interface WatermarkStyleConfig {
   watermarkScale: number; // 0.65 .. 1.45
   textScale: number; // 0.75 .. 1.35
   watermarkOpacity: number; // 0.35 .. 1.0
-  watermarkColor: string; // e.g. '#FFFFFF', '#24262B', or custom hex
+  watermarkColor: string; // text/foreground color for all styles
+  watermarkBgColor: string; // background/frame/bar/tint color for all styles
+  useAutoBgColor?: boolean; // when true, derive bar/frame/tint from photo palette
   fontFamily: WatermarkFontId;
   accentColor: string;
   // Style 6 Liquid Glass controls
@@ -185,10 +201,17 @@ export interface SavedUserPreferences {
 export interface DynamicPalette {
   lightAccent: string;
   darkAccent: string;
+  accentInk: string;
   softSurface: string;
   labAutoBg: string;
   labAutoText: string;
   dominantHex: string;
+  bgBase: string;
+  orb1: string;
+  orb2: string;
+  orb3: string;
+  glassTintRgb: string;
+  borderTintRgb: string;
 }
 
 export interface LoadedMedia {

@@ -6,13 +6,19 @@ import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
+import android.provider.Settings;
+import android.view.View;
+import android.view.Window;
 import android.webkit.MimeTypeMap;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
@@ -307,6 +313,80 @@ public class GalleryPickerPlugin extends Plugin {
                 rejectOnUi(call, "SAVE_ERROR: " + e.getMessage(), e);
             }
         });
+    }
+
+    @PluginMethod
+    public void getDeviceName(PluginCall call) {
+        String name = null;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+                name = Settings.Global.getString(getContext().getContentResolver(), Settings.Global.DEVICE_NAME);
+            }
+        } catch (Exception ignored) {
+            // Fall through
+        }
+
+        if (name == null || name.trim().isEmpty()) {
+            try {
+                name = Settings.Secure.getString(getContext().getContentResolver(), "bluetooth_name");
+            } catch (Exception ignored) {
+                // Fall through
+            }
+        }
+
+        if (name == null || name.trim().isEmpty()) {
+            String manufacturer = Build.MANUFACTURER != null ? Build.MANUFACTURER.trim() : "";
+            String model = Build.MODEL != null ? Build.MODEL.trim() : "";
+            if (!manufacturer.isEmpty() && !model.isEmpty()) {
+                if (model.toLowerCase().startsWith(manufacturer.toLowerCase())) {
+                    name = model;
+                } else {
+                    String cap = manufacturer.substring(0, 1).toUpperCase() + manufacturer.substring(1);
+                    name = cap + " " + model;
+                }
+            } else {
+                name = !model.isEmpty() ? model : manufacturer;
+            }
+        }
+
+        JSObject ret = new JSObject();
+        ret.put("name", name != null ? name.trim() : "");
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void setNativeTheme(PluginCall call) {
+        String theme = call.getString("theme", "dark");
+        boolean isDark = !"light".equals(theme);
+        int bgColor = Color.parseColor(isDark ? "#111214" : "#FAF9F6");
+
+        try {
+            SharedPreferences prefs = getContext().getSharedPreferences("wm_prefs", Activity.MODE_PRIVATE);
+            prefs.edit().putString("theme", isDark ? "dark" : "light").apply();
+        } catch (Exception ignored) {
+            // Ignore
+        }
+
+        Activity activity = getActivity();
+        if (activity != null) {
+            activity.runOnUiThread(() -> {
+                Window window = activity.getWindow();
+                if (window != null) {
+                    window.setBackgroundDrawable(new ColorDrawable(bgColor));
+                    window.setStatusBarColor(bgColor);
+                    window.setNavigationBarColor(bgColor);
+                    View decor = window.getDecorView();
+                    if (decor != null) {
+                        decor.setBackgroundColor(bgColor);
+                    }
+                }
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().setBackgroundColor(bgColor);
+                }
+            });
+        }
+
+        call.resolve();
     }
 
     private String queryDisplayName(ContentResolver resolver, Uri uri) {
