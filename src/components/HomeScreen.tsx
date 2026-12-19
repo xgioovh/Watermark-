@@ -91,22 +91,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center ios-ambient-bg text-[var(--wm-fg)] select-none relative overflow-hidden px-5 py-10">
-      {/* Subtle luminous Liquid Glass ambient light orbs */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden contain-strict"
-        aria-hidden="true"
-      >
-        <div className="ios-orb ios-orb-1 absolute -top-24 -left-16 w-80 h-80 rounded-full blur-[60px] opacity-80" />
-        <div
-          className="ios-orb ios-orb-2 absolute top-1/3 -right-24 w-84 h-84 rounded-full blur-[64px] opacity-75"
-          style={{ animationDelay: '-6s' }}
-        />
-        <div
-          className="ios-orb ios-orb-3 absolute -bottom-24 left-1/4 w-80 h-80 rounded-full blur-[60px] opacity-70"
-          style={{ animationDelay: '-12s' }}
-        />
-      </div>
-
       <input
         ref={photoInputRef}
         type="file"

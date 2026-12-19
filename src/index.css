@@ -89,17 +89,17 @@
   );
 
   --wm-divider: rgba(16, 21, 33, 0.09);
-  --wm-input-bg: rgba(255, 255, 255, 0.34);
-  --wm-header-bg: rgba(255, 255, 255, 0.34);
-  --wm-header-border: rgba(255, 255, 255, 0.62);
+  --wm-input-bg: rgba(255, 255, 255, 0.38);
+  --wm-header-bg: rgba(244, 247, 252, 0.62);
+  --wm-header-border: rgba(255, 255, 255, 0.68);
   --wm-slider-bg: linear-gradient(90deg, rgba(var(--wm-orb-1), 0.26), rgba(255, 255, 255, 0.44));
   --wm-slider-shadow: inset 0 1px 2px rgba(17, 22, 34, 0.10);
-  --wm-backdrop-filter: blur(36px) saturate(1.45) brightness(1.16);
+  --wm-backdrop-filter: saturate(1.22) brightness(1.06);
   --wm-backdrop-veil: linear-gradient(
     180deg,
-    rgba(246, 248, 252, 0.48) 0%,
-    rgba(246, 248, 252, 0.36) 50%,
-    rgba(246, 248, 252, 0.52) 100%
+    rgba(246, 248, 252, 0.44) 0%,
+    rgba(246, 248, 252, 0.30) 50%,
+    rgba(246, 248, 252, 0.46) 100%
   );
 }
 
@@ -192,17 +192,17 @@
   );
 
   --wm-divider: rgba(255, 255, 255, 0.12);
-  --wm-input-bg: rgba(255, 255, 255, 0.04);
-  --wm-header-bg: rgba(10, 14, 22, 0.14);
-  --wm-header-border: rgba(var(--wm-border-tint-rgb), 0.22);
+  --wm-input-bg: rgba(255, 255, 255, 0.06);
+  --wm-header-bg: rgba(10, 14, 22, 0.54);
+  --wm-header-border: rgba(var(--wm-border-tint-rgb), 0.20);
   --wm-slider-bg: linear-gradient(90deg, rgba(var(--wm-glass-tint-rgb), 0.22), rgba(255, 255, 255, 0.08));
   --wm-slider-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.24);
-  --wm-backdrop-filter: blur(36px) saturate(1.9) brightness(0.54);
+  --wm-backdrop-filter: saturate(1.28) brightness(0.62);
   --wm-backdrop-veil: linear-gradient(
     180deg,
-    rgba(6, 9, 17, 0.22) 0%,
-    rgba(6, 9, 17, 0.14) 50%,
-    rgba(6, 9, 17, 0.26) 100%
+    rgba(6, 9, 17, 0.34) 0%,
+    rgba(6, 9, 17, 0.24) 50%,
+    rgba(6, 9, 17, 0.40) 100%
   );
 }
 
@@ -251,24 +251,28 @@
   }
 }
 
-/* Base ambient surface behind blurred PhotoBackdrop (no background-attachment: fixed for 60fps mobile scroll) */
+/* Seamless edge-free ambient Material You wash (zero circles or hard shapes) */
 .ios-ambient-bg {
   position: relative;
   background-color: var(--wm-bg);
   color: var(--wm-fg);
   background-image:
-    radial-gradient(64% 48% at 14% 12%, rgba(var(--wm-orb-1), var(--wm-orb-alpha-1)) 0%, transparent 66%),
-    radial-gradient(56% 46% at 88% 20%, rgba(var(--wm-orb-2), var(--wm-orb-alpha-2)) 0%, transparent 64%),
-    radial-gradient(58% 46% at 76% 84%, rgba(var(--wm-orb-3), var(--wm-orb-alpha-3)) 0%, transparent 68%),
-    radial-gradient(50% 42% at 22% 86%, rgba(var(--wm-orb-1), var(--wm-orb-alpha-4)) 0%, transparent 66%);
+    linear-gradient(
+      145deg,
+      rgba(var(--wm-orb-1), var(--wm-orb-alpha-1)) 0%,
+      rgba(var(--wm-orb-2), var(--wm-orb-alpha-2)) 52%,
+      rgba(var(--wm-orb-3), var(--wm-orb-alpha-3)) 100%
+    ),
+    radial-gradient(120% 100% at 0% 0%, rgba(var(--wm-orb-1), var(--wm-orb-alpha-4)) 0%, transparent 100%),
+    radial-gradient(120% 100% at 100% 100%, rgba(var(--wm-orb-3), var(--wm-orb-alpha-4)) 0%, transparent 100%);
   transition: background-color 480ms cubic-bezier(0.22, 1, 0.36, 1), color 260ms ease;
 }
 
-/* GPU-accelerated full-bleed blurred photo backdrop layers */
+/* Pre-blurred smooth photo backdrop layers (zero CSS blur artifacting on Android WebView) */
 .wm-backdrop-img {
   filter: var(--wm-backdrop-filter);
   -webkit-filter: var(--wm-backdrop-filter);
-  transform: translate3d(0, 0, 0) scale(1.18);
+  transform: translate3d(0, 0, 0) scale(1.06);
   transform-origin: center;
   will-change: opacity;
   transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -402,20 +406,6 @@
   -webkit-backdrop-filter: blur(18px) saturate(190%);
 }
 
-/* Dynamic tonal ambient orb helper */
-.ios-orb-1 {
-  background-color: rgba(var(--wm-orb-1), var(--wm-orb-alpha-1));
-  transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.ios-orb-2 {
-  background-color: rgba(var(--wm-orb-2), var(--wm-orb-alpha-2));
-  transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.ios-orb-3 {
-  background-color: rgba(var(--wm-orb-3), var(--wm-orb-alpha-3));
-  transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 /* Custom sleek Liquid Glass range slider */
 input[type="range"].wm-slider {
   -webkit-appearance: none;
@@ -502,22 +492,7 @@ input[type="range"].wm-slider::-moz-range-thumb {
   animation: wmPanelFade 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes glassOrbDrift {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(18px, -14px, 0) scale(1.06);
-  }
-}
-
-.ios-orb {
-  animation: glassOrbDrift 18s ease-in-out infinite;
-  will-change: transform;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ios-orb,
   .wm-silhouette-enter,
   .wm-sheet-enter,
   .wm-panel-enter {

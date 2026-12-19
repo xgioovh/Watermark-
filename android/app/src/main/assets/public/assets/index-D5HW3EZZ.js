@@ -12149,10 +12149,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-ZNpS-YLp.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-ChsFdtOO.js").then((m) => new m.FilesystemWeb()), []) });
 f();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-CSVd6M1c.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-dSLVQOqH.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -16548,21 +16548,6 @@ var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, isLoading
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "min-h-screen flex flex-col items-center justify-center ios-ambient-bg text-[var(--wm-fg)] select-none relative overflow-hidden px-5 py-10",
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "pointer-events-none fixed inset-0 z-0 overflow-hidden contain-strict",
-				"aria-hidden": "true",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "ios-orb ios-orb-1 absolute -top-24 -left-16 w-80 h-80 rounded-full blur-[60px] opacity-80" }),
-					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "ios-orb ios-orb-2 absolute top-1/3 -right-24 w-84 h-84 rounded-full blur-[64px] opacity-75",
-						style: { animationDelay: "-6s" }
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "ios-orb ios-orb-3 absolute -bottom-24 left-1/4 w-80 h-80 rounded-full blur-[60px] opacity-70",
-						style: { animationDelay: "-12s" }
-					})
-				]
-			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 				ref: photoInputRef,
 				type: "file",
@@ -17259,9 +17244,9 @@ var LogoTab = import_react.memo(({ logo, palette, t, onChange, onUploadCustomPng
 });
 // src/components/PhotoBackdrop.tsx
 /**
-* Full-bleed heavily blurred photo atmosphere (iOS Liquid Glass style).
-* Uses two GPU-composited image layers to smoothly crossfade between images
-* with zero layout thrash or main-thread jank.
+* Full-bleed silky-smooth color backdrop derived from the active photo.
+* Uses pre-blurred canvas data URLs with zero hard-edged circles and zero
+* heavy CSS blur passes so it renders smoothly on every Android WebView.
 */
 var PhotoBackdrop = import_react.memo(({ src }) => {
 	const [layers, setLayers] = import_react.useState({
@@ -17295,7 +17280,7 @@ var PhotoBackdrop = import_react.memo(({ src }) => {
 		return () => cancelAnimationFrame(raf);
 	}, [src]);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "pointer-events-none fixed inset-0 z-0 overflow-hidden select-none contain-strict",
+		className: "pointer-events-none fixed inset-0 z-0 overflow-hidden select-none",
 		"aria-hidden": "true",
 		children: [
 			layers.prev && /* @__PURE__ */ import_jsx_runtime.jsx("img", {
@@ -17314,40 +17299,46 @@ var PhotoBackdrop = import_react.memo(({ src }) => {
 				className: "wm-backdrop-img absolute inset-0 w-full h-full object-cover",
 				style: { opacity: layers.showingCurr ? 1 : 0 }
 			}, layers.curr),
-			/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "wm-backdrop-veil absolute inset-0" }),
-			/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "ios-orb ios-orb-1 absolute -top-24 -left-16 w-72 h-72 rounded-full blur-[56px] opacity-60" }),
-			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "ios-orb ios-orb-2 absolute top-1/3 -right-20 w-76 h-76 rounded-full blur-[60px] opacity-55",
-				style: { animationDelay: "-6s" }
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "ios-orb ios-orb-3 absolute -bottom-24 left-1/4 w-72 h-72 rounded-full blur-[56px] opacity-50",
-				style: { animationDelay: "-12s" }
-			})
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "wm-backdrop-veil absolute inset-0" })
 		]
 	});
 });
 /**
-* Generates a lightweight ~96px JPEG data URL from a source canvas
-* so the blurred backdrop renders silky-smooth at 60fps on Android WebViews.
+* Produces a naturally ultra-smooth, edge-free blurred JPEG data URL using
+* progressive bilinear downsampling (works identically on all Android WebViews
+* with zero hard circles, zero CSS filter glitches, and near-zero GPU cost).
 */
 function buildBlurredBackdropDataUrl(canvas) {
 	try {
 		const sw = canvas.width;
 		const sh = canvas.height;
 		if (sw <= 0 || sh <= 0) return null;
-		const scale = Math.min(1, 96 / Math.max(sw, sh));
-		const dw = Math.max(10, Math.round(sw * scale));
-		const dh = Math.max(10, Math.round(sh * scale));
-		const off = document.createElement("canvas");
-		off.width = dw;
-		off.height = dh;
-		const ctx = off.getContext("2d");
-		if (!ctx) return null;
-		ctx.imageSmoothingEnabled = true;
-		ctx.imageSmoothingQuality = "low";
-		ctx.drawImage(canvas, 0, 0, dw, dh);
-		return off.toDataURL("image/jpeg", .65);
+		const aspect = sw / sh;
+		const mkCanvas = (w, h) => {
+			const c = document.createElement("canvas");
+			c.width = Math.max(4, Math.round(w));
+			c.height = Math.max(4, Math.round(h));
+			return c;
+		};
+		const c1 = mkCanvas(aspect >= 1 ? 48 : Math.max(12, 48 * aspect), aspect >= 1 ? Math.max(12, 48 / aspect) : 48);
+		const ctx1 = c1.getContext("2d");
+		if (!ctx1) return null;
+		ctx1.imageSmoothingEnabled = true;
+		ctx1.imageSmoothingQuality = "high";
+		ctx1.drawImage(canvas, 0, 0, c1.width, c1.height);
+		const c2 = mkCanvas(aspect >= 1 ? 12 : Math.max(6, 12 * aspect), aspect >= 1 ? Math.max(6, 12 / aspect) : 12);
+		const ctx2 = c2.getContext("2d");
+		if (!ctx2) return null;
+		ctx2.imageSmoothingEnabled = true;
+		ctx2.imageSmoothingQuality = "high";
+		ctx2.drawImage(c1, 0, 0, c2.width, c2.height);
+		const out = mkCanvas(aspect >= 1 ? 64 : Math.max(16, 64 * aspect), aspect >= 1 ? Math.max(16, 64 / aspect) : 64);
+		const outCtx = out.getContext("2d");
+		if (!outCtx) return null;
+		outCtx.imageSmoothingEnabled = true;
+		outCtx.imageSmoothingQuality = "high";
+		outCtx.drawImage(c2, 0, 0, out.width, out.height);
+		return out.toDataURL("image/jpeg", .85);
 	} catch {
 		return null;
 	}

@@ -2,13 +2,12 @@ import React, { useEffect, useState } from 'react';
 
 interface PhotoBackdropProps {
   src: string | null;
-  blurPx?: number;
 }
 
 /**
- * Full-bleed heavily blurred photo atmosphere (iOS Liquid Glass style).
- * Uses two GPU-composited image layers to smoothly crossfade between images
- * with zero layout thrash or main-thread jank.
+ * Full-bleed silky-smooth color backdrop derived from the active photo.
+ * Uses pre-blurred canvas data URLs with zero hard-edged circles and zero
+ * heavy CSS blur passes so it renders smoothly on every Android WebView.
  */
 export const PhotoBackdrop: React.FC<PhotoBackdropProps> = React.memo(({ src }) => {
   const [layers, setLayers] = useState<{
@@ -44,7 +43,7 @@ export const PhotoBackdrop: React.FC<PhotoBackdropProps> = React.memo(({ src }) 
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none contain-strict"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
       {layers.prev && (
@@ -70,46 +69,62 @@ export const PhotoBackdrop: React.FC<PhotoBackdropProps> = React.memo(({ src }) 
         />
       )}
 
-      {/* Adaptive optical veil so foreground glass stays crystal-clear & legible in Light and Dark mode */}
+      {/* Soft seamless optical veil preserving pure calm photo color without hard shapes */}
       <div className="wm-backdrop-veil absolute inset-0" />
-
-      {/* Lightweight chromatic light drift harmonized with the photo's Material You palette */}
-      <div className="ios-orb ios-orb-1 absolute -top-24 -left-16 w-72 h-72 rounded-full blur-[56px] opacity-60" />
-      <div
-        className="ios-orb ios-orb-2 absolute top-1/3 -right-20 w-76 h-76 rounded-full blur-[60px] opacity-55"
-        style={{ animationDelay: '-6s' }}
-      />
-      <div
-        className="ios-orb ios-orb-3 absolute -bottom-24 left-1/4 w-72 h-72 rounded-full blur-[56px] opacity-50"
-        style={{ animationDelay: '-12s' }}
-      />
     </div>
   );
 });
 
 /**
- * Generates a lightweight ~96px JPEG data URL from a source canvas
- * so the blurred backdrop renders silky-smooth at 60fps on Android WebViews.
+ * Produces a naturally ultra-smooth, edge-free blurred JPEG data URL using
+ * progressive bilinear downsampling (works identically on all Android WebViews
+ * with zero hard circles, zero CSS filter glitches, and near-zero GPU cost).
  */
 export function buildBlurredBackdropDataUrl(canvas: HTMLCanvasElement): string | null {
   try {
     const sw = canvas.width;
     const sh = canvas.height;
     if (sw <= 0 || sh <= 0) return null;
-    const maxDim = 96;
-    const scale = Math.min(1, maxDim / Math.max(sw, sh));
-    const dw = Math.max(10, Math.round(sw * scale));
-    const dh = Math.max(10, Math.round(sh * scale));
 
-    const off = document.createElement('canvas');
-    off.width = dw;
-    off.height = dh;
-    const ctx = off.getContext('2d');
-    if (!ctx) return null;
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'low';
-    ctx.drawImage(canvas, 0, 0, dw, dh);
-    return off.toDataURL('image/jpeg', 0.65);
+    const aspect = sw / sh;
+    const mkCanvas = (w: number, h: number) => {
+      const c = document.createElement('canvas');
+      c.width = Math.max(4, Math.round(w));
+      c.height = Math.max(4, Math.round(h));
+      return c;
+    };
+
+    // Pass 1: moderate downscale
+    const s1W = aspect >= 1 ? 48 : Math.max(12, 48 * aspect);
+    const s1H = aspect >= 1 ? Math.max(12, 48 / aspect) : 48;
+    const c1 = mkCanvas(s1W, s1H);
+    const ctx1 = c1.getContext('2d');
+    if (!ctx1) return null;
+    ctx1.imageSmoothingEnabled = true;
+    ctx1.imageSmoothingQuality = 'high';
+    ctx1.drawImage(canvas, 0, 0, c1.width, c1.height);
+
+    // Pass 2: deep smooth color blend (eliminates all sharp subject details naturally)
+    const s2W = aspect >= 1 ? 12 : Math.max(6, 12 * aspect);
+    const s2H = aspect >= 1 ? Math.max(6, 12 / aspect) : 12;
+    const c2 = mkCanvas(s2W, s2H);
+    const ctx2 = c2.getContext('2d');
+    if (!ctx2) return null;
+    ctx2.imageSmoothingEnabled = true;
+    ctx2.imageSmoothingQuality = 'high';
+    ctx2.drawImage(c1, 0, 0, c2.width, c2.height);
+
+    // Pass 3: smooth upscale to 64px JPEG for silky-soft full-bleed GPU stretch
+    const outW = aspect >= 1 ? 64 : Math.max(16, 64 * aspect);
+    const outH = aspect >= 1 ? Math.max(16, 64 / aspect) : 64;
+    const out = mkCanvas(outW, outH);
+    const outCtx = out.getContext('2d');
+    if (!outCtx) return null;
+    outCtx.imageSmoothingEnabled = true;
+    outCtx.imageSmoothingQuality = 'high';
+    outCtx.drawImage(c2, 0, 0, out.width, out.height);
+
+    return out.toDataURL('image/jpeg', 0.85);
   } catch {
     return null;
   }
