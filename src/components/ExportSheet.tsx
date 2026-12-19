@@ -103,13 +103,13 @@ export const ExportSheet: React.FC<ExportSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-md p-0 sm:p-4 select-none"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/20 dark:bg-black/40 backdrop-blur-md p-0 sm:p-4 select-none"
       onClick={() => {
         if (!isExporting) onClose();
       }}
     >
       <div
-        className="w-full sm:max-w-sm rounded-t-[32px] sm:rounded-[32px] ios-glass-strong p-5 sm:p-6 text-[var(--wm-fg)]"
+        className="w-full sm:max-w-sm rounded-t-[32px] sm:rounded-[32px] ios-glass-strong p-5 sm:p-6 text-[var(--wm-fg)] wm-sheet-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mb-4 sm:hidden" />

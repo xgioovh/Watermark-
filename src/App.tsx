@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { ArrowLeft, Settings } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { DatosTab } from './components/DatosTab';
 import { EstilosTab } from './components/EstilosTab';
 import { ExportOutputMode, ExportSheet } from './components/ExportSheet';
 import { HomeScreen } from './components/HomeScreen';
 import { LogoTab } from './components/LogoTab';
+import { buildBlurredBackdropDataUrl, PhotoBackdrop } from './components/PhotoBackdrop';
 import { PreviewCanvas } from './components/PreviewCanvas';
 import { SettingsSheet } from './components/SettingsSheet';
 import {
@@ -161,6 +162,7 @@ export default function App() {
 
   const [palette, setPalette] = useState<DynamicPalette>(DEFAULT_PALETTE);
   const [media, setMedia] = useState<LoadedMedia | null>(null);
+  const [backdropUrl, setBackdropUrl] = useState<string | null>(null);
   const [isLoadingFile, setIsLoadingFile] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -313,6 +315,7 @@ export default function App() {
     triggerHaptic(8);
     cleanupMediaUrls(media);
     setMedia(null);
+    setBackdropUrl(null);
     setPalette(DEFAULT_PALETTE);
     setLoadError(null);
   };
@@ -330,6 +333,7 @@ export default function App() {
         const probe = await probeVideoFile(videoUrl, file.lastModified);
         const extracted = extractPaletteFromCanvas(probe.coverCanvas);
         setPalette(extracted);
+        setBackdropUrl(buildBlurredBackdropDataUrl(probe.coverCanvas));
 
         const defaultEnd = Math.min(probe.durationSec, 4.0);
         const coverSec = Math.min(defaultEnd, Math.max(0, 0.25));
@@ -409,6 +413,7 @@ export default function App() {
 
         const extracted = extractPaletteFromCanvas(coverCanvas);
         setPalette(extracted);
+        setBackdropUrl(buildBlurredBackdropDataUrl(coverCanvas));
 
         let videoUrl: string | null = null;
         let videoBlob: Blob | null = null;
@@ -544,6 +549,7 @@ export default function App() {
       const newCover = await captureVideoFrameAt(media.videoUrl, timeSec);
       const newPalette = extractPaletteFromCanvas(newCover);
       setPalette(newPalette);
+      setBackdropUrl(buildBlurredBackdropDataUrl(newCover));
       setMedia((prev) =>
         prev
           ? {
@@ -560,6 +566,37 @@ export default function App() {
       // Ignore rapid scrub failure
     }
   };
+
+  const handleChangeLogoSize = useCallback((size: number) => {
+    setLogo((prev) => ({ ...prev, size }));
+  }, []);
+
+  const handleUpdateTrim = useCallback((start: number, end: number) => {
+    setMedia((prev) =>
+      prev
+        ? {
+            ...prev,
+            trimStartSec: start,
+            trimEndSec: end,
+            coverTimeSec: Math.min(end, Math.max(start, prev.coverTimeSec)),
+          }
+        : null
+    );
+  }, []);
+
+  const handleToggleAudio = useCallback(() => {
+    setMedia((prev) =>
+      prev ? { ...prev, keepAudio: !prev.keepAudio } : null
+    );
+  }, []);
+
+  const handleToggleGps = useCallback(() => {
+    setData((prev) => ({ ...prev, showGps: !prev.showGps }));
+  }, []);
+
+  const handleOpenSettings = useCallback(() => {
+    setSettingsOpen(true);
+  }, []);
 
   const openExportSheet = (action: 'save' | 'share') => {
     triggerHaptic(8);
@@ -765,9 +802,8 @@ export default function App() {
       <>
         <HomeScreen
           t={t}
-          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenSettings={handleOpenSettings}
           onSelectFile={handleSelectFile}
-          onPaletteChange={setPalette}
           isLoadingFile={isLoadingFile}
           errorMsg={loadError}
         />
@@ -787,12 +823,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none relative overflow-x-clip">
-      {/* Subtle floating light orbs tuned dynamically by Material You palette */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
-        <div className="ios-orb ios-orb-1 absolute -top-24 -left-20 w-80 h-80 rounded-full blur-[96px]" />
-        <div className="ios-orb ios-orb-2 absolute top-1/3 -right-24 w-84 h-84 rounded-full blur-[108px]" style={{ animationDelay: '-5s' }} />
-        <div className="ios-orb ios-orb-3 absolute -bottom-24 left-1/4 w-80 h-80 rounded-full blur-[96px]" style={{ animationDelay: '-9s' }} />
-      </div>
+      {/* Full-bleed heavily blurred photo atmosphere mirroring the loaded image */}
+      <PhotoBackdrop src={backdropUrl} />
 
       {/* Liquid Glass Top Bar */}
       <header className="sticky top-0 z-30 wm-header">
@@ -810,17 +842,7 @@ export default function App() {
             Watermark
           </span>
 
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(6);
-              setSettingsOpen(true);
-            }}
-            aria-label={t.settings}
-            className="min-h-[40px] min-w-[40px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer"
-          >
-            <Settings className="w-[18px] h-[18px]" />
-          </button>
+          <div className="min-h-[40px] min-w-[40px]" aria-hidden="true" />
         </div>
       </header>
 
@@ -836,27 +858,10 @@ export default function App() {
             palette={palette}
             customLogoImg={customLogoImg}
             t={t}
-            onUpdateTrim={(start, end) =>
-              setMedia((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      trimStartSec: start,
-                      trimEndSec: end,
-                      coverTimeSec: Math.min(end, Math.max(start, prev.coverTimeSec)),
-                    }
-                  : null
-              )
-            }
+            onUpdateTrim={handleUpdateTrim}
             onSelectCoverTime={handleSelectCoverTime}
-            onToggleAudio={() =>
-              setMedia((prev) =>
-                prev ? { ...prev, keepAudio: !prev.keepAudio } : null
-              )
-            }
-            onToggleGps={() =>
-              setData((prev) => ({ ...prev, showGps: !prev.showGps }))
-            }
+            onToggleAudio={handleToggleAudio}
+            onToggleGps={handleToggleGps}
           />
         </section>
 
@@ -893,7 +898,10 @@ export default function App() {
           </div>
 
           {/* Tab Panel Content inside frosted Liquid Glass card */}
-          <div className="min-h-[340px] rounded-[28px] ios-glass p-4 sm:p-5">
+          <div
+            key={activeTab}
+            className="min-h-[340px] rounded-[30px] ios-glass p-4 sm:p-5 wm-panel-enter"
+          >
             {activeTab === 'estilos' && (
               <EstilosTab
                 style={style}
@@ -902,7 +910,7 @@ export default function App() {
                 logoSize={logo.size}
                 t={t}
                 onChange={setStyle}
-                onChangeLogoSize={(size) => setLogo((prev) => ({ ...prev, size }))}
+                onChangeLogoSize={handleChangeLogoSize}
               />
             )}
             {activeTab === 'datos' && (

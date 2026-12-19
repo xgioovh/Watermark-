@@ -29,7 +29,7 @@ interface PreviewCanvasProps {
   onToggleGps: () => void;
 }
 
-export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
+export const PreviewCanvas: React.FC<PreviewCanvasProps> = React.memo(({
   media,
   data,
   style,
@@ -51,22 +51,25 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
   const latestRef = useRef({ data, style, logo, palette, customLogoImg });
   latestRef.current = { data, style, logo, palette, customLogoImg };
 
-  // Render static cover frame whenever style/data/logo/coverCanvas changes and not playing
+  // Render static cover frame via RAF whenever style/data/logo/coverCanvas changes and not playing
   useEffect(() => {
     if (isPlaying) return;
     const target = canvasRef.current;
     if (!target) return;
 
-    renderWatermark({
-      sourceCanvas: media.coverCanvas,
-      targetCanvas: target,
-      data,
-      style,
-      logo,
-      palette,
-      customLogoImg,
-      maxDimension: 920,
+    const rafId = requestAnimationFrame(() => {
+      renderWatermark({
+        sourceCanvas: media.coverCanvas,
+        targetCanvas: target,
+        data,
+        style,
+        logo,
+        palette,
+        customLogoImg,
+        maxDimension: 920,
+      });
     });
+    return () => cancelAnimationFrame(rafId);
   }, [media.coverCanvas, data, style, logo, palette, customLogoImg, isPlaying]);
 
   // Real-time video / motion photo playback loop with live watermark overlay
@@ -315,4 +318,4 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
       )}
     </div>
   );
-};
+});

@@ -23,7 +23,7 @@ interface LogoTabProps {
   onUploadCustomPng: (file: File) => void;
 }
 
-export const LogoTab: React.FC<LogoTabProps> = ({
+export const LogoTab: React.FC<LogoTabProps> = React.memo(({
   logo,
   palette,
   t,
@@ -114,21 +114,27 @@ export const LogoTab: React.FC<LogoTabProps> = ({
             const active =
               logo.sourceType === 'preset' && logo.presetId === item.id;
             const thumbSrc = presetThumbs[item.id] || item.src;
-            const needsDarkCell =
-              item.id === 'leica_white' || item.id === 'hasselblad';
-            const needsLightCell =
+            const isWhiteMono = item.id === 'hasselblad';
+            const isBlackMono =
               item.id === 'apple' ||
               item.id === 'canon_black' ||
               item.id === 'poco' ||
-              item.id === 'google_pixel' ||
-              item.id === 'samsung' ||
-              item.id === 'huawei' ||
               item.id === 'sony' ||
-              item.id === 'nothing' ||
+              item.id === 'nothing';
+            const isDarkColorMark =
+              item.id === 'huawei' ||
+              item.id === 'samsung' ||
               item.id === 'asus' ||
               item.id === 'nokia' ||
               item.id === 'oppo' ||
               item.id === 'vivo';
+            const imgToneClass = isWhiteMono
+              ? 'invert dark:invert-0 opacity-90'
+              : isBlackMono
+              ? 'dark:invert opacity-95'
+              : isDarkColorMark
+              ? 'dark:drop-shadow-[0_0_5px_rgba(255,255,255,0.72)]'
+              : '';
             return (
               <button
                 key={item.id}
@@ -144,27 +150,21 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                     position: logo.position === 'hidden' ? 'auto' : logo.position,
                   });
                 }}
-                className={`h-13 rounded-2xl flex items-center justify-center p-2 transition-all cursor-pointer border ${
-                  needsDarkCell
-                    ? 'bg-neutral-900/90 border-white/15'
-                    : needsLightCell
-                    ? 'bg-white/92 dark:bg-white/88 border-black/10 dark:border-white/30'
-                    : 'bg-black/[0.045] dark:bg-white/[0.09] border-[var(--wm-glass-card-border)]'
-                } ${
+                className={`h-13 rounded-2xl flex items-center justify-center p-2 cursor-pointer ${
                   active
-                    ? 'scale-[1.03]'
-                    : 'hover:scale-[1.02]'
+                    ? 'ios-glass-active scale-[1.03]'
+                    : 'ios-glass-option hover:scale-[1.02]'
                 }`}
                 style={
                   active
-                    ? { boxShadow: '0 0 0 2px var(--wm-accent), 0 6px 18px rgba(var(--wm-orb-1), 0.25)' }
+                    ? { boxShadow: '0 0 0 2px var(--wm-accent), 0 8px 20px rgba(var(--wm-orb-1), 0.28)' }
                     : undefined
                 }
               >
                 <img
                   src={thumbSrc}
                   alt={item.label}
-                  className="max-w-full max-h-full object-contain"
+                  className={`max-w-full max-h-full object-contain transition-transform ${imgToneClass}`}
                 />
               </button>
             );
@@ -181,11 +181,16 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                   position: logo.position === 'hidden' ? 'auto' : logo.position,
                 })
               }
-              className={`h-13 rounded-2xl flex items-center justify-center p-2 overflow-hidden cursor-pointer bg-black/[0.035] dark:bg-white/[0.06] ${
+              className={`h-13 rounded-2xl flex items-center justify-center p-2 overflow-hidden cursor-pointer ${
                 logo.sourceType === 'custom_png'
-                  ? 'ring-2 ring-offset-2 dark:ring-offset-[#07080B]'
-                  : ''
+                  ? 'ios-glass-active'
+                  : 'ios-glass-option'
               }`}
+              style={
+                logo.sourceType === 'custom_png'
+                  ? { boxShadow: '0 0 0 2px var(--wm-accent), 0 8px 20px rgba(var(--wm-orb-1), 0.28)' }
+                  : undefined
+              }
             >
               <img
                 src={logo.customPngDataUrl}
@@ -207,10 +212,10 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                 position: logo.position === 'hidden' ? 'auto' : logo.position,
               });
             }}
-            className={`h-13 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer bg-black/[0.035] dark:bg-white/[0.05] ${
+            className={`h-13 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer ${
               logo.sourceType === 'text_only'
-                ? 'ring-2 ring-offset-2 dark:ring-offset-[#07080B]'
-                : ''
+                ? 'ios-glass-active text-[var(--wm-fg)]'
+                : 'ios-glass-option text-[var(--wm-fg)]'
             }`}
           >
             <Type className="w-4 h-4" />
@@ -220,7 +225,7 @@ export const LogoTab: React.FC<LogoTabProps> = ({
           <button
             type="button"
             onClick={handleOpenPngPicker}
-            className="h-13 rounded-2xl border border-dashed border-black/20 dark:border-white/20 flex items-center justify-center gap-1 text-xs font-semibold hover:bg-black/[0.03] dark:hover:bg-white/[0.05] cursor-pointer"
+            className="h-13 rounded-2xl ios-glass-option border-dashed flex items-center justify-center gap-1 text-xs font-semibold text-[var(--wm-fg)] cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>PNG</span>
@@ -248,17 +253,9 @@ export const LogoTab: React.FC<LogoTabProps> = ({
             }}
             className={`px-3 h-7 rounded-full text-[11px] font-semibold cursor-pointer ${
               !logo.monochromeCustomPng
-                ? ''
-                : 'bg-black/[0.05] dark:bg-white/[0.06] text-[var(--wm-fg-muted)]'
+                ? 'ios-glass-active text-[var(--wm-accent)]'
+                : 'ios-glass-option text-[var(--wm-fg-muted)]'
             }`}
-            style={
-              !logo.monochromeCustomPng
-                ? {
-                    backgroundColor: 'var(--wm-accent-soft)',
-                    color: 'var(--wm-accent)',
-                  }
-                : undefined
-            }
           >
             {t.original}
           </button>
@@ -351,7 +348,7 @@ export const LogoTab: React.FC<LogoTabProps> = ({
           value={logo.stampText}
           placeholder="Ej. LEICA, STUDIO"
           onChange={(e) => onChange({ ...logo, stampText: e.target.value })}
-          className="w-full px-3 py-2 text-sm font-semibold rounded-xl bg-[var(--wm-input-bg)] outline-none"
+          className="w-full px-3.5 py-2.5 text-sm font-semibold rounded-2xl ios-glass-card text-[var(--wm-fg)] outline-none focus:border-[var(--wm-accent)]"
         />
 
         {logo.sourceType !== 'text_only' && (
@@ -383,19 +380,11 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                 triggerHaptic(6);
                 onChange({ ...logo, stampFont: f.id });
               }}
-              className={`py-2 px-1.5 rounded-xl text-[11px] font-medium cursor-pointer truncate ${
+              className={`py-2 px-1.5 rounded-2xl text-[11px] font-medium cursor-pointer truncate ${
                 (logo.stampFont || 'inherit') === f.id
-                  ? ''
-                  : 'bg-black/[0.03] dark:bg-white/[0.04]'
+                  ? 'ios-glass-active text-[var(--wm-accent)]'
+                  : 'ios-glass-option text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)]'
               }`}
-              style={
-                (logo.stampFont || 'inherit') === f.id
-                  ? {
-                      backgroundColor: 'var(--wm-accent-soft)',
-                      color: 'var(--wm-accent)',
-                    }
-                  : undefined
-              }
             >
               <span style={{ fontFamily: stampFontCss[f.id] }}>{f.label}</span>
             </button>
@@ -423,19 +412,11 @@ export const LogoTab: React.FC<LogoTabProps> = ({
               key={w.id}
               type="button"
               onClick={() => onChange({ ...logo, stampWeight: w.id })}
-              className={`py-2 rounded-xl text-xs font-medium cursor-pointer ${
+              className={`py-2 rounded-2xl text-xs font-medium cursor-pointer ${
                 logo.stampWeight === w.id
-                  ? ''
-                  : 'bg-[var(--wm-input-bg)]'
+                  ? 'ios-glass-active text-[var(--wm-accent)]'
+                  : 'ios-glass-option text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)]'
               }`}
-              style={
-                logo.stampWeight === w.id
-                  ? {
-                      backgroundColor: 'var(--wm-accent-soft)',
-                      color: 'var(--wm-accent)',
-                    }
-                  : undefined
-              }
             >
               {w.label}
             </button>
@@ -481,19 +462,11 @@ export const LogoTab: React.FC<LogoTabProps> = ({
                 triggerHaptic(6);
                 onChange({ ...logo, position: pos.id });
               }}
-              className={`py-2 px-2.5 rounded-xl text-xs font-medium cursor-pointer ${
+              className={`py-2 px-2.5 rounded-2xl text-xs font-medium cursor-pointer ${
                 logo.position === pos.id
-                  ? ''
-                  : 'bg-black/[0.03] dark:bg-white/[0.04]'
+                  ? 'ios-glass-active text-[var(--wm-accent)]'
+                  : 'ios-glass-option text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)]'
               }`}
-              style={
-                logo.position === pos.id
-                  ? {
-                      backgroundColor: 'var(--wm-accent-soft)',
-                      color: 'var(--wm-accent)',
-                    }
-                  : undefined
-              }
             >
               {pos.label}
             </button>
@@ -502,4 +475,4 @@ export const LogoTab: React.FC<LogoTabProps> = ({
       </div>
     </div>
   );
-};
+});

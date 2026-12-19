@@ -21,7 +21,7 @@ interface DatosTabProps {
   onDeleteProfile: (id: string) => void;
 }
 
-export const DatosTab: React.FC<DatosTabProps> = ({
+export const DatosTab: React.FC<DatosTabProps> = React.memo(({
   data,
   isJpegSource,
   profiles,
@@ -223,19 +223,11 @@ export const DatosTab: React.FC<DatosTabProps> = ({
               key={fmt.id}
               type="button"
               onClick={() => onChange({ ...data, dateFormat: fmt.id })}
-              className={`px-2.5 py-2 rounded-xl text-[11px] font-medium text-left truncate cursor-pointer transition-colors ${
+              className={`px-2.5 py-2 rounded-2xl text-[11px] font-medium text-left truncate cursor-pointer transition-all ${
                 data.dateFormat === fmt.id
-                  ? ''
-                  : 'bg-black/[0.03] dark:bg-white/[0.04] text-neutral-600 dark:text-neutral-300'
+                  ? 'ios-glass-active text-[var(--wm-accent)]'
+                  : 'ios-glass-option text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)]'
               }`}
-              style={
-                data.dateFormat === fmt.id
-                  ? {
-                      backgroundColor: 'var(--wm-accent-soft)',
-                      color: 'var(--wm-accent)',
-                    }
-                  : undefined
-              }
             >
               {fmt.label}
             </button>
@@ -308,7 +300,7 @@ export const DatosTab: React.FC<DatosTabProps> = ({
               triggerHaptic(10);
               onRestoreOriginals();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--wm-input-bg)] hover:brightness-95 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold ios-glass-option text-[var(--wm-fg)] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             {t.restore}
@@ -345,7 +337,7 @@ export const DatosTab: React.FC<DatosTabProps> = ({
               value={newProfileName}
               onChange={(e) => setNewProfileName(e.target.value)}
               placeholder="Ej. Lente 35mm"
-              className="flex-1 px-3 py-2 text-xs rounded-xl bg-black/[0.04] dark:bg-white/[0.07] outline-none"
+              className="flex-1 px-3.5 py-2 text-xs rounded-full ios-glass-card text-[var(--wm-fg)] outline-none"
             />
             <button
               type="submit"
@@ -365,7 +357,7 @@ export const DatosTab: React.FC<DatosTabProps> = ({
             {profiles.map((p) => (
               <div
                 key={p.id}
-                className="inline-flex items-center gap-1 pl-3 pr-1.5 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-xs"
+                className="inline-flex items-center gap-1 pl-3 pr-1.5 py-1 rounded-full ios-glass-pill text-xs text-[var(--wm-fg)]"
               >
                 <button
                   type="button"
@@ -392,7 +384,7 @@ export const DatosTab: React.FC<DatosTabProps> = ({
       </div>
     </div>
   );
-};
+});
 
 const ParamCard: React.FC<{
   label: string;

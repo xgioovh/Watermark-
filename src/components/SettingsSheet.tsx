@@ -49,14 +49,14 @@ export const SettingsSheet: React.FC<SettingsSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-md p-0 sm:p-4 select-none"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/20 dark:bg-black/40 backdrop-blur-md p-0 sm:p-4 select-none"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t.settings}
-        className="w-full sm:max-w-md max-h-[86vh] flex flex-col rounded-t-[32px] sm:rounded-[32px] ios-glass-strong text-[var(--wm-fg)] p-5 sm:p-6 overflow-hidden"
+        className="w-full sm:max-w-md max-h-[86vh] flex flex-col rounded-t-[32px] sm:rounded-[32px] ios-glass-strong text-[var(--wm-fg)] p-5 sm:p-6 overflow-hidden wm-sheet-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mb-3 sm:hidden shrink-0" />
