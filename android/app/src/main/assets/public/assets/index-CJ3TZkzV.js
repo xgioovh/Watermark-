@@ -12149,10 +12149,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-ChsFdtOO.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-Ct7VzJAJ.js").then((m) => new m.FilesystemWeb()), []) });
 f();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-dSLVQOqH.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BZ--ZUt5.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12358,6 +12358,26 @@ var Image$1 = createLucideIcon("image", [
 	["path", {
 		d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21",
 		key: "1xmnt7"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var LogOut = createLucideIcon("log-out", [
+	["path", {
+		d: "m16 17 5-5-5-5",
+		key: "1bji2h"
+	}],
+	["path", {
+		d: "M21 12H9",
+		key: "dn1m92"
+	}],
+	["path", {
+		d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4",
+		key: "1uf3rs"
 	}]
 ]);
 /**
@@ -12675,2253 +12695,6 @@ function triggerHaptic(durationMs = 10) {
 		if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") navigator.vibrate(durationMs);
 	} catch {}
 }
-// src/utils/exif.ts
-function readUint16(view, offset, littleEndian) {
-	if (offset + 2 > view.byteLength) return 0;
-	return view.getUint16(offset, littleEndian);
-}
-function readUint32(view, offset, littleEndian) {
-	if (offset + 4 > view.byteLength) return 0;
-	return view.getUint32(offset, littleEndian);
-}
-function readAscii$1(view, offset, length) {
-	const bytes = [];
-	for (let i = 0; i < length && offset + i < view.byteLength; i++) {
-		const code = view.getUint8(offset + i);
-		if (code === 0) break;
-		if (code >= 32 && code <= 126) bytes.push(code);
-	}
-	return String.fromCharCode(...bytes).trim();
-}
-function readRational(view, offset, littleEndian, signed = false) {
-	if (offset + 8 > view.byteLength) return null;
-	const num = signed ? view.getInt32(offset, littleEndian) : view.getUint32(offset, littleEndian);
-	const den = signed ? view.getInt32(offset + 4, littleEndian) : view.getUint32(offset + 4, littleEndian);
-	if (den === 0) return null;
-	return num / den;
-}
-function getTagValueOffset(view, tiffStart, entryOffset, littleEndian) {
-	const type = readUint16(view, entryOffset + 2, littleEndian);
-	const count = readUint32(view, entryOffset + 4, littleEndian);
-	if (({
-		1: 1,
-		2: 1,
-		3: 2,
-		4: 4,
-		5: 8,
-		7: 1,
-		9: 4,
-		10: 8
-	}[type] ?? 1) * count <= 4) return {
-		type,
-		count,
-		valueOffset: entryOffset + 8
-	};
-	return {
-		type,
-		count,
-		valueOffset: tiffStart + readUint32(view, entryOffset + 8, littleEndian)
-	};
-}
-function formatExposureTime(seconds) {
-	if (seconds <= 0) return "";
-	if (seconds < .7) return `1/${Math.round(1 / seconds)}s`;
-	return `${seconds >= 10 ? Math.round(seconds) : Number(seconds.toFixed(1))}s`;
-}
-function formatFNumber(f) {
-	if (f <= 0) return "";
-	return `f/${f >= 10 ? f.toFixed(0) : Number(f.toFixed(2)).toString()}`;
-}
-function formatFocal(mm) {
-	if (mm <= 0) return "";
-	return `${Math.round(mm)}mm`;
-}
-function formatGpsCoord(view, offset, littleEndian, ref) {
-	const deg = readRational(view, offset, littleEndian);
-	const min = readRational(view, offset + 8, littleEndian);
-	const sec = readRational(view, offset + 16, littleEndian);
-	if (deg === null || min === null || sec === null) return null;
-	let decimal = deg + min / 60 + sec / 3600;
-	if (ref === "S" || ref === "W") decimal = -decimal;
-	return decimal;
-}
-function parseJpegExif(buffer) {
-	const bytes = new Uint8Array(buffer);
-	const view = new DataView(buffer);
-	const result = {
-		data: {},
-		orientation: 1,
-		rawExifSegment: null
-	};
-	if (bytes.length < 12 || bytes[0] !== 255 || bytes[1] !== 216) return result;
-	let offset = 2;
-	while (offset + 4 <= bytes.length) {
-		if (bytes[offset] !== 255) break;
-		const marker = bytes[offset + 1];
-		if (marker === 218 || marker === 217) break;
-		if (marker === 0 || marker >= 208 && marker <= 215) {
-			offset += 2;
-			continue;
-		}
-		const segLen = view.getUint16(offset + 2, false);
-		if (segLen < 2 || offset + 2 + segLen > bytes.length) break;
-		if (marker === 225 && segLen >= 10) {
-			if (bytes[offset + 4] === 69 && bytes[offset + 5] === 120 && bytes[offset + 6] === 105 && bytes[offset + 7] === 102 && bytes[offset + 8] === 0 && bytes[offset + 9] === 0) {
-				result.rawExifSegment = bytes.slice(offset, offset + 2 + segLen);
-				const tiffStart = offset + 10;
-				const littleEndian = readUint16(view, tiffStart, false) === 18761;
-				const ifd0Offset = tiffStart + readUint32(view, tiffStart + 4, littleEndian);
-				let exifIfdOffset = 0;
-				let gpsIfdOffset = 0;
-				if (ifd0Offset + 2 <= bytes.length) {
-					const entries = readUint16(view, ifd0Offset, littleEndian);
-					for (let i = 0; i < entries; i++) {
-						const entry = ifd0Offset + 2 + i * 12;
-						if (entry + 12 > bytes.length) break;
-						const tag = readUint16(view, entry, littleEndian);
-						const { type, count, valueOffset } = getTagValueOffset(view, tiffStart, entry, littleEndian);
-						if (tag === 271 && type === 2) result.data.make = readAscii$1(view, valueOffset, count);
-						else if (tag === 272 && type === 2) result.data.model = readAscii$1(view, valueOffset, count);
-						else if (tag === 274) result.orientation = readUint16(view, valueOffset, littleEndian) || 1;
-						else if (tag === 306 && type === 2 && !result.data.dateTimeRaw) result.data.dateTimeRaw = readAscii$1(view, valueOffset, count);
-						else if (tag === 34665) exifIfdOffset = tiffStart + readUint32(view, valueOffset, littleEndian);
-						else if (tag === 34853) gpsIfdOffset = tiffStart + readUint32(view, valueOffset, littleEndian);
-					}
-				}
-				if (exifIfdOffset > tiffStart && exifIfdOffset + 2 <= bytes.length) {
-					const entries = readUint16(view, exifIfdOffset, littleEndian);
-					let focal35 = 0;
-					let focalNative = 0;
-					for (let i = 0; i < entries; i++) {
-						const entry = exifIfdOffset + 2 + i * 12;
-						if (entry + 12 > bytes.length) break;
-						const tag = readUint16(view, entry, littleEndian);
-						const { type, count, valueOffset } = getTagValueOffset(view, tiffStart, entry, littleEndian);
-						if (tag === 33434) {
-							const exp = readRational(view, valueOffset, littleEndian);
-							if (exp) result.data.shutterSpeed = formatExposureTime(exp);
-						} else if (tag === 33437) {
-							const fnum = readRational(view, valueOffset, littleEndian);
-							if (fnum) result.data.aperture = formatFNumber(fnum);
-						} else if (tag === 34855) {
-							const iso = readUint16(view, valueOffset, littleEndian);
-							if (iso) result.data.iso = String(iso);
-						} else if (tag === 36867 && type === 2) result.data.dateTimeRaw = readAscii$1(view, valueOffset, count);
-						else if (tag === 37386) {
-							const fl = readRational(view, valueOffset, littleEndian);
-							if (fl) focalNative = fl;
-						} else if (tag === 41989) focal35 = readUint16(view, valueOffset, littleEndian);
-					}
-					const chosenFocal = focal35 > 0 ? focal35 : focalNative;
-					if (chosenFocal > 0) result.data.focalLength = formatFocal(chosenFocal);
-				}
-				if (gpsIfdOffset > tiffStart && gpsIfdOffset + 2 <= bytes.length) {
-					const entries = readUint16(view, gpsIfdOffset, littleEndian);
-					let latRef = "N";
-					let lonRef = "E";
-					let latVal = null;
-					let lonVal = null;
-					for (let i = 0; i < entries; i++) {
-						const entry = gpsIfdOffset + 2 + i * 12;
-						if (entry + 12 > bytes.length) break;
-						const tag = readUint16(view, entry, littleEndian);
-						const { count, valueOffset } = getTagValueOffset(view, tiffStart, entry, littleEndian);
-						if (tag === 1) latRef = readAscii$1(view, valueOffset, count) || "N";
-						else if (tag === 2 && count >= 3) latVal = formatGpsCoord(view, valueOffset, littleEndian, latRef);
-						else if (tag === 3) lonRef = readAscii$1(view, valueOffset, count) || "E";
-						else if (tag === 4 && count >= 3) lonVal = formatGpsCoord(view, valueOffset, littleEndian, lonRef);
-					}
-					if (latVal !== null && lonVal !== null) {
-						const absLat = Math.abs(latVal);
-						const absLon = Math.abs(lonVal);
-						result.data.gpsCoords = `${absLat.toFixed(4)}° ${latRef}, ${absLon.toFixed(4)}° ${lonRef}`;
-					}
-				}
-				break;
-			}
-		}
-		offset += 2 + segLen;
-	}
-	return result;
-}
-async function decodeImageWithOrientation(blob, orientation) {
-	const url = URL.createObjectURL(blob);
-	try {
-		const img = await new Promise((resolve, reject) => {
-			const el = new Image();
-			el.onload = () => resolve(el);
-			el.onerror = () => reject(/* @__PURE__ */ new Error("No se pudo decodificar la imagen"));
-			el.src = url;
-		});
-		let source = img;
-		let w = img.naturalWidth;
-		let h = img.naturalHeight;
-		if (typeof createImageBitmap === "function") try {
-			const bmp = await createImageBitmap(blob, { imageOrientation: "from-image" });
-			source = bmp;
-			w = bmp.width;
-			h = bmp.height;
-		} catch {}
-		const canvas = document.createElement("canvas");
-		canvas.width = w;
-		canvas.height = h;
-		const ctx = canvas.getContext("2d", { willReadFrequently: false });
-		if (!ctx) throw new Error("Contexto 2D no disponible");
-		ctx.drawImage(source, 0, 0, w, h);
-		if ("close" in source && typeof source.close === "function") source.close();
-		return canvas;
-	} finally {
-		URL.revokeObjectURL(url);
-	}
-}
-function formatExifDate(raw, format) {
-	const m = raw.match(/(\d{4})[:\-./](\d{1,2})[:\-./](\d{1,2})(?:[T\s](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
-	if (!m) return raw;
-	const yyyy = m[1];
-	const mm = m[2].padStart(2, "0");
-	const dd = m[3].padStart(2, "0");
-	const hh = (m[4] ?? "12").padStart(2, "0");
-	const min = (m[5] ?? "00").padStart(2, "0");
-	const sec = (m[6] ?? "00").padStart(2, "0");
-	switch (format) {
-		case "yyyy.mm.dd_hms": return `${yyyy}.${mm}.${dd} ${hh}:${min}:${sec}`;
-		case "yyyy.mm.dd_hm": return `${yyyy}.${mm}.${dd} ${hh}:${min}`;
-		case "dd_mm_yyyy_hm": return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
-		case "editorial_en": {
-			const monthLabel = [
-				"Ene",
-				"Feb",
-				"Mar",
-				"Abr",
-				"May",
-				"Jun",
-				"Jul",
-				"Ago",
-				"Sep",
-				"Oct",
-				"Nov",
-				"Dic"
-			][Math.max(0, Math.min(11, parseInt(mm, 10) - 1))];
-			return `${parseInt(dd, 10)} ${monthLabel} ${yyyy} · ${hh}:${min}`;
-		}
-	}
-}
-function parseFocalNum(str) {
-	const m = str.match(/[\d.]+/);
-	return m ? parseFloat(m[0]) : 0;
-}
-function parseShutterFraction(str) {
-	const clean = str.replace(/s$/i, "").trim();
-	if (clean.includes("/")) {
-		const [a, b] = clean.split("/").map(Number);
-		if (a > 0 && b > 0) return [Math.round(a), Math.round(b)];
-	}
-	const num = parseFloat(clean);
-	if (num > 0) return [Math.round(num * 1e3), 1e3];
-	return [1, 100];
-}
-/**
-* Builds a valid APP1 Exif segment with edited camera model/EXIF tags.
-*/
-function buildEditedExifSegment(data) {
-	const strBytes = (s) => {
-		return new TextEncoder().encode(s + "\0");
-	};
-	const makeBytes = strBytes(data.make || "Camera");
-	const modelBytes = strBytes(data.model || "Digital");
-	const dateStr = (data.dateTimeRaw || "2026:08:28 12:00:00").replace(/[.\-/]/g, ":").slice(0, 19);
-	const dateBytes = strBytes(dateStr.length === 19 ? dateStr : "2026:08:28 12:00:00");
-	const fNum = Math.max(.7, parseFocalNum(data.aperture) || 2);
-	const focal = Math.max(1, parseFocalNum(data.focalLength) || 24);
-	const [expNum, expDen] = parseShutterFraction(data.shutterSpeed || "1/100s");
-	const isoVal = Math.max(1, Math.min(65535, Math.round(parseFocalNum(data.iso) || 100)));
-	const ifd0Count = 5;
-	const exifIfdOffset = 74;
-	const exifCount = 5;
-	let dataCursor = 140;
-	const extraChunks = [];
-	const alloc = (chunk) => {
-		const ptr = dataCursor;
-		extraChunks.push(chunk);
-		dataCursor += chunk.length;
-		return ptr;
-	};
-	const makePtr = makeBytes.length > 4 ? alloc(makeBytes) : 0;
-	const modelPtr = modelBytes.length > 4 ? alloc(modelBytes) : 0;
-	const datePtr = alloc(dateBytes);
-	const dateOrigPtr = alloc(dateBytes);
-	const makeRational = (num, den) => {
-		const buf = /* @__PURE__ */ new Uint8Array(8);
-		const dv = new DataView(buf.buffer);
-		dv.setUint32(0, Math.round(num), true);
-		dv.setUint32(4, Math.round(den), true);
-		return buf;
-	};
-	const expPtr = alloc(makeRational(expNum, expDen));
-	const fnumPtr = alloc(makeRational(Math.round(fNum * 100), 100));
-	const focalPtr = alloc(makeRational(Math.round(focal * 10), 10));
-	const segmentLen = 8 + dataCursor;
-	const out = new Uint8Array(2 + segmentLen);
-	const dv = new DataView(out.buffer);
-	out[0] = 255;
-	out[1] = 225;
-	dv.setUint16(2, segmentLen, false);
-	out[4] = 69;
-	out[5] = 120;
-	out[6] = 105;
-	out[7] = 102;
-	out[8] = 0;
-	out[9] = 0;
-	const t = 10;
-	out[t] = 73;
-	out[11] = 73;
-	dv.setUint16(12, 42, true);
-	dv.setUint32(14, 8, true);
-	const writeEntry = (pos, tag, type, count, valOrPtr, inlineBytes) => {
-		dv.setUint16(t + pos, tag, true);
-		dv.setUint16(t + pos + 2, type, true);
-		dv.setUint32(t + pos + 4, count, true);
-		if (inlineBytes) for (let i = 0; i < 4; i++) out[t + pos + 8 + i] = i < inlineBytes.length ? inlineBytes[i] : 0;
-		else dv.setUint32(t + pos + 8, valOrPtr, true);
-	};
-	dv.setUint16(18, ifd0Count, true);
-	let p = 10;
-	writeEntry(p, 271, 2, makeBytes.length, makePtr, makeBytes.length <= 4 ? makeBytes : void 0);
-	p += 12;
-	writeEntry(p, 272, 2, modelBytes.length, modelPtr, modelBytes.length <= 4 ? modelBytes : void 0);
-	p += 12;
-	writeEntry(p, 274, 3, 1, 1);
-	p += 12;
-	writeEntry(p, 306, 2, dateBytes.length, datePtr);
-	p += 12;
-	writeEntry(p, 34665, 4, 1, exifIfdOffset);
-	p += 12;
-	dv.setUint32(t + p, 0, true);
-	dv.setUint16(84, exifCount, true);
-	p = 76;
-	writeEntry(p, 33434, 5, 1, expPtr);
-	p += 12;
-	writeEntry(p, 33437, 5, 1, fnumPtr);
-	p += 12;
-	writeEntry(p, 34855, 3, 1, isoVal);
-	p += 12;
-	writeEntry(p, 36867, 2, dateBytes.length, dateOrigPtr);
-	p += 12;
-	writeEntry(p, 37386, 5, 1, focalPtr);
-	p += 12;
-	dv.setUint32(t + p, 0, true);
-	let writeAt = 150;
-	for (const chunk of extraChunks) {
-		out.set(chunk, writeAt);
-		writeAt += chunk.length;
-	}
-	return out;
-}
-/**
-* Inserts or replaces APP1 Exif segment in a JPEG byte array.
-*/
-function injectExifIntoJpeg(jpegBytes, exifSegment) {
-	if (!exifSegment || jpegBytes.length < 4 || jpegBytes[0] !== 255 || jpegBytes[1] !== 216) return jpegBytes;
-	const chunks = [jpegBytes.slice(0, 2)];
-	let offset = 2;
-	let inserted = false;
-	while (offset + 4 <= jpegBytes.length) {
-		if (jpegBytes[offset] !== 255) break;
-		const marker = jpegBytes[offset + 1];
-		if (marker === 218) {
-			if (!inserted) {
-				chunks.push(exifSegment);
-				inserted = true;
-			}
-			chunks.push(jpegBytes.slice(offset));
-			break;
-		}
-		const segLen = jpegBytes[offset + 2] << 8 | jpegBytes[offset + 3];
-		const end = offset + 2 + segLen;
-		if (end > jpegBytes.length) {
-			chunks.push(jpegBytes.slice(offset));
-			break;
-		}
-		if (!(marker === 225 && segLen >= 10 && jpegBytes[offset + 4] === 69 && jpegBytes[offset + 5] === 120 && jpegBytes[offset + 6] === 105 && jpegBytes[offset + 7] === 102)) {
-			if (!inserted && marker !== 224) {
-				chunks.push(exifSegment);
-				inserted = true;
-			}
-			chunks.push(jpegBytes.slice(offset, end));
-		}
-		offset = end;
-	}
-	const totalLen = chunks.reduce((sum, c) => sum + c.length, 0);
-	const out = new Uint8Array(totalLen);
-	let pos = 0;
-	for (const c of chunks) {
-		out.set(c, pos);
-		pos += c.length;
-	}
-	return out;
-}
-// src/utils/logoTools.ts
-function svgDataUri(svg) {
-	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-var GOOGLE_G_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 110 110\"><g transform=\"translate(2,1)\"><path fill=\"#4285F4\" d=\"M104 55c0-3.9-.35-7.65-1-11.25H54v21.3h28.05c-1.2 6.5-4.85 12-10.35 15.7v13.05h16.75C98.25 84.75 104 71.15 104 55z\"/><path fill=\"#34A853\" d=\"M54 106c14.05 0 25.85-4.65 34.45-12.6l-16.75-13.05c-4.65 3.1-10.6 4.95-17.7 4.95-13.6 0-25.15-9.2-29.25-21.55H7.45v13.5C16 94.25 33.6 106 54 106z\"/><path fill=\"#FBBC05\" d=\"M24.75 63.75c-1.05-3.1-1.65-6.4-1.65-9.75s.6-6.65 1.65-9.75v-13.5H7.45C3.95 37.7 2 45.65 2 54s1.95 16.3 5.45 23.25l17.3-13.5z\"/><path fill=\"#EA4335\" d=\"M54 22.7c7.65 0 14.5 2.65 19.9 7.8l14.95-14.95C79.8 7.1 68.05 2 54 2 33.6 2 16 13.75 7.45 30.75l17.3 13.5C28.85 31.9 40.4 22.7 54 22.7z\"/></g></svg>");
-var SAMSUNG_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"640\" height=\"140\" viewBox=\"0 0 640 140\"><text x=\"320\" y=\"96\" text-anchor=\"middle\" fill=\"#1428A0\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"94\" font-weight=\"900\" letter-spacing=\"10\">SAMSUNG</text></svg>");
-var SONY_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"140\" viewBox=\"0 0 480 140\"><text x=\"240\" y=\"102\" text-anchor=\"middle\" fill=\"#111111\" font-family=\"Georgia,'Times New Roman',serif\" font-size=\"108\" font-weight=\"700\" letter-spacing=\"18\">SONY</text></svg>");
-var XIAOMI_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 240 240\"><rect x=\"12\" y=\"12\" width=\"216\" height=\"216\" rx=\"58\" fill=\"#FF6900\"/><path fill=\"#FFFFFF\" d=\"M56 76h58c18 0 30 12 30 30v58h-23v-56c0-6-4-10-10-10H79v66H56V76zm32 34h21v54H88v-54zm73-34h23v88h-23V76z\"/></svg>");
-var REDMI_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"140\" viewBox=\"0 0 480 140\"><text x=\"240\" y=\"99\" text-anchor=\"middle\" fill=\"#FF6900\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"96\" font-weight=\"800\" letter-spacing=\"2\">Redmi</text></svg>");
-var OPPO_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"460\" height=\"140\" viewBox=\"0 0 460 140\"><text x=\"230\" y=\"96\" text-anchor=\"middle\" fill=\"#008B4D\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"108\" font-weight=\"700\" letter-spacing=\"4\">oppo</text></svg>");
-var VIVO_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"420\" height=\"140\" viewBox=\"0 0 420 140\"><text x=\"210\" y=\"98\" text-anchor=\"middle\" fill=\"#415FFF\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"112\" font-weight=\"700\" letter-spacing=\"6\">vivo</text></svg>");
-var REALME_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"520\" height=\"148\" viewBox=\"0 0 520 148\"><rect x=\"10\" y=\"14\" width=\"500\" height=\"120\" rx=\"22\" fill=\"#FFC915\"/><text x=\"260\" y=\"98\" text-anchor=\"middle\" fill=\"#171717\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"88\" font-weight=\"700\" letter-spacing=\"1\">realme</text></svg>");
-var NOTHING_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"560\" height=\"140\" viewBox=\"0 0 560 140\"><text x=\"280\" y=\"96\" text-anchor=\"middle\" fill=\"#151517\" font-family=\"'Courier New',monospace\" font-size=\"84\" font-weight=\"700\" letter-spacing=\"10\">NOTHING</text></svg>");
-var ASUS_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"140\" viewBox=\"0 0 480 140\"><text x=\"240\" y=\"99\" text-anchor=\"middle\" fill=\"#00539B\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"102\" font-weight=\"900\" letter-spacing=\"12\">ASUS</text></svg>");
-var NOKIA_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"500\" height=\"140\" viewBox=\"0 0 500 140\"><text x=\"250\" y=\"98\" text-anchor=\"middle\" fill=\"#124191\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"96\" font-weight=\"900\" letter-spacing=\"14\">NOKIA</text></svg>");
-var LG_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 240 240\"><circle cx=\"120\" cy=\"120\" r=\"108\" fill=\"#A50034\"/><circle cx=\"120\" cy=\"120\" r=\"78\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"11\" stroke-dasharray=\"392 98\" stroke-dashoffset=\"-48\"/><path d=\"M120 74v60h30\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"11\" stroke-linecap=\"square\"/><circle cx=\"88\" cy=\"88\" r=\"10\" fill=\"#FFFFFF\"/></svg>");
-var TECNO_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"140\" viewBox=\"0 0 540 140\"><g transform=\"skewX(-10) translate(16,0)\"><text x=\"270\" y=\"99\" text-anchor=\"middle\" fill=\"#0066FF\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"102\" font-weight=\"900\" letter-spacing=\"10\">TECNO</text></g></svg>");
-var INFINIX_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"150\" viewBox=\"0 0 540 150\"><rect x=\"44\" y=\"34\" width=\"16\" height=\"82\" rx=\"4\" fill=\"#00C853\"/><polygon points=\"44,34 60,34 60,48 44,58\" fill=\"#00E676\"/><text x=\"80\" y=\"106\" fill=\"#00C853\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"96\" font-weight=\"800\" letter-spacing=\"1\">nfinix</text></svg>");
-var PRESET_LOGOS = [
-	{
-		id: "leica_red",
-		label: "Leica",
-		src: "/assets/aistudio/Leica_Camera.svg_a511bade.png",
-		bgMode: "transparent"
-	},
-	{
-		id: "leica_white",
-		label: "Leica Blanco",
-		src: "/assets/aistudio/da538262e99a19b434d69f17773cae1b_64afc8b0.jpg",
-		bgMode: "flood_black"
-	},
-	{
-		id: "leica_shield",
-		label: "Leica Escudo",
-		src: "/assets/aistudio/1797488991264_e4e116f8.jpg",
-		bgMode: "flood_black"
-	},
-	{
-		id: "hasselblad",
-		label: "Hasselblad",
-		src: "/assets/aistudio/074c34ba0882679ee22b034ff59e780f_36f0694e.jpg",
-		bgMode: "key_black"
-	},
-	{
-		id: "zeiss",
-		label: "Zeiss",
-		src: "/assets/aistudio/cbe0f3d5f0dc7daf01d2f2b45f7cda67_79055cb6.jpg",
-		bgMode: "flood_white"
-	},
-	{
-		id: "canon_red",
-		label: "Canon Rojo",
-		src: "/assets/aistudio/1d5a211ad7b2d4aed3f3ab4f40f28b7e_f15cc7c3.jpg",
-		bgMode: "key_white"
-	},
-	{
-		id: "canon_black",
-		label: "Canon",
-		src: "/assets/aistudio/30911d93df147875018f543fc5871dc2_1f6bbcd8.jpg",
-		bgMode: "key_white"
-	},
-	{
-		id: "apple",
-		label: "Apple",
-		src: "/assets/aistudio/53d4300e331e9260beb70d77e6d8b2ed_787e8385.jpg",
-		bgMode: "key_white"
-	},
-	{
-		id: "samsung",
-		label: "Samsung",
-		src: SAMSUNG_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "google_pixel",
-		label: "Google",
-		src: GOOGLE_G_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "sony",
-		label: "Sony",
-		src: SONY_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "xiaomi",
-		label: "Xiaomi",
-		src: XIAOMI_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "redmi",
-		label: "Redmi",
-		src: REDMI_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "huawei",
-		label: "Huawei",
-		src: "/assets/aistudio/14e4408b7c2c2f97e679e90df1011db5_65e74c92.jpg",
-		bgMode: "key_white"
-	},
-	{
-		id: "honor",
-		label: "Honor",
-		src: "/assets/aistudio/83bf690c3b62cfb911d16b68d266ddef_411fb916.jpg",
-		bgMode: "key_white"
-	},
-	{
-		id: "oppo",
-		label: "OPPO",
-		src: OPPO_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "vivo",
-		label: "vivo",
-		src: VIVO_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "realme",
-		label: "realme",
-		src: REALME_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "oneplus",
-		label: "OnePlus",
-		src: "/assets/aistudio/ea7043e8187e08fa44002b3b0bbb0b33_f31aa4b6.jpg",
-		bgMode: "key_white"
-	},
-	{
-		id: "poco",
-		label: "POCO",
-		src: "/assets/aistudio/03499271922999145a126e6b8e47f961_06ba216a.jpg",
-		bgMode: "key_white"
-	},
-	{
-		id: "motorola",
-		label: "Motorola",
-		src: "/assets/aistudio/2f7921788b00b4379618c36e1298a0aa_c2a23f9f.jpg",
-		bgMode: "flood_white_motorola"
-	},
-	{
-		id: "nothing",
-		label: "Nothing",
-		src: NOTHING_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "asus",
-		label: "ASUS",
-		src: ASUS_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "nokia",
-		label: "Nokia",
-		src: NOKIA_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "lg",
-		label: "LG",
-		src: LG_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "tecno",
-		label: "TECNO",
-		src: TECNO_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "infinix",
-		label: "Infinix",
-		src: INFINIX_SVG,
-		bgMode: "transparent"
-	},
-	{
-		id: "nubia",
-		label: "Nubia",
-		src: "/assets/aistudio/2cd9ec648109972ea22b3a2f987042cf_635883a1.jpg",
-		bgMode: "flood_white"
-	},
-	{
-		id: "zte",
-		label: "ZTE",
-		src: "/assets/aistudio/3e451af2872ff8b5c7b100fbe1a8589b_897ea8c9.jpg",
-		bgMode: "key_white"
-	},
-	{
-		id: "iqoo",
-		label: "iQOO",
-		src: "/assets/aistudio/a0c5a7cf72d99603d74ae5b1e742f0eb_29ce65d1.jpg",
-		bgMode: "badge"
-	},
-	{
-		id: "xmage",
-		label: "XMAGE",
-		src: "/assets/aistudio/xmage_logo.png",
-		bgMode: "transparent"
-	}
-];
-function loadImageElement(src) {
-	return new Promise((resolve, reject) => {
-		const img = new Image();
-		if (!src.startsWith("data:")) img.crossOrigin = "anonymous";
-		img.onload = () => resolve(img);
-		img.onerror = () => reject(/* @__PURE__ */ new Error("No se pudo cargar el logo"));
-		img.src = src;
-	});
-}
-function floodFillEdges(data, w, h, isBgPixel) {
-	const visited = new Uint8Array(w * h);
-	const queue = new Int32Array(w * h);
-	let head = 0;
-	let tail = 0;
-	const tryPush = (x, y) => {
-		if (x < 0 || y < 0 || x >= w || y >= h) return;
-		const p = y * w + x;
-		if (visited[p]) return;
-		const i = p * 4;
-		if (isBgPixel(data[i], data[i + 1], data[i + 2], data[i + 3])) {
-			visited[p] = 1;
-			queue[tail++] = p;
-		}
-	};
-	for (let x = 0; x < w; x++) {
-		tryPush(x, 0);
-		tryPush(x, h - 1);
-	}
-	for (let y = 1; y < h - 1; y++) {
-		tryPush(0, y);
-		tryPush(w - 1, y);
-	}
-	while (head < tail) {
-		const p = queue[head++];
-		data[p * 4 + 3] = 0;
-		const x = p % w;
-		const y = p / w | 0;
-		tryPush(x + 1, y);
-		tryPush(x - 1, y);
-		tryPush(x, y + 1);
-		tryPush(x, y - 1);
-	}
-}
-function trimTransparentBounds(canvas) {
-	const w = canvas.width;
-	const h = canvas.height;
-	const ctx = canvas.getContext("2d");
-	if (!ctx) return canvas;
-	const d = ctx.getImageData(0, 0, w, h).data;
-	let minX = w;
-	let minY = h;
-	let maxX = -1;
-	let maxY = -1;
-	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 12) {
-		if (x < minX) minX = x;
-		if (x > maxX) maxX = x;
-		if (y < minY) minY = y;
-		if (y > maxY) maxY = y;
-	}
-	if (maxX < minX || maxY < minY) return canvas;
-	const pad = 2;
-	const sx = Math.max(0, minX - pad);
-	const sy = Math.max(0, minY - pad);
-	const sw = Math.min(w - sx, maxX - minX + 1 + 4);
-	const sh = Math.min(h - sy, maxY - minY + 1 + 4);
-	const trimmed = document.createElement("canvas");
-	trimmed.width = sw;
-	trimmed.height = sh;
-	const tctx = trimmed.getContext("2d");
-	if (tctx) tctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
-	return trimmed;
-}
-var presetLogoCache = /* @__PURE__ */ new Map();
-async function getProcessedPresetLogo(preset) {
-	const cached = presetLogoCache.get(preset.id);
-	if (cached) return cached;
-	const rawImg = await loadImageElement(preset.src);
-	const w = rawImg.naturalWidth || rawImg.width;
-	const h = rawImg.naturalHeight || rawImg.height;
-	const scale = Math.min(1, 420 / Math.max(w, h));
-	const cw = Math.max(2, Math.round(w * scale));
-	const ch = Math.max(2, Math.round(h * scale));
-	const canvas = document.createElement("canvas");
-	canvas.width = cw;
-	canvas.height = ch;
-	const ctx = canvas.getContext("2d");
-	if (!ctx) return {
-		dataUrl: preset.src,
-		img: rawImg
-	};
-	ctx.drawImage(rawImg, 0, 0, cw, ch);
-	if (preset.bgMode !== "transparent" && preset.bgMode !== "badge") {
-		const imgData = ctx.getImageData(0, 0, cw, ch);
-		const d = imgData.data;
-		if (preset.bgMode === "flood_black") floodFillEdges(d, cw, ch, (r, g, b) => r < 26 && g < 26 && b < 26);
-		else if (preset.bgMode === "flood_white") floodFillEdges(d, cw, ch, (r, g, b) => r > 228 && g > 228 && b > 228);
-		else if (preset.bgMode === "flood_white_motorola") {
-			floodFillEdges(d, cw, ch, (r, g, b) => r > 228 && g > 228 && b > 228);
-			const protectX = Math.round(cw * .27);
-			for (let y = 0; y < ch; y++) for (let x = protectX; x < cw; x++) {
-				const i = (y * cw + x) * 4;
-				if (d[i] > 234 && d[i + 1] > 234 && d[i + 2] > 234) d[i + 3] = 0;
-			}
-		} else if (preset.bgMode === "key_black") for (let i = 0; i < d.length; i += 4) {
-			const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
-			if (lum < 22) d[i + 3] = 0;
-			else if (lum < 58) d[i + 3] = Math.round((lum - 22) / 36 * 255);
-		}
-		else if (preset.bgMode === "key_white") for (let i = 0; i < d.length; i += 4) {
-			const minC = Math.min(d[i], d[i + 1], d[i + 2]);
-			if (minC > 236) d[i + 3] = 0;
-			else if (minC > 206) d[i + 3] = Math.round((236 - minC) / 30 * 255);
-		}
-		ctx.putImageData(imgData, 0, 0);
-	}
-	const dataUrl = (preset.bgMode === "badge" ? canvas : trimTransparentBounds(canvas)).toDataURL("image/png");
-	const result = {
-		dataUrl,
-		img: await loadImageElement(dataUrl)
-	};
-	presetLogoCache.set(preset.id, result);
-	return result;
-}
-/**
-* Removes solid/white background from an uploaded PNG/WebP logo locally.
-*/
-async function processCustomPngLogo(originalDataUrl, removeBackground, tolerance) {
-	if (!removeBackground) return originalDataUrl;
-	const img = await loadImageElement(originalDataUrl);
-	const w = img.naturalWidth || img.width;
-	const h = img.naturalHeight || img.height;
-	if (w === 0 || h === 0) return originalDataUrl;
-	const scale = Math.min(1, 512 / Math.max(w, h));
-	const cw = Math.max(1, Math.round(w * scale));
-	const ch = Math.max(1, Math.round(h * scale));
-	const canvas = document.createElement("canvas");
-	canvas.width = cw;
-	canvas.height = ch;
-	const ctx = canvas.getContext("2d");
-	if (!ctx) return originalDataUrl;
-	ctx.drawImage(img, 0, 0, cw, ch);
-	const imgData = ctx.getImageData(0, 0, cw, ch);
-	const d = imgData.data;
-	const cornerCoords = [
-		[0, 0],
-		[cw - 1, 0],
-		[0, ch - 1],
-		[cw - 1, ch - 1]
-	];
-	let transparentCorners = 0;
-	let bgR = 0;
-	let bgG = 0;
-	let bgB = 0;
-	let opaqueCorners = 0;
-	for (const [cx, cy] of cornerCoords) {
-		const idx = (cy * cw + cx) * 4;
-		if (d[idx + 3] < 40) transparentCorners++;
-		else {
-			bgR += d[idx];
-			bgG += d[idx + 1];
-			bgB += d[idx + 2];
-			opaqueCorners++;
-		}
-	}
-	if (transparentCorners >= 3 || opaqueCorners === 0) return originalDataUrl;
-	bgR /= opaqueCorners;
-	bgG /= opaqueCorners;
-	bgB /= opaqueCorners;
-	const maxDist = Math.max(8, tolerance * 2.6);
-	const featherRange = Math.max(10, maxDist * .28);
-	for (let i = 0; i < d.length; i += 4) {
-		const r = d[i];
-		const g = d[i + 1];
-		const b = d[i + 2];
-		const a = d[i + 3];
-		if (a === 0) continue;
-		const dist = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
-		if (dist <= maxDist) d[i + 3] = 0;
-		else if (dist < maxDist + featherRange) {
-			const factor = (dist - maxDist) / featherRange;
-			d[i + 3] = Math.round(a * factor);
-		}
-	}
-	ctx.putImageData(imgData, 0, 0);
-	return trimTransparentBounds(canvas).toDataURL("image/png");
-}
-function isColorLight(hex) {
-	const clean = hex.replace("#", "");
-	if (clean.length < 6) return false;
-	const r = parseInt(clean.slice(0, 2), 16);
-	const g = parseInt(clean.slice(2, 4), 16);
-	const b = parseInt(clean.slice(4, 6), 16);
-	return (.299 * r + .587 * g + .114 * b) / 255 > .68;
-}
-function roundRectPath(ctx, x, y, w, h, r) {
-	const radius = Math.max(0, Math.min(r, w / 2, h / 2));
-	ctx.beginPath();
-	ctx.moveTo(x + radius, y);
-	ctx.lineTo(x + w - radius, y);
-	ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-	ctx.lineTo(x + w, y + h - radius);
-	ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-	ctx.lineTo(x + radius, y + h);
-	ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-	ctx.lineTo(x, y + radius);
-	ctx.quadraticCurveTo(x, y, x + radius, y);
-	ctx.closePath();
-}
-// src/utils/renderer.ts
-var MOTION_END_ONLY_STYLES = [
-	"liquid_glass",
-	"classic_center",
-	"lab_bar",
-	"minimal_bar",
-	"compact_corner",
-	"inline_pro"
-];
-function computeMotionWatermarkAlpha(style, mediaKind, currentSec, trimStartSec, trimEndSec) {
-	if (mediaKind !== "motion_photo" || !style.motionWatermarkEndOnly || !MOTION_END_ONLY_STYLES.includes(style.styleId)) return 1;
-	const dur = Math.max(.2, trimEndSec - trimStartSec);
-	const progress = Math.max(0, Math.min(1, (currentSec - trimStartSec) / dur));
-	if (progress < .6) return 0;
-	if (progress < .8) {
-		const t = (progress - .6) / .2;
-		return t * t * (3 - 2 * t);
-	}
-	return 1;
-}
-function buildExifParts(data) {
-	const parts = [];
-	if (data.showFocal && data.focalLength.trim()) parts.push(data.focalLength.trim());
-	if (data.showAperture && data.aperture.trim()) parts.push(data.aperture.trim());
-	if (data.showShutter && data.shutterSpeed.trim()) parts.push(data.shutterSpeed.trim());
-	if (data.showIso && data.iso.trim()) {
-		const rawIso = data.iso.trim();
-		const isoText = rawIso.toUpperCase().startsWith("ISO") ? rawIso : `ISO ${rawIso}`;
-		parts.push(isoText);
-	}
-	return parts;
-}
-function buildModelLabel(data) {
-	const make = data.showMake ? data.make.trim() : "";
-	const model = data.showModel ? data.model.trim() : "";
-	if (make && model) {
-		if (model.toLowerCase().startsWith(make.toLowerCase())) return model;
-		return `${make} ${model}`;
-	}
-	return model || make;
-}
-function buildSubMetaLine(data) {
-	const bits = [];
-	if (data.showLocation && data.location.trim()) bits.push(data.location.trim());
-	if (data.showGps && data.gpsCoords.trim()) bits.push(data.gpsCoords.trim());
-	if (data.showDate && data.dateTimeRaw.trim()) bits.push(formatExifDate(data.dateTimeRaw, data.dateFormat));
-	return bits.join("  ");
-}
-function shouldShowLogoForStyle(logo, logoImg) {
-	if (logo.position === "hidden") return false;
-	if (logo.sourceType === "text_only") return Boolean(logo.stampText.trim());
-	const hasImg = Boolean(logoImg && logoImg.naturalWidth > 0);
-	const hasExtraText = logo.showStampText && Boolean(logo.stampText.trim());
-	return hasImg || hasExtraText;
-}
-function getWatermarkFontFamily(fontId) {
-	switch (fontId) {
-		case "editorial_serif": return "\"Playfair Display\", Georgia, serif";
-		case "condensed": return "\"Barlow Condensed\", \"Plus Jakarta Sans\", sans-serif";
-		case "mono": return "\"JetBrains Mono\", ui-monospace, monospace";
-		case "humanist": return "\"DM Sans\", \"Plus Jakarta Sans\", sans-serif";
-		default: return "\"Plus Jakarta Sans\", \"DM Sans\", sans-serif";
-	}
-}
-function hexToRgba(hex, alpha) {
-	const clean = (hex || "#FFFFFF").replace("#", "");
-	if (clean.length < 6) return `rgba(255,255,255,${alpha})`;
-	return `rgba(${parseInt(clean.slice(0, 2), 16)}, ${parseInt(clean.slice(2, 4), 16)}, ${parseInt(clean.slice(4, 6), 16)}, ${alpha})`;
-}
-function resolveWatermarkBgHex(style, palette) {
-	if (style.useAutoBgColor) return palette.labAutoBg;
-	return style.watermarkBgColor || "#FFFFFF";
-}
-function resolveOnSurfaceTextColors(bgHex, wmColorHex) {
-	const upperWm = (wmColorHex || "#FFFFFF").toUpperCase();
-	const bgIsLight = isColorLight(bgHex);
-	if (bgIsLight && upperWm === "#FFFFFF") return {
-		primary: "#121316",
-		secondary: "#4A4E57",
-		muted: "#6A6F7A",
-		divider: "rgba(18, 19, 22, 0.22)"
-	};
-	return {
-		primary: hexToRgba(wmColorHex, 1),
-		secondary: hexToRgba(wmColorHex, .84),
-		muted: hexToRgba(wmColorHex, .72),
-		divider: hexToRgba(wmColorHex, bgIsLight ? .26 : .3)
-	};
-}
-function buildCompactExifParts(data) {
-	const parts = [];
-	if (data.showFocal && data.focalLength.trim()) parts.push(data.focalLength.trim());
-	if (data.showAperture && data.aperture.trim()) parts.push(data.aperture.trim());
-	if (data.showShutter && data.shutterSpeed.trim()) parts.push(data.shutterSpeed.trim());
-	if (data.showIso && data.iso.trim()) {
-		const rawIso = data.iso.trim().replace(/^iso\s*/i, "");
-		parts.push(`ISO${rawIso}`);
-	}
-	return parts;
-}
-function getLogoDrawDimensions(logoImg, size) {
-	if (!logoImg || logoImg.naturalWidth === 0) return {
-		dw: size,
-		dh: size
-	};
-	const aspect = logoImg.naturalWidth / Math.max(1, logoImg.naturalHeight);
-	let dw = size;
-	let dh = size;
-	if (aspect > 1.35) {
-		dh = Math.max(size * .56, Math.min(size * .92, size * 2.2 / aspect));
-		dw = dh * aspect;
-	} else if (aspect > 1) dh = size / aspect;
-	else dw = size * aspect;
-	return {
-		dw,
-		dh
-	};
-}
-function measureLogoUnit(ctx, logo, logoImg, size, fallbackFont) {
-	if (logo.position === "hidden") return {
-		hasImg: false,
-		imgW: 0,
-		imgH: 0,
-		textStr: "",
-		textW: 0,
-		textPx: 0,
-		textFont: fallbackFont,
-		gap: 0,
-		dw: 0,
-		dh: 0
-	};
-	const hasImg = logo.sourceType !== "text_only" && Boolean(logoImg && logoImg.naturalWidth > 0);
-	const imgDims = hasImg ? getLogoDrawDimensions(logoImg, size) : {
-		dw: 0,
-		dh: 0
-	};
-	const textStr = logo.sourceType === "text_only" || logo.showStampText ? logo.stampText.trim() : "";
-	let textW = 0;
-	let textPx = 0;
-	let textFont = fallbackFont;
-	if (textStr) {
-		const fam = logo.stampFont && logo.stampFont !== "inherit" ? getWatermarkFontFamily(logo.stampFont) : fallbackFont;
-		const weight = logo.stampWeight === "light" ? "400" : logo.stampWeight === "bold" ? "800" : "600";
-		textPx = Math.max(9, Math.round(size * (hasImg ? .56 : .72)));
-		textFont = `${weight} ${textPx}px ${fam}`;
-		ctx.save();
-		ctx.font = textFont;
-		textW = ctx.measureText(textStr).width;
-		ctx.restore();
-	}
-	const gap = hasImg && textStr ? Math.max(6, size * .28) : 0;
-	const dw = imgDims.dw + gap + textW;
-	const dh = Math.max(imgDims.dh, textPx);
-	return {
-		hasImg,
-		imgW: imgDims.dw,
-		imgH: imgDims.dh,
-		textStr,
-		textW,
-		textPx,
-		textFont,
-		gap,
-		dw,
-		dh
-	};
-}
-function drawLogoUnit(ctx, logo, logoImg, cx, cy, size, fallbackFont, fallbackTextColor) {
-	const m = measureLogoUnit(ctx, logo, logoImg, size, fallbackFont);
-	if (m.dw <= 0) return;
-	ctx.save();
-	ctx.globalAlpha *= logo.opacity;
-	let cursorX = cx - m.dw / 2;
-	if (m.hasImg && logoImg) {
-		const imgCx = cursorX + m.imgW / 2;
-		if (logo.monochromeCustomPng) {
-			const off = document.createElement("canvas");
-			off.width = Math.max(2, Math.round(m.imgW));
-			off.height = Math.max(2, Math.round(m.imgH));
-			const octx = off.getContext("2d");
-			if (octx) {
-				octx.drawImage(logoImg, 0, 0, off.width, off.height);
-				octx.globalCompositeOperation = "source-in";
-				octx.fillStyle = logo.color;
-				octx.fillRect(0, 0, off.width, off.height);
-				ctx.drawImage(off, imgCx - m.imgW / 2, cy - m.imgH / 2, m.imgW, m.imgH);
-			}
-		} else ctx.drawImage(logoImg, imgCx - m.imgW / 2, cy - m.imgH / 2, m.imgW, m.imgH);
-		cursorX += m.imgW;
-	}
-	if (m.hasImg && m.textStr) {
-		if (logo.showDivider && logo.position !== "no_divider") {
-			const divX = cursorX + m.gap / 2;
-			ctx.strokeStyle = hexToRgba(fallbackTextColor, .35);
-			ctx.lineWidth = Math.max(1, m.textPx * .08);
-			ctx.beginPath();
-			ctx.moveTo(divX, cy - m.textPx * .45);
-			ctx.lineTo(divX, cy + m.textPx * .45);
-			ctx.stroke();
-		}
-		cursorX += m.gap;
-	}
-	if (m.textStr) {
-		ctx.font = m.textFont;
-		ctx.fillStyle = logo.monochromeCustomPng ? logo.color : fallbackTextColor;
-		ctx.textAlign = "left";
-		ctx.textBaseline = "middle";
-		ctx.fillText(m.textStr, cursorX, cy);
-	}
-	ctx.restore();
-}
-/**
-* Draws realistic Liquid Glass capsule onto target ctx:
-* - Adjustable corner roundness from rectangular (0%) up to full stadium pill (100%)
-* - Crystal-clear/lightly frosted center + optical curved-edge meniscus refraction & chromatic dispersion
-* - Translucent specular glass tint + inner rim glow + crisp thin translucent white outline
-*/
-function renderLiquidGlassCapsule(ctx, bgCanvas, x, y, w, h, radius, blurPx, refractionStrength, glassOpacity, isLightText = true, tintHex) {
-	const r = Math.max(4, Math.min(radius, h / 2, w / 2));
-	const ix = Math.max(0, Math.floor(x));
-	const iy = Math.max(0, Math.floor(y));
-	const iw = Math.min(bgCanvas.width - ix, Math.ceil(w));
-	const ih = Math.min(bgCanvas.height - iy, Math.ceil(h));
-	if (iw <= 4 || ih <= 4) return;
-	const pad = Math.ceil(Math.max(blurPx * 1.8, ih * .34, 32));
-	const sx = Math.max(0, ix - pad);
-	const sy = Math.max(0, iy - pad);
-	const sw = Math.min(bgCanvas.width - sx, iw + pad * 2);
-	const sh = Math.min(bgCanvas.height - sy, ih + pad * 2);
-	const sharpPatch = document.createElement("canvas");
-	sharpPatch.width = sw;
-	sharpPatch.height = sh;
-	const sharpCtx = sharpPatch.getContext("2d");
-	if (!sharpCtx) return;
-	sharpCtx.drawImage(bgCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
-	const blurPatch = document.createElement("canvas");
-	blurPatch.width = sw;
-	blurPatch.height = sh;
-	const blurCtx = blurPatch.getContext("2d");
-	if (!blurCtx) return;
-	const filterSupported = typeof blurCtx.filter === "string";
-	if (blurPx <= .5) blurCtx.drawImage(sharpPatch, 0, 0);
-	else if (filterSupported) {
-		blurCtx.filter = `blur(${blurPx}px) saturate(1.42) contrast(1.04)`;
-		blurCtx.drawImage(sharpPatch, 0, 0);
-		blurCtx.filter = "none";
-	} else {
-		let cur = sharpPatch;
-		const steps = Math.max(2, Math.min(4, Math.ceil(blurPx / 6)));
-		for (let s = 0; s < steps; s++) {
-			const next = document.createElement("canvas");
-			next.width = Math.max(6, Math.round(cur.width * .55));
-			next.height = Math.max(6, Math.round(cur.height * .55));
-			const nctx = next.getContext("2d");
-			if (nctx) {
-				nctx.imageSmoothingEnabled = true;
-				nctx.imageSmoothingQuality = "high";
-				nctx.drawImage(cur, 0, 0, next.width, next.height);
-				cur = next;
-			}
-		}
-		blurCtx.imageSmoothingEnabled = true;
-		blurCtx.imageSmoothingQuality = "high";
-		blurCtx.drawImage(cur, 0, 0, sw, sh);
-	}
-	const sharpData = sharpCtx.getImageData(0, 0, sw, sh).data;
-	const blurData = blurCtx.getImageData(0, 0, sw, sh).data;
-	const outCanvas = document.createElement("canvas");
-	outCanvas.width = iw;
-	outCanvas.height = ih;
-	const outCtx = outCanvas.getContext("2d");
-	if (!outCtx) return;
-	const outImg = outCtx.createImageData(iw, ih);
-	const out = outImg.data;
-	const ox = ix - sx;
-	const oy = iy - sy;
-	const halfW = iw / 2;
-	const halfH = ih / 2;
-	const innerHalfW = Math.max(0, halfW - r);
-	const innerHalfH = Math.max(0, halfH - r);
-	const rimWidth = Math.max(10, Math.min(ih * .42, r * 1.05));
-	const maxShift = refractionStrength * Math.max(10, ih * .24);
-	const satBoost = filterSupported ? 1.08 : 1.38;
-	const sampleBilinear = (src, fx, fy, ch) => {
-		const cx = Math.max(0, Math.min(sw - 1.001, fx));
-		const cy = Math.max(0, Math.min(sh - 1.001, fy));
-		const x0 = cx | 0;
-		const y0 = cy | 0;
-		const tx = cx - x0;
-		const ty = cy - y0;
-		const i00 = (y0 * sw + x0) * 4 + ch;
-		const i10 = (y0 * sw + x0 + 1) * 4 + ch;
-		const i01 = ((y0 + 1) * sw + x0) * 4 + ch;
-		const i11 = ((y0 + 1) * sw + x0 + 1) * 4 + ch;
-		const top = src[i00] * (1 - tx) + src[i10] * tx;
-		const bot = src[i01] * (1 - tx) + src[i11] * tx;
-		return top * (1 - ty) + bot * ty;
-	};
-	for (let py = 0; py < ih; py++) {
-		const dy = py + .5 - halfH;
-		const qy = Math.abs(dy) - innerHalfH;
-		for (let px = 0; px < iw; px++) {
-			const dx = px + .5 - halfW;
-			const qx = Math.abs(dx) - innerHalfW;
-			const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
-			const outIdx = (py * iw + px) * 4;
-			if (sd > .75) {
-				out[outIdx + 3] = 0;
-				continue;
-			}
-			const distFromEdge = -sd;
-			const baseX = ox + px;
-			const baseY = oy + py;
-			let rr = 0;
-			let gg = 0;
-			let bb = 0;
-			let rimGlow = 0;
-			if (distFromEdge < rimWidth && maxShift > .2) {
-				let nx = 0;
-				let ny = 0;
-				if (qx > 0 && qy > 0) {
-					const len = Math.hypot(qx, qy) || 1;
-					nx = (dx >= 0 ? -qx : qx) / len;
-					ny = (dy >= 0 ? -qy : qy) / len;
-				} else if (qx > qy) nx = dx >= 0 ? -1 : 1;
-				else ny = dy >= 0 ? -1 : 1;
-				const t = Math.max(0, Math.min(1, 1 - distFromEdge / rimWidth));
-				const curve = Math.pow(t, 1.68);
-				const disp = curve * maxShift;
-				const sharpMix = Math.min(.88, curve * .86);
-				rr = sampleBilinear(blurData, baseX + nx * disp * 1.24, baseY + ny * disp * 1.24, 0) * (1 - sharpMix) + sampleBilinear(sharpData, baseX + nx * disp * 1.24, baseY + ny * disp * 1.24, 0) * sharpMix;
-				gg = sampleBilinear(blurData, baseX + nx * disp, baseY + ny * disp, 1) * (1 - sharpMix) + sampleBilinear(sharpData, baseX + nx * disp, baseY + ny * disp, 1) * sharpMix;
-				bb = sampleBilinear(blurData, baseX + nx * disp * .74, baseY + ny * disp * .74, 2) * (1 - sharpMix) + sampleBilinear(sharpData, baseX + nx * disp * .74, baseY + ny * disp * .74, 2) * sharpMix;
-				rimGlow = Math.pow(t, 2.8) * (ny > 0 ? 34 : ny < 0 ? 22 : 14);
-			} else {
-				const bIdx = ((oy + py) * sw + (ox + px)) * 4;
-				rr = blurData[bIdx];
-				gg = blurData[bIdx + 1];
-				bb = blurData[bIdx + 2];
-			}
-			const lum = rr * .299 + gg * .587 + bb * .114;
-			rr = lum + (rr - lum) * satBoost + rimGlow;
-			gg = lum + (gg - lum) * satBoost + rimGlow;
-			bb = lum + (bb - lum) * satBoost + rimGlow * 1.08;
-			out[outIdx] = Math.max(0, Math.min(255, rr));
-			out[outIdx + 1] = Math.max(0, Math.min(255, gg));
-			out[outIdx + 2] = Math.max(0, Math.min(255, bb));
-			const alpha = sd > -.75 ? Math.max(0, Math.min(1, .75 - sd)) : 1;
-			out[outIdx + 3] = Math.round(alpha * 255);
-		}
-	}
-	outCtx.putImageData(outImg, 0, 0);
-	const clampedOp = Math.max(0, Math.min(1, glassOpacity));
-	ctx.save();
-	ctx.shadowColor = `rgba(0, 0, 0, ${.14 + clampedOp * .18})`;
-	ctx.shadowBlur = Math.max(12, ih * .24);
-	ctx.shadowOffsetY = Math.max(3, ih * .06);
-	roundRectPath(ctx, ix, iy, iw, ih, r);
-	ctx.fillStyle = "rgba(0,0,0,0.01)";
-	ctx.fill();
-	ctx.restore();
-	ctx.save();
-	roundRectPath(ctx, ix, iy, iw, ih, r);
-	ctx.clip();
-	ctx.drawImage(outCanvas, ix, iy);
-	const hasCustomTint = Boolean(tintHex);
-	const bodyAlpha = hasCustomTint ? Math.min(.88, clampedOp <= .18 ? clampedOp * .95 : .17 + Math.pow((clampedOp - .18) / .82, .92) * .71) : clampedOp <= .12 ? clampedOp * .45 : Math.min(.82, .054 + Math.pow((clampedOp - .12) / .88, .95) * .76);
-	if (bodyAlpha > .004) {
-		ctx.fillStyle = hasCustomTint ? hexToRgba(tintHex, bodyAlpha) : isLightText ? `rgba(255, 255, 255, ${Math.min(.22, bodyAlpha * .65)})` : `rgba(255, 255, 255, ${bodyAlpha})`;
-		ctx.fillRect(ix, iy, iw, ih);
-	}
-	const edgeGlowTop = ctx.createLinearGradient(ix, iy, ix, iy + ih * .28);
-	edgeGlowTop.addColorStop(0, "rgba(255, 255, 255, 0.26)");
-	edgeGlowTop.addColorStop(.4, "rgba(255, 255, 255, 0.05)");
-	edgeGlowTop.addColorStop(1, "rgba(255, 255, 255, 0)");
-	ctx.fillStyle = edgeGlowTop;
-	ctx.fillRect(ix, iy, iw, ih * .28);
-	const edgeGlowBot = ctx.createLinearGradient(ix, iy + ih, ix, iy + ih * .7);
-	edgeGlowBot.addColorStop(0, "rgba(255, 255, 255, 0.22)");
-	edgeGlowBot.addColorStop(.42, "rgba(255, 255, 255, 0.04)");
-	edgeGlowBot.addColorStop(1, "rgba(255, 255, 255, 0)");
-	ctx.fillStyle = edgeGlowBot;
-	ctx.fillRect(ix, iy + ih * .7, iw, ih * .3);
-	const endRad = r * 1.15;
-	const leftMen = ctx.createRadialGradient(ix + r * .15, iy + ih * .5, r * .15, ix + r * .4, iy + ih * .5, endRad);
-	leftMen.addColorStop(0, "rgba(255, 255, 255, 0.24)");
-	leftMen.addColorStop(.55, "rgba(255, 255, 255, 0.04)");
-	leftMen.addColorStop(1, "rgba(255, 255, 255, 0)");
-	ctx.fillStyle = leftMen;
-	ctx.fillRect(ix, iy, endRad * 1.4, ih);
-	const rightMen = ctx.createRadialGradient(ix + iw - r * .15, iy + ih * .5, r * .15, ix + iw - r * .4, iy + ih * .5, endRad);
-	rightMen.addColorStop(0, "rgba(255, 255, 255, 0.2)");
-	rightMen.addColorStop(.55, "rgba(255, 255, 255, 0.04)");
-	rightMen.addColorStop(1, "rgba(255, 255, 255, 0)");
-	ctx.fillStyle = rightMen;
-	ctx.fillRect(ix + iw - endRad * 1.4, iy, endRad * 1.4, ih);
-	const haloW = Math.max(2, ih * .028);
-	ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-	ctx.lineWidth = haloW;
-	roundRectPath(ctx, ix + haloW * .6, iy + haloW * .6, iw - haloW * 1.2, ih - haloW * 1.2, Math.max(2, r - haloW * .5));
-	ctx.stroke();
-	const borderGrad = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
-	borderGrad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
-	borderGrad.addColorStop(.26, "rgba(255, 255, 255, 0.66)");
-	borderGrad.addColorStop(.52, "rgba(255, 255, 255, 0.74)");
-	borderGrad.addColorStop(.78, "rgba(255, 244, 228, 0.68)");
-	borderGrad.addColorStop(1, "rgba(255, 255, 255, 0.9)");
-	ctx.strokeStyle = borderGrad;
-	ctx.lineWidth = Math.max(1.4, Math.min(3.2, ih * .015));
-	roundRectPath(ctx, ix + .8, iy + .8, iw - 1.6, ih - 1.6, r);
-	ctx.stroke();
-	ctx.restore();
-}
-function renderWatermark({ sourceCanvas, targetCanvas, data, style, logo, palette, customLogoImg, maxDimension, overlayOpacityMultiplier = 1 }) {
-	const srcW = sourceCanvas.width;
-	const srcH = sourceCanvas.height;
-	if (srcW === 0 || srcH === 0) return;
-	let imgW = srcW;
-	let imgH = srcH;
-	if (maxDimension && Math.max(srcW, srcH) > maxDimension) {
-		const ratio = maxDimension / Math.max(srcW, srcH);
-		imgW = Math.round(srcW * ratio);
-		imgH = Math.round(srcH * ratio);
-	}
-	const wmScale = style.watermarkScale ?? 1;
-	const baseScale = Math.min(imgW, imgH) / 1e3 * wmScale;
-	const txtScale = style.textScale;
-	const overlayMul = Math.max(0, Math.min(1, overlayOpacityMultiplier));
-	let outW = imgW;
-	let outH = imgH;
-	let imgX = 0;
-	let imgY = 0;
-	let labBarH = 0;
-	let railW = 0;
-	let padSide = 0;
-	let padTop = 0;
-	let padBottom = 0;
-	if (style.styleId === "lab_bar") {
-		labBarH = Math.round(Math.max(64, Math.min(imgW, imgH) * .118 * wmScale) * Math.min(1.2, txtScale));
-		outW = imgW;
-		outH = imgH + labBarH;
-	} else if (style.styleId === "minimal_bar") {
-		labBarH = Math.round(Math.max(72, Math.min(imgW, imgH) * .132 * wmScale) * Math.min(1.2, txtScale));
-		outW = imgW;
-		outH = imgH + labBarH;
-	} else if (style.styleId === "passepartout") {
-		padSide = Math.round(imgW * .088);
-		padTop = Math.round(imgW * .056);
-		padBottom = Math.round(Math.max(imgW * .145, Math.min(imgW, imgH) * .158) * Math.max(.85, wmScale));
-		outW = imgW + padSide * 2;
-		outH = imgH + padTop + padBottom;
-		imgX = padSide;
-		imgY = padTop;
-	} else if (style.styleId === "tech_cards") {
-		padSide = Math.round(imgW * .036);
-		padTop = Math.round(imgW * .036);
-		padBottom = Math.round(Math.max(imgW * .21, Math.min(imgW, imgH) * .235) * Math.max(.88, wmScale));
-		outW = imgW + padSide * 2;
-		outH = imgH + padTop + padBottom;
-		imgX = padSide;
-		imgY = padTop;
-	} else if (style.styleId === "side_rail") {
-		railW = Math.round(Math.max(66, Math.min(imgW, imgH) * .098 * wmScale) * Math.min(1.2, txtScale));
-		outW = imgW + railW;
-		outH = imgH;
-		imgX = railW;
-		imgY = 0;
-	} else if (style.styleId === "gallery_frame") {
-		padSide = Math.round(imgW * .062);
-		padTop = Math.round(Math.max(46, imgH * .078) * Math.max(.88, wmScale));
-		padBottom = Math.round(Math.max(64, imgH * .125) * Math.max(.88, wmScale));
-		outW = imgW + padSide * 2;
-		outH = imgH + padTop + padBottom;
-		imgX = padSide;
-		imgY = padTop;
-	}
-	if (targetCanvas.width !== outW) targetCanvas.width = outW;
-	if (targetCanvas.height !== outH) targetCanvas.height = outH;
-	const ctx = targetCanvas.getContext("2d");
-	if (!ctx) return;
-	ctx.clearRect(0, 0, outW, outH);
-	let workingImgCanvas = sourceCanvas;
-	if (imgW !== srcW || imgH !== srcH) {
-		workingImgCanvas = document.createElement("canvas");
-		workingImgCanvas.width = imgW;
-		workingImgCanvas.height = imgH;
-		const wctx = workingImgCanvas.getContext("2d");
-		if (wctx) {
-			wctx.imageSmoothingEnabled = true;
-			wctx.imageSmoothingQuality = "high";
-			wctx.drawImage(sourceCanvas, 0, 0, imgW, imgH);
-		}
-	}
-	const frameBgHex = resolveWatermarkBgHex(style, palette);
-	const hasCustomBg = Boolean(style.useAutoBgColor) || frameBgHex.toUpperCase() !== "#FFFFFF";
-	if (style.styleId === "passepartout") {
-		ctx.save();
-		if (hasCustomBg) {
-			ctx.fillStyle = frameBgHex;
-			ctx.fillRect(0, 0, outW, outH);
-		} else {
-			const coverScale = Math.max(outW / imgW, outH / imgH) * 1.18;
-			const bw = imgW * coverScale;
-			const bh = imgH * coverScale;
-			const bx = (outW - bw) / 2;
-			const by = (outH - bh) / 2;
-			const blurAmt = Math.max(26, Math.round(outW * .048));
-			if (typeof ctx.filter === "string") {
-				ctx.filter = `blur(${blurAmt}px) brightness(0.74) saturate(1.1)`;
-				ctx.drawImage(workingImgCanvas, bx, by, bw, bh);
-				ctx.filter = "none";
-			} else {
-				ctx.drawImage(workingImgCanvas, bx, by, bw, bh);
-				ctx.fillStyle = "rgba(0,0,0,0.38)";
-				ctx.fillRect(0, 0, outW, outH);
-			}
-			const vig = ctx.createLinearGradient(0, outH - padBottom * 1.15, 0, outH);
-			vig.addColorStop(0, "rgba(0,0,0,0)");
-			vig.addColorStop(1, "rgba(0,0,0,0.28)");
-			ctx.fillStyle = vig;
-			ctx.fillRect(0, 0, outW, outH);
-		}
-		ctx.shadowColor = "rgba(0,0,0,0.24)";
-		ctx.shadowBlur = Math.max(8, outW * .015);
-		ctx.shadowOffsetY = Math.max(2, outW * .004);
-		ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
-		ctx.restore();
-	} else if (style.styleId === "tech_cards" || style.styleId === "side_rail" || style.styleId === "gallery_frame") {
-		ctx.fillStyle = frameBgHex;
-		ctx.fillRect(0, 0, outW, outH);
-		ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
-	} else ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
-	if (overlayMul > .01 && style.showBottomScrim && (style.styleId === "classic_center" || style.styleId === "compact_corner" || style.styleId === "live_moment" || style.styleId === "inline_pro")) {
-		ctx.save();
-		ctx.globalAlpha = overlayMul;
-		const scrimH = imgH * .25;
-		const scrimBase = hasCustomBg ? frameBgHex : "#000000";
-		const grad = ctx.createLinearGradient(0, imgH - scrimH, 0, imgH);
-		grad.addColorStop(0, hexToRgba(scrimBase, 0));
-		grad.addColorStop(.6, hexToRgba(scrimBase, hasCustomBg ? .28 : .22));
-		grad.addColorStop(1, hexToRgba(scrimBase, hasCustomBg ? .56 : .48));
-		ctx.fillStyle = grad;
-		ctx.fillRect(0, imgH - scrimH, imgW, scrimH);
-		ctx.restore();
-	}
-	const modelLabel = buildModelLabel(data);
-	const tagLabel = data.showTag ? data.tag.trim() : "";
-	const exifParts = buildExifParts(data);
-	const subMeta = buildSubMetaLine(data);
-	const fontPrimary = getWatermarkFontFamily(style.fontFamily || "modern_sans");
-	const showLogo = shouldShowLogoForStyle(logo, customLogoImg);
-	const wmColorHex = style.watermarkColor || "#FFFFFF";
-	const wmTextPrimary = hexToRgba(wmColorHex, 1);
-	const wmTextSecondary = hexToRgba(wmColorHex, .9);
-	const wmTextMuted = hexToRgba(wmColorHex, .84);
-	ctx.save();
-	ctx.globalAlpha = style.watermarkOpacity * overlayMul;
-	if (style.styleId === "classic_center") {
-		if (overlayMul > .01) {
-			const unit = baseScale * txtScale;
-			const badgeSize = Math.max(22, 48 * unit * logo.size);
-			const titlePx = Math.max(12, 27 * unit);
-			const subPx = Math.max(9, 21 * unit);
-			const bottomPad = Math.max(20, imgH * .036);
-			ctx.save();
-			ctx.shadowColor = isColorLight(wmColorHex) ? "rgba(0,0,0,0.38)" : "rgba(255,255,255,0.22)";
-			ctx.shadowBlur = Math.max(3, 6 * unit);
-			ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
-			const cx = imgW / 2;
-			let cursorY = imgH - bottomPad;
-			if (subMeta) {
-				ctx.font = `400 ${Math.round(subPx * .8)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextMuted;
-				ctx.textAlign = "center";
-				ctx.textBaseline = "alphabetic";
-				ctx.fillText(subMeta, cx, cursorY);
-				cursorY -= subPx * 1.25;
-			}
-			if (exifParts.length > 0) {
-				ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextSecondary;
-				ctx.textAlign = "center";
-				ctx.textBaseline = "alphabetic";
-				ctx.fillText(exifParts.join("  "), cx, cursorY);
-				cursorY -= subPx * 1.5;
-			}
-			if (modelLabel || tagLabel) {
-				ctx.textBaseline = "alphabetic";
-				const boldFont = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-				const regFont = `400 ${Math.round(titlePx * .94)}px ${fontPrimary}`;
-				ctx.font = boldFont;
-				const wModel = modelLabel ? ctx.measureText(modelLabel).width : 0;
-				ctx.font = regFont;
-				const gap = modelLabel && tagLabel ? titlePx * .42 : 0;
-				const wTag = tagLabel ? ctx.measureText(tagLabel).width : 0;
-				let startX = cx - (wModel + gap + wTag) / 2;
-				if (showLogo && logo.position === "left_of_model") {
-					const inlineMetrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize * .78, fontPrimary);
-					const inlineGap = titlePx * .45;
-					startX += (inlineMetrics.dw + inlineGap) / 2;
-					drawLogoUnit(ctx, logo, customLogoImg, startX - inlineMetrics.dw / 2 - inlineGap, cursorY - titlePx * .34, badgeSize * .78, fontPrimary, wmTextPrimary);
-				}
-				if (modelLabel) {
-					ctx.font = boldFont;
-					ctx.fillStyle = wmTextPrimary;
-					ctx.textAlign = "left";
-					ctx.fillText(modelLabel, startX, cursorY);
-					startX += wModel + gap;
-				}
-				if (tagLabel) {
-					ctx.font = regFont;
-					ctx.fillStyle = wmTextSecondary;
-					ctx.textAlign = "left";
-					ctx.fillText(tagLabel, startX, cursorY);
-				}
-				cursorY -= titlePx * 1.48;
-			}
-			if (showLogo && logo.position !== "left_of_model") {
-				const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
-				drawLogoUnit(ctx, logo, customLogoImg, cx, cursorY - metrics.dh * .45, badgeSize, fontPrimary, wmTextPrimary);
-			}
-			ctx.restore();
-		}
-	} else if (style.styleId === "compact_corner") {
-		if (overlayMul > .01) {
-			const unit = baseScale * txtScale;
-			const padX = Math.max(18, imgW * .044);
-			const padY = Math.max(18, imgH * .036);
-			const titlePx = Math.max(11, 26 * unit);
-			const subPx = Math.max(9, 22 * unit);
-			const logoSize = Math.max(18, 30 * unit * logo.size);
-			ctx.save();
-			ctx.shadowColor = isColorLight(wmColorHex) ? "rgba(0,0,0,0.36)" : "rgba(255,255,255,0.2)";
-			ctx.shadowBlur = Math.max(3, 5 * unit);
-			ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
-			const baseBottom = imgH - padY;
-			const lineGap = titlePx * 1.38;
-			if (exifParts.length > 0) {
-				ctx.font = `600 ${Math.round(subPx)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextPrimary;
-				ctx.textAlign = "left";
-				ctx.textBaseline = "alphabetic";
-				ctx.fillText(exifParts.join(" "), padX, baseBottom);
-			}
-			let lx = padX;
-			const topLineY = exifParts.length > 0 ? baseBottom - lineGap : baseBottom;
-			if (showLogo && logo.position === "top_center") {
-				const metrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary);
-				drawLogoUnit(ctx, logo, customLogoImg, padX + metrics.dw * .5, topLineY - titlePx * .9 - metrics.dh * .5, logoSize, fontPrimary, wmTextPrimary);
-			}
-			if (modelLabel) {
-				ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextPrimary;
-				ctx.textAlign = "left";
-				ctx.textBaseline = "alphabetic";
-				ctx.fillText(modelLabel, lx, topLineY);
-				lx += ctx.measureText(modelLabel).width;
-			}
-			if (showLogo && logo.position !== "top_center") {
-				const logoMetrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary);
-				if (logoMetrics.dw > 0) {
-					if (modelLabel && logo.showDivider && logo.position !== "no_divider") {
-						const divX = lx + titlePx * .44;
-						ctx.strokeStyle = hexToRgba(wmColorHex, .72);
-						ctx.lineWidth = Math.max(1.2, 1.6 * unit);
-						ctx.beginPath();
-						ctx.moveTo(divX, topLineY - titlePx * .76);
-						ctx.lineTo(divX, topLineY + titlePx * .06);
-						ctx.stroke();
-						lx = divX + titlePx * .44;
-					} else if (modelLabel) lx += titlePx * .42;
-					drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw * .5, topLineY - titlePx * .35, logoSize, fontPrimary, wmTextPrimary);
-					lx += logoMetrics.dw;
-				}
-			}
-			if (tagLabel) {
-				if ((modelLabel || showLogo && logo.position !== "top_center") && logo.showDivider && logo.position !== "no_divider") {
-					const divX = lx + titlePx * .44;
-					ctx.strokeStyle = hexToRgba(wmColorHex, .72);
-					ctx.lineWidth = Math.max(1.2, 1.6 * unit);
-					ctx.beginPath();
-					ctx.moveTo(divX, topLineY - titlePx * .76);
-					ctx.lineTo(divX, topLineY + titlePx * .06);
-					ctx.stroke();
-					lx = divX + titlePx * .44;
-				} else if (modelLabel || showLogo && logo.position !== "top_center") lx += titlePx * .42;
-				ctx.font = `600 ${Math.round(titlePx)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextSecondary;
-				ctx.textAlign = "left";
-				ctx.fillText(tagLabel, lx, topLineY);
-			}
-			const dateStr = data.showDate && data.dateTimeRaw ? formatExifDate(data.dateTimeRaw, data.dateFormat) : "";
-			const rightTop = [data.showLocation && data.location.trim() ? data.location.trim() : "", data.showGps && data.gpsCoords.trim() ? data.gpsCoords.trim() : ""].filter(Boolean).join(" · ");
-			ctx.textAlign = "right";
-			ctx.textBaseline = "alphabetic";
-			if (dateStr) {
-				ctx.font = `600 ${Math.round(subPx)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextPrimary;
-				ctx.fillText(dateStr, imgW - padX, baseBottom);
-			}
-			if (rightTop) {
-				ctx.font = `500 ${Math.round(subPx * .85)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextSecondary;
-				ctx.fillText(rightTop, imgW - padX, dateStr ? baseBottom - lineGap : baseBottom);
-			}
-			ctx.restore();
-		}
-	} else if (style.styleId === "lab_bar") {
-		const barY = imgH;
-		const barBg = frameBgHex;
-		const surfaceColors = resolveOnSurfaceTextColors(barBg, wmColorHex);
-		const textPrimary = surfaceColors.primary;
-		const textSecondary = surfaceColors.secondary;
-		const dividerColor = surfaceColors.divider;
-		ctx.save();
-		ctx.globalAlpha = 1;
-		ctx.fillStyle = barBg;
-		ctx.fillRect(0, barY, outW, labBarH);
-		ctx.restore();
-		if (overlayMul > .01) {
-			const unit = baseScale * txtScale;
-			const padX = Math.max(20, outW * .052);
-			const centerY = barY + labBarH / 2;
-			const titlePx = Math.max(11, Math.min(labBarH * .3, 27 * unit));
-			const exifPx = Math.max(10, Math.min(labBarH * .27, 24.5 * unit));
-			const badgeSize = Math.max(20, Math.min(labBarH * .9, 44 * unit * logo.size));
-			ctx.textBaseline = "middle";
-			ctx.textAlign = "left";
-			if (modelLabel) {
-				ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-				ctx.fillStyle = textPrimary;
-				if (tagLabel) {
-					ctx.fillText(modelLabel, padX, centerY - titlePx * .44);
-					ctx.font = `500 ${Math.round(titlePx * .72)}px ${fontPrimary}`;
-					ctx.fillStyle = textSecondary;
-					ctx.fillText(tagLabel, padX, centerY + titlePx * .54);
-				} else ctx.fillText(modelLabel, padX, centerY);
-			}
-			const exifStr = exifParts.join(" ");
-			ctx.font = `600 ${Math.round(exifPx)}px ${fontPrimary}`;
-			const exifW = exifStr ? ctx.measureText(exifStr).width : 0;
-			ctx.font = `400 ${Math.round(exifPx * .74)}px ${fontPrimary}`;
-			const subW = subMeta ? ctx.measureText(subMeta).width : 0;
-			const rightBlockW = Math.max(exifW, subW);
-			const rightX = outW - padX - rightBlockW;
-			ctx.textAlign = "left";
-			if (exifStr && subMeta) {
-				ctx.font = `600 ${Math.round(exifPx)}px ${fontPrimary}`;
-				ctx.fillStyle = textPrimary;
-				ctx.fillText(exifStr, rightX, centerY - exifPx * .46);
-				ctx.font = `400 ${Math.round(exifPx * .74)}px ${fontPrimary}`;
-				ctx.fillStyle = textSecondary;
-				ctx.fillText(subMeta, rightX, centerY + exifPx * .56);
-			} else if (exifStr) {
-				ctx.font = `600 ${Math.round(exifPx)}px ${fontPrimary}`;
-				ctx.fillStyle = textPrimary;
-				ctx.fillText(exifStr, rightX, centerY);
-			} else if (subMeta) {
-				ctx.font = `500 ${Math.round(exifPx * .85)}px ${fontPrimary}`;
-				ctx.fillStyle = textSecondary;
-				ctx.fillText(subMeta, rightX, centerY);
-			}
-			const hasRightText = rightBlockW > 0;
-			const gapToDiv = Math.max(12, 20 * unit);
-			const divX = hasRightText ? rightX - gapToDiv : outW / 2;
-			if (logo.showDivider && logo.position !== "no_divider" && hasRightText) {
-				ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : dividerColor;
-				ctx.lineWidth = Math.max(1, 1.5 * unit);
-				ctx.beginPath();
-				ctx.moveTo(divX, centerY - labBarH * .24);
-				ctx.lineTo(divX, centerY + labBarH * .24);
-				ctx.stroke();
-			}
-			if (showLogo) {
-				const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
-				drawLogoUnit(ctx, logo, customLogoImg, logo.position === "top_center" ? outW / 2 : divX - gapToDiv - metrics.dw * .5, centerY, badgeSize, fontPrimary, textPrimary);
-			}
-		}
-	} else if (style.styleId === "passepartout") {
-		const unit = outW / 1e3 * wmScale * txtScale;
-		const cx = outW / 2;
-		const centerY = imgY + imgH + padBottom / 2;
-		const titlePx = Math.max(11, 26 * unit);
-		const subPx = Math.max(9, 21 * unit);
-		const badgeSize = Math.max(18, 30 * unit * logo.size);
-		const pSurface = hasCustomBg ? resolveOnSurfaceTextColors(frameBgHex, wmColorHex) : {
-			primary: wmTextPrimary,
-			secondary: wmTextSecondary,
-			muted: wmTextMuted,
-			divider: hexToRgba(wmColorHex, .65)
-		};
-		ctx.save();
-		if (!hasCustomBg) {
-			ctx.shadowColor = isColorLight(wmColorHex) ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.2)";
-			ctx.shadowBlur = Math.max(2, 4 * unit);
-		}
-		ctx.textBaseline = "middle";
-		const topY = Boolean(subMeta || exifParts.length > 0) ? centerY - titlePx * .65 : centerY;
-		const botY = centerY + titlePx * .72;
-		ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-		const wModel = modelLabel ? ctx.measureText(modelLabel).width : 0;
-		ctx.font = `600 ${Math.round(titlePx)}px ${fontPrimary}`;
-		const wTag = tagLabel ? ctx.measureText(tagLabel).width : 0;
-		const hasDiv = Boolean(modelLabel && tagLabel && logo.showDivider && logo.position !== "no_divider");
-		const divSpace = modelLabel && tagLabel ? titlePx * .92 : 0;
-		const logoMetrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
-		const logoSpace = showLogo && logo.position !== "top_center" && logoMetrics.dw > 0 ? logoMetrics.dw + titlePx * .5 : 0;
-		let lx = cx - (logoSpace + wModel + divSpace + wTag) / 2;
-		if (showLogo && logo.position === "top_center") drawLogoUnit(ctx, logo, customLogoImg, cx, imgY + imgH + padBottom * .2, badgeSize * .9, fontPrimary, pSurface.primary);
-		else if (showLogo && logoMetrics.dw > 0) {
-			drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw / 2, topY, badgeSize, fontPrimary, pSurface.primary);
-			lx += logoSpace;
-		}
-		ctx.textAlign = "left";
-		if (modelLabel) {
-			ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-			ctx.fillStyle = pSurface.primary;
-			ctx.fillText(modelLabel, lx, topY);
-			lx += wModel;
-		}
-		if (modelLabel && tagLabel) {
-			if (hasDiv) {
-				const dx = lx + divSpace / 2;
-				ctx.strokeStyle = pSurface.divider;
-				ctx.lineWidth = Math.max(1, 1.5 * unit);
-				ctx.beginPath();
-				ctx.moveTo(dx, topY - titlePx * .4);
-				ctx.lineTo(dx, topY + titlePx * .4);
-				ctx.stroke();
-			}
-			lx += divSpace;
-		}
-		if (tagLabel) {
-			ctx.font = `600 ${Math.round(titlePx)}px ${fontPrimary}`;
-			ctx.fillStyle = pSurface.primary;
-			ctx.fillText(tagLabel, lx, topY);
-		}
-		const botLine = subMeta || exifParts.join(" · ");
-		if (botLine) {
-			ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
-			ctx.fillStyle = pSurface.secondary;
-			ctx.textAlign = "center";
-			ctx.fillText(botLine, cx, botY);
-		}
-		ctx.restore();
-	} else if (style.styleId === "live_moment") {
-		const unit = baseScale * txtScale;
-		const cx = imgW / 2;
-		const bottomPad = Math.max(20, imgH * .036);
-		const badgeSize = Math.max(22, 48 * unit * logo.size);
-		const phrasePx = Math.max(13, 28 * unit);
-		const exifPx = Math.max(9, 20.5 * unit);
-		const modelPx = Math.max(9, 19.5 * unit);
-		ctx.save();
-		ctx.shadowColor = isColorLight(wmColorHex) ? "rgba(0,0,0,0.4)" : "rgba(255,255,255,0.22)";
-		ctx.shadowBlur = Math.max(3, 6 * unit);
-		ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
-		let cursorY = imgH - bottomPad;
-		ctx.textAlign = "center";
-		ctx.textBaseline = "alphabetic";
-		if (modelLabel) {
-			ctx.font = `700 ${Math.round(modelPx)}px ${fontPrimary}`;
-			ctx.fillStyle = wmTextPrimary;
-			ctx.fillText(modelLabel, cx, cursorY);
-			cursorY -= modelPx * 1.55;
-		}
-		if (exifParts.length > 0) {
-			ctx.font = `500 ${Math.round(exifPx)}px ${fontPrimary}`;
-			ctx.fillStyle = wmTextSecondary;
-			ctx.fillText(exifParts.join("  "), cx, cursorY);
-			cursorY -= exifPx * 1.9;
-		}
-		const phraseText = data.showPhrase && data.phrase.trim() ? data.phrase.trim() : "Live Moment";
-		ctx.font = `600 ${Math.round(phrasePx)}px ${fontPrimary}`;
-		const pw = ctx.measureText(phraseText).width;
-		ctx.fillStyle = wmTextPrimary;
-		ctx.fillText(phraseText, cx, cursorY);
-		const padB = phrasePx * .42;
-		const armLen = Math.max(6, phrasePx * .34);
-		const bx1 = cx - pw / 2 - padB;
-		const by1 = cursorY - phrasePx * .88;
-		const bx2 = cx + pw / 2 + padB;
-		const by2 = cursorY + phrasePx * .22;
-		ctx.strokeStyle = style.accentColor || "#E53935";
-		ctx.lineWidth = Math.max(1.6, 2.8 * unit);
-		ctx.lineCap = "square";
-		ctx.beginPath();
-		ctx.moveTo(bx1, by1 + armLen);
-		ctx.lineTo(bx1, by1);
-		ctx.lineTo(bx1 + armLen, by1);
-		ctx.stroke();
-		ctx.beginPath();
-		ctx.moveTo(bx2 - armLen, by2);
-		ctx.lineTo(bx2, by2);
-		ctx.lineTo(bx2, by2 - armLen);
-		ctx.stroke();
-		cursorY -= phrasePx * 1.85;
-		if (showLogo) {
-			const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
-			drawLogoUnit(ctx, logo, customLogoImg, cx, cursorY - metrics.dh * .42, badgeSize, fontPrimary, wmTextPrimary);
-		}
-		ctx.restore();
-	} else if (style.styleId === "liquid_glass") {
-		if (overlayMul > .01) {
-			const unit = baseScale * txtScale;
-			const marginX = Math.max(14, imgW * .044);
-			const marginBottom = Math.max(16, imgH * .04);
-			const pillW = imgW - marginX * 2;
-			const pillH = Math.max(54, Math.min(imgH * .22, 122 * unit));
-			const pillX = marginX;
-			const pillY = imgH - marginBottom - pillH;
-			const minR = Math.max(4, 6 * baseScale);
-			const maxR = pillH / 2;
-			const roundPct = Math.max(0, Math.min(1, style.glassRadius / 100));
-			const radius = minR + (maxR - minR) * roundPct;
-			const lightText = isColorLight(wmColorHex);
-			renderLiquidGlassCapsule(ctx, workingImgCanvas, pillX, pillY, pillW, pillH, radius, style.glassBlur * Math.max(.45, baseScale), style.glassRefraction, style.glassOpacity, lightText, hasCustomBg ? frameBgHex : void 0);
-			const innerPadX = Math.max(18, pillH * .42);
-			const cy = pillY + pillH / 2;
-			const modelPx = Math.max(12, Math.min(pillH * .27, 29 * unit));
-			const metaPx = Math.max(9.5, Math.min(pillH * .225, 22.5 * unit));
-			const logoSize = Math.max(22, Math.min(pillH * .56, 52 * unit * logo.size));
-			ctx.save();
-			ctx.shadowColor = lightText ? "rgba(0,0,0,0.44)" : "rgba(255,255,255,0.22)";
-			ctx.shadowBlur = Math.max(3, 6 * unit);
-			ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
-			let lx = pillX + innerPadX;
-			if (showLogo && logo.position === "left_of_model") {
-				const metrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary);
-				drawLogoUnit(ctx, logo, customLogoImg, lx + metrics.dw / 2, cy, logoSize, fontPrimary, wmTextPrimary);
-				lx += metrics.dw + innerPadX * .42;
-			}
-			ctx.textAlign = "left";
-			ctx.textBaseline = "middle";
-			if (modelLabel) {
-				ctx.font = `600 ${Math.round(modelPx)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextPrimary;
-				if (tagLabel) {
-					ctx.fillText(modelLabel, lx, cy - modelPx * .36);
-					ctx.font = `500 ${Math.round(metaPx * .88)}px ${fontPrimary}`;
-					ctx.fillStyle = wmTextSecondary;
-					ctx.fillText(tagLabel, lx, cy + modelPx * .52);
-				} else ctx.fillText(modelLabel, lx, cy);
-			}
-			const exifDots = buildCompactExifParts(data).join("·");
-			const dateFull = data.showDate && data.dateTimeRaw ? formatExifDate(data.dateTimeRaw, data.dateFormat) : "";
-			const extraLoc = data.showLocation && data.location.trim() ? `${data.location.trim()}${dateFull ? " · " + dateFull : ""}` : data.showGps && data.gpsCoords.trim() ? `${data.gpsCoords.trim()}${dateFull ? " · " + dateFull : ""}` : dateFull;
-			ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
-			const exifW = exifDots ? ctx.measureText(exifDots).width : 0;
-			ctx.font = `500 ${Math.round(metaPx * .96)}px ${fontPrimary}`;
-			const subW = extraLoc ? ctx.measureText(extraLoc).width : 0;
-			const rightBlockW = Math.max(exifW, subW);
-			const rx = pillX + pillW - innerPadX;
-			const rightStartX = rx - rightBlockW;
-			ctx.textAlign = "right";
-			if (exifDots && extraLoc) {
-				ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextPrimary;
-				ctx.fillText(exifDots, rx, cy - metaPx * .62);
-				ctx.font = `500 ${Math.round(metaPx * .96)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextPrimary;
-				ctx.fillText(extraLoc, rx, cy + metaPx * .68);
-			} else if (exifDots) {
-				ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextPrimary;
-				ctx.fillText(exifDots, rx, cy);
-			} else if (extraLoc) {
-				ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextPrimary;
-				ctx.fillText(extraLoc, rx, cy);
-			}
-			const hasRightText = rightBlockW > 0;
-			const gapToDiv = Math.max(10, 18 * unit);
-			const divX = hasRightText ? rightStartX - gapToDiv : pillX + pillW / 2;
-			if (logo.showDivider && logo.position !== "no_divider" && hasRightText) {
-				ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : hexToRgba(wmColorHex, .42);
-				ctx.lineWidth = Math.max(1, 1.4 * unit);
-				ctx.beginPath();
-				ctx.moveTo(divX, cy - pillH * .24);
-				ctx.lineTo(divX, cy + pillH * .24);
-				ctx.stroke();
-			}
-			if (showLogo && logo.position !== "left_of_model") {
-				const metrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary);
-				drawLogoUnit(ctx, logo, customLogoImg, logo.position === "top_center" ? pillX + pillW / 2 : hasRightText ? divX - gapToDiv - metrics.dw * .5 : rx - metrics.dw * .5, cy, logoSize, fontPrimary, wmTextPrimary);
-			}
-			ctx.restore();
-		}
-	} else if (style.styleId === "tech_cards") {
-		const unit = outW / 1e3 * wmScale * txtScale;
-		const surfaceColors = resolveOnSurfaceTextColors(frameBgHex, wmColorHex);
-		const textPrimary = surfaceColors.primary;
-		const textSecondary = surfaceColors.muted;
-		const borderCol = surfaceColors.divider;
-		const cx = outW / 2;
-		const topLineY = imgY + imgH + padBottom * .28;
-		const titlePx = Math.max(12, Math.min(padBottom * .17, 29 * unit));
-		const badgeSize = Math.max(20, Math.min(padBottom * .32, 38 * unit * logo.size));
-		ctx.save();
-		ctx.textBaseline = "middle";
-		ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-		const wModel = modelLabel ? ctx.measureText(modelLabel).width : 0;
-		const logoMetrics = showLogo ? measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary) : {
-			dw: 0,
-			dh: 0
-		};
-		const divGap = titlePx * .52;
-		const hasDiv = Boolean(modelLabel && logoMetrics.dw > 0 && logo.showDivider && logo.position !== "no_divider");
-		let tx = cx - (wModel + (modelLabel && logoMetrics.dw > 0 ? divGap * 2 : 0) + logoMetrics.dw) / 2;
-		if (modelLabel) {
-			ctx.fillStyle = textPrimary;
-			ctx.textAlign = "left";
-			ctx.fillText(modelLabel, tx, topLineY);
-			tx += wModel;
-		}
-		if (logoMetrics.dw > 0) {
-			if (modelLabel) {
-				if (hasDiv) {
-					const divX = tx + divGap;
-					ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : borderCol;
-					ctx.lineWidth = Math.max(1, 1.4 * unit);
-					ctx.beginPath();
-					ctx.moveTo(divX, topLineY - titlePx * .44);
-					ctx.lineTo(divX, topLineY + titlePx * .44);
-					ctx.stroke();
-				}
-				tx += divGap * 2;
-			}
-			drawLogoUnit(ctx, logo, customLogoImg, tx + logoMetrics.dw / 2, topLineY, badgeSize, fontPrimary, textPrimary);
-		}
-		const cards = [];
-		if (data.showShutter && data.shutterSpeed.trim()) cards.push({
-			val: data.shutterSpeed.trim().replace(/s$/i, ""),
-			label: "S"
-		});
-		if (data.showIso && data.iso.trim()) cards.push({
-			val: data.iso.trim().replace(/^iso\s*/i, ""),
-			label: "ISO"
-		});
-		if (data.showFocal && data.focalLength.trim()) cards.push({
-			val: data.focalLength.trim().replace(/mm$/i, ""),
-			label: "mm"
-		});
-		if (data.showAperture && data.aperture.trim()) cards.push({
-			val: data.aperture.trim().replace(/^f\/?/i, ""),
-			label: "F"
-		});
-		if (cards.length > 0) {
-			const cardH = Math.max(24, Math.min(padBottom * .21, 38 * unit));
-			const cardW = Math.max(52, Math.min(outW * .16, 86 * unit));
-			const cardGap = Math.max(12, Math.min(outW * .04, 28 * unit));
-			const totalCardsW = cards.length * cardW + (cards.length - 1) * cardGap;
-			const cardTop = imgY + imgH + padBottom * .49;
-			const valPx = Math.max(10, cardH * .44);
-			const lblPx = Math.max(9, cardH * .4);
-			let cardX = cx - totalCardsW / 2;
-			for (const c of cards) {
-				ctx.strokeStyle = borderCol;
-				ctx.lineWidth = Math.max(1, 1.3 * unit);
-				roundRectPath(ctx, cardX, cardTop, cardW, cardH, cardH * .22);
-				ctx.stroke();
-				ctx.font = `600 ${Math.round(valPx)}px ${fontPrimary}`;
-				ctx.fillStyle = textPrimary;
-				ctx.textAlign = "center";
-				ctx.textBaseline = "middle";
-				ctx.fillText(c.val, cardX + cardW / 2, cardTop + cardH / 2 + .5);
-				ctx.font = `500 ${Math.round(lblPx)}px ${fontPrimary}`;
-				ctx.fillStyle = textSecondary;
-				ctx.textBaseline = "top";
-				ctx.fillText(c.label, cardX + cardW / 2, cardTop + cardH + cardH * .34);
-				cardX += cardW + cardGap;
-			}
-		}
-		ctx.restore();
-	} else if (style.styleId === "side_rail") {
-		const unit = baseScale * txtScale;
-		const surfaceColors = resolveOnSurfaceTextColors(frameBgHex, wmColorHex);
-		const textPrimary = surfaceColors.primary;
-		const textSecondary = surfaceColors.secondary;
-		const divCol = surfaceColors.divider;
-		const padEdge = Math.max(22, outH * .032);
-		const exifPx = Math.max(10, Math.min(railW * .24, 21 * unit));
-		const titlePx = Math.max(11, Math.min(railW * .28, 25 * unit));
-		const badgeSize = Math.max(18, Math.min(railW * .78, 36 * unit * logo.size));
-		const axisX = railW / 2;
-		ctx.save();
-		ctx.translate(axisX, 0);
-		ctx.rotate(Math.PI / 2);
-		const exifLine = exifParts.join("  ");
-		if (exifLine) {
-			ctx.font = `500 ${Math.round(exifPx)}px ${fontPrimary}`;
-			ctx.fillStyle = textSecondary;
-			ctx.textAlign = "left";
-			ctx.textBaseline = "middle";
-			ctx.fillText(exifLine, padEdge, 0);
-		}
-		let rxCursor = outH - padEdge;
-		const logoMetrics = showLogo ? measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary) : {
-			dw: 0,
-			dh: 0
-		};
-		if (showLogo && logoMetrics.dw > 0) {
-			drawLogoUnit(ctx, logo, customLogoImg, rxCursor - logoMetrics.dw / 2, 0, badgeSize, fontPrimary, textPrimary);
-			rxCursor -= logoMetrics.dw;
-		}
-		if (modelLabel) {
-			if (showLogo && logoMetrics.dw > 0) {
-				const divGap = titlePx * .52;
-				if (logo.showDivider && logo.position !== "no_divider") {
-					const divPos = rxCursor - divGap;
-					ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : divCol;
-					ctx.lineWidth = Math.max(1, 1.4 * unit);
-					ctx.beginPath();
-					ctx.moveTo(divPos, -titlePx * .48);
-					ctx.lineTo(divPos, titlePx * .48);
-					ctx.stroke();
-				}
-				rxCursor -= divGap * 2;
-			}
-			ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-			ctx.fillStyle = textPrimary;
-			ctx.textAlign = "right";
-			ctx.textBaseline = "middle";
-			ctx.fillText(modelLabel, rxCursor, 0);
-		}
-		ctx.restore();
-	} else if (style.styleId === "gallery_frame") {
-		const unit = outW / 1e3 * wmScale * txtScale;
-		const surfaceColors = resolveOnSurfaceTextColors(frameBgHex, wmColorHex);
-		const textPrimary = surfaceColors.primary;
-		const textSecondary = surfaceColors.muted;
-		const divCol = surfaceColors.divider;
-		const topY = padTop * .56;
-		const titlePx = Math.max(11, Math.min(padTop * .34, 24 * unit));
-		const exifPx = Math.max(9, Math.min(padBottom * .21, 19.5 * unit));
-		const subPx = Math.max(8, exifPx * .88);
-		const badgeSize = Math.max(16, Math.min(padTop * .58, 28 * unit * logo.size));
-		ctx.save();
-		let tx = imgX;
-		ctx.textBaseline = "middle";
-		ctx.textAlign = "left";
-		if (modelLabel) {
-			ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-			ctx.fillStyle = textPrimary;
-			ctx.fillText(modelLabel, tx, topY);
-			tx += ctx.measureText(modelLabel).width;
-		}
-		const logoMetrics = showLogo ? measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary) : {
-			dw: 0,
-			dh: 0
-		};
-		if (showLogo && logoMetrics.dw > 0) {
-			if (modelLabel) {
-				const divGap = titlePx * .48;
-				if (logo.showDivider && logo.position !== "no_divider") {
-					const divX = tx + divGap;
-					ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : divCol;
-					ctx.lineWidth = Math.max(1, 1.4 * unit);
-					ctx.beginPath();
-					ctx.moveTo(divX, topY - titlePx * .38);
-					ctx.lineTo(divX, topY + titlePx * .38);
-					ctx.stroke();
-				}
-				tx += divGap * 2;
-			}
-			drawLogoUnit(ctx, logo, customLogoImg, tx + logoMetrics.dw / 2, topY, badgeSize, fontPrimary, textPrimary);
-			tx += logoMetrics.dw;
-		} else if (tagLabel) {
-			if (modelLabel) {
-				const divGap = titlePx * .48;
-				if (logo.showDivider && logo.position !== "no_divider") {
-					const divX = tx + divGap;
-					ctx.strokeStyle = divCol;
-					ctx.lineWidth = Math.max(1, 1.4 * unit);
-					ctx.beginPath();
-					ctx.moveTo(divX, topY - titlePx * .38);
-					ctx.lineTo(divX, topY + titlePx * .38);
-					ctx.stroke();
-				}
-				tx += divGap * 2;
-			}
-			ctx.font = `500 ${Math.round(titlePx * .9)}px ${fontPrimary}`;
-			ctx.fillStyle = textPrimary;
-			ctx.fillText(tagLabel, tx, topY);
-		}
-		const botY1 = imgY + imgH + padBottom * .37;
-		const botY2 = imgY + imgH + padBottom * .63;
-		const exifLine = exifParts.join("  ");
-		const dateLine = data.showDate && data.dateTimeRaw ? formatExifDate(data.dateTimeRaw, data.dateFormat) : "";
-		ctx.textBaseline = "middle";
-		ctx.textAlign = "left";
-		if (exifLine) {
-			ctx.font = `600 ${Math.round(exifPx)}px ${fontPrimary}`;
-			ctx.fillStyle = textPrimary;
-			ctx.fillText(exifLine, imgX, botY1);
-		}
-		if (dateLine) {
-			ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
-			ctx.fillStyle = textSecondary;
-			ctx.fillText(dateLine, imgX, exifLine ? botY2 : botY1);
-		}
-		const rightInfo = data.showGps && data.gpsCoords.trim() ? data.gpsCoords.trim() : data.showLocation && data.location.trim() ? data.location.trim() : "";
-		if (rightInfo) {
-			ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
-			ctx.fillStyle = textSecondary;
-			ctx.textAlign = "right";
-			ctx.fillText(rightInfo, imgX + imgW, botY1);
-		}
-		ctx.restore();
-	} else if (style.styleId === "center_split") {
-		const unit = baseScale * txtScale;
-		const padX = Math.max(20, imgW * .044);
-		const centerY = imgH * .5;
-		const titlePx = Math.max(12, 23 * unit);
-		const datePx = Math.max(11, 22 * unit);
-		const subPx = Math.max(9, 17 * unit);
-		const badgeSize = Math.max(18, 28 * unit * logo.size);
-		ctx.save();
-		ctx.shadowColor = isColorLight(wmColorHex) ? "rgba(0,0,0,0.44)" : "rgba(255,255,255,0.22)";
-		ctx.shadowBlur = Math.max(3, 6 * unit);
-		ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
-		if (showLogo && logo.position === "top_center") {
-			const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
-			drawLogoUnit(ctx, logo, customLogoImg, imgW / 2, centerY - titlePx * 1.4 - metrics.dh * .4, badgeSize, fontPrimary, wmTextPrimary);
-		}
-		let lx = padX;
-		ctx.textAlign = "left";
-		ctx.textBaseline = "middle";
-		if (showLogo && logo.position === "left_of_model") {
-			const logoMetrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
-			if (logoMetrics.dw > 0) {
-				drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw * .5, centerY, badgeSize, fontPrimary, wmTextPrimary);
-				lx += logoMetrics.dw + titlePx * .44;
-			}
-		}
-		if (modelLabel) {
-			ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-			ctx.fillStyle = wmTextPrimary;
-			ctx.fillText(modelLabel, lx, centerY);
-			lx += ctx.measureText(modelLabel).width;
-		}
-		if (showLogo && logo.position !== "left_of_model" && logo.position !== "top_center") {
-			const logoMetrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
-			if (logoMetrics.dw > 0) {
-				if (modelLabel) {
-					if (logo.showDivider && logo.position !== "no_divider") {
-						const divX = lx + titlePx * .42;
-						ctx.strokeStyle = hexToRgba(wmColorHex, .72);
-						ctx.lineWidth = Math.max(1.2, 1.5 * unit);
-						ctx.beginPath();
-						ctx.moveTo(divX, centerY - titlePx * .46);
-						ctx.lineTo(divX, centerY + titlePx * .46);
-						ctx.stroke();
-						lx = divX + titlePx * .42;
-					} else lx += titlePx * .42;
-				}
-				drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw * .5, centerY, badgeSize, fontPrimary, wmTextPrimary);
-				lx += logoMetrics.dw;
-			}
-		}
-		if (tagLabel) {
-			if (lx > padX) lx += titlePx * .42;
-			ctx.font = `500 ${Math.round(titlePx * .92)}px ${fontPrimary}`;
-			ctx.fillStyle = wmTextSecondary;
-			ctx.fillText(tagLabel, lx, centerY);
-		}
-		const dateStr = data.showDate && data.dateTimeRaw ? formatExifDate(data.dateTimeRaw, data.dateFormat) : "";
-		const extraRight = [data.showLocation && data.location.trim() ? data.location.trim() : "", data.showGps && data.gpsCoords.trim() ? data.gpsCoords.trim() : ""].filter(Boolean).join(" · ");
-		const rx = imgW - padX;
-		ctx.textAlign = "right";
-		ctx.textBaseline = "middle";
-		if (dateStr) {
-			ctx.font = `600 ${Math.round(datePx)}px ${fontPrimary}`;
-			ctx.fillStyle = wmTextPrimary;
-			ctx.fillText(dateStr, rx, extraRight ? centerY - datePx * .52 : centerY);
-		}
-		if (extraRight) {
-			ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
-			ctx.fillStyle = wmTextSecondary;
-			ctx.fillText(extraRight, rx, dateStr ? centerY + subPx * .78 : centerY);
-		}
-		ctx.restore();
-	} else if (style.styleId === "minimal_bar") {
-		const barY = imgH;
-		const barBg = frameBgHex;
-		const surfaceColors = resolveOnSurfaceTextColors(barBg, wmColorHex);
-		const textPrimary = surfaceColors.primary;
-		const textSecondary = surfaceColors.secondary;
-		ctx.save();
-		ctx.globalAlpha = 1;
-		ctx.fillStyle = barBg;
-		ctx.fillRect(0, barY, outW, labBarH);
-		ctx.restore();
-		if (overlayMul > .01) {
-			const unit = baseScale * txtScale;
-			const padX = Math.max(20, outW * .046);
-			const centerY = barY + labBarH / 2;
-			const titlePx = Math.max(13, Math.min(labBarH * .28, 34 * unit));
-			const exifPx = Math.max(10, Math.min(labBarH * .21, 24 * unit));
-			const badgeSize = Math.max(26, Math.min(labBarH * .54, 62 * unit * logo.size));
-			const line2 = buildCompactExifParts(data).join(" ") || tagLabel || (data.showLocation ? data.location.trim() : "");
-			const hasLine1 = Boolean(modelLabel);
-			const hasLine2 = Boolean(line2);
-			ctx.textAlign = "left";
-			ctx.textBaseline = "middle";
-			if (hasLine1 && hasLine2) {
-				ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-				ctx.fillStyle = textPrimary;
-				ctx.fillText(modelLabel, padX, centerY - labBarH * .145);
-				ctx.font = `400 ${Math.round(exifPx)}px ${fontPrimary}`;
-				ctx.fillStyle = textSecondary;
-				ctx.fillText(line2, padX, centerY + labBarH * .175);
-			} else if (hasLine1) {
-				ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-				ctx.fillStyle = textPrimary;
-				ctx.fillText(modelLabel, padX, centerY);
-			} else if (hasLine2) {
-				ctx.font = `400 ${Math.round(exifPx)}px ${fontPrimary}`;
-				ctx.fillStyle = textSecondary;
-				ctx.fillText(line2, padX, centerY);
-			}
-			if (showLogo) {
-				const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
-				drawLogoUnit(ctx, logo, customLogoImg, logo.position === "top_center" ? outW / 2 : outW - padX - metrics.dw * .5, centerY, badgeSize, fontPrimary, textPrimary);
-			}
-		}
-	} else if (style.styleId === "inline_pro") {
-		if (overlayMul > .01) {
-			const unit = baseScale * txtScale;
-			const cx = imgW / 2;
-			const bottomPad = Math.max(20, imgH * .042);
-			const titlePx = Math.max(12, 28 * unit);
-			const metaPx = Math.max(9, 17.5 * unit);
-			const logoSize = Math.max(16, 26 * unit * logo.size);
-			const lightText = isColorLight(wmColorHex);
-			ctx.save();
-			ctx.shadowColor = lightText ? "rgba(0,0,0,0.46)" : "rgba(255,255,255,0.22)";
-			ctx.shadowBlur = Math.max(4, 8 * unit);
-			ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
-			const inlineExifParts = [];
-			if (data.showFocal && data.focalLength.trim()) inlineExifParts.push(data.focalLength.trim());
-			if (data.showAperture && data.aperture.trim()) {
-				const rawAp = data.aperture.trim().replace(/^f\/?/i, "F");
-				inlineExifParts.push(rawAp);
-			}
-			if (data.showShutter && data.shutterSpeed.trim()) inlineExifParts.push(data.shutterSpeed.trim());
-			if (data.showIso && data.iso.trim()) {
-				const rawIso = data.iso.trim().replace(/^iso\s*/i, "");
-				inlineExifParts.push(`ISO${rawIso}`);
-			}
-			const exifLine = inlineExifParts.join("   ");
-			let cursorY = imgH - bottomPad;
-			if (subMeta) {
-				ctx.font = `400 ${Math.round(metaPx * .88)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextMuted;
-				ctx.textAlign = "center";
-				ctx.textBaseline = "alphabetic";
-				ctx.fillText(subMeta, cx, cursorY);
-				cursorY -= metaPx * 1.45;
-			}
-			if (exifLine) {
-				ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
-				ctx.fillStyle = wmTextSecondary;
-				ctx.textAlign = "center";
-				ctx.textBaseline = "alphabetic";
-				ctx.fillText(exifLine, cx, cursorY);
-				cursorY -= titlePx * 1.38;
-			}
-			const trimmedModel = modelLabel.trim();
-			const firstSpace = trimmedModel.indexOf(" ");
-			const brandWord = firstSpace > 0 ? trimmedModel.slice(0, firstSpace) : trimmedModel;
-			const modelRest = firstSpace > 0 ? trimmedModel.slice(firstSpace) : "";
-			const boldFont = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
-			const regFont = `400 ${Math.round(titlePx)}px ${fontPrimary}`;
-			ctx.font = boldFont;
-			const wBrand = brandWord ? ctx.measureText(brandWord).width : 0;
-			ctx.font = regFont;
-			const wRest = modelRest ? ctx.measureText(modelRest).width : 0;
-			const wTag = tagLabel ? ctx.measureText(`  ${tagLabel}`).width : 0;
-			const wModelTotal = wBrand + wRest + wTag;
-			const logoInline = showLogo && logo.position !== "top_center";
-			const logoMetrics = logoInline ? measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary) : {
-				dw: 0,
-				dh: 0
-			};
-			const hasLogoInline = logoInline && logoMetrics.dw > 0;
-			const divGap = titlePx * .56;
-			const showDiv = hasLogoInline && wModelTotal > 0 && logo.showDivider && logo.position !== "no_divider";
-			const sepTotal = hasLogoInline && wModelTotal > 0 ? divGap * 2 : 0;
-			const line1W = wModelTotal + sepTotal + logoMetrics.dw;
-			const line1CenterY = cursorY - titlePx * .36;
-			if (showLogo && logo.position === "top_center") {
-				const topMetrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize * 1.15, fontPrimary);
-				drawLogoUnit(ctx, logo, customLogoImg, cx, cursorY - titlePx * 1.15 - topMetrics.dh * .5, logoSize * 1.15, fontPrimary, wmTextPrimary);
-			}
-			let lx = cx - line1W / 2;
-			const drawInlineModel = () => {
-				ctx.textAlign = "left";
-				ctx.textBaseline = "alphabetic";
-				if (brandWord) {
-					ctx.font = boldFont;
-					ctx.fillStyle = wmTextPrimary;
-					ctx.fillText(brandWord, lx, cursorY);
-					lx += wBrand;
-				}
-				if (modelRest) {
-					ctx.font = regFont;
-					ctx.fillStyle = wmTextPrimary;
-					ctx.fillText(modelRest, lx, cursorY);
-					lx += wRest;
-				}
-				if (tagLabel) {
-					ctx.font = regFont;
-					ctx.fillStyle = wmTextSecondary;
-					ctx.fillText(`  ${tagLabel}`, lx, cursorY);
-					lx += wTag;
-				}
-			};
-			const drawInlineDivider = () => {
-				if (!showDiv) {
-					lx += sepTotal;
-					return;
-				}
-				const divX = lx + divGap;
-				ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : hexToRgba(wmColorHex, .72);
-				ctx.lineWidth = Math.max(1.2, 1.6 * unit);
-				ctx.beginPath();
-				ctx.moveTo(divX, line1CenterY - titlePx * .4);
-				ctx.lineTo(divX, line1CenterY + titlePx * .4);
-				ctx.stroke();
-				lx += sepTotal;
-			};
-			if (hasLogoInline && logo.position === "left_of_model") {
-				drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw / 2, line1CenterY, logoSize, fontPrimary, wmTextPrimary);
-				lx += logoMetrics.dw;
-				if (wModelTotal > 0) drawInlineDivider();
-				drawInlineModel();
-			} else {
-				drawInlineModel();
-				if (hasLogoInline) {
-					if (wModelTotal > 0) drawInlineDivider();
-					drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw / 2, line1CenterY, logoSize, fontPrimary, wmTextPrimary);
-				}
-			}
-			ctx.restore();
-		}
-	}
-	ctx.restore();
-}
 // node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
@@ -15158,11 +12931,10 @@ var EstilosTab = import_react.memo(({ style, palette, mediaKind, logoSize, t, on
 					children: t.motionEndOnly
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "text-xs text-[var(--wm-fg-muted)]",
-					children: MOTION_END_ONLY_STYLES.includes(style.styleId) ? "Glass, Clásica, Barra, Minimal, Esquina" : "Glass, Clásica, Barra, Minimal, Esquina"
+					children: "Animación suave al final en todos los estilos"
 				})] }), /* @__PURE__ */ import_jsx_runtime.jsx(ToggleSwitch, {
-					checked: MOTION_END_ONLY_STYLES.includes(style.styleId) && Boolean(style.motionWatermarkEndOnly),
+					checked: Boolean(style.motionWatermarkEndOnly),
 					onChange: (v) => {
-						if (!MOTION_END_ONLY_STYLES.includes(style.styleId)) return;
 						triggerHaptic(8);
 						onChange({
 							...style,
@@ -16498,12 +14270,11 @@ var SILHOUETTE_SEQUENCE = [
 		labelKey: "styleLive"
 	}
 ];
-var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, isLoadingFile, errorMsg }) => {
+var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, isLoadingFile, errorMsg, editorComingSoonOpen, onSetEditorComingSoon }) => {
 	const photoInputRef = import_react.useRef(null);
 	const videoInputRef = import_react.useRef(null);
 	const [isPicking, setIsPicking] = import_react.useState(false);
 	const [pickError, setPickError] = import_react.useState(null);
-	const [showEditorComingSoon, setShowEditorComingSoon] = import_react.useState(false);
 	const [activeIdx, setActiveIdx] = import_react.useState(0);
 	const [cycleTick, setCycleTick] = import_react.useState(0);
 	const busy = isLoadingFile || isPicking;
@@ -16647,7 +14418,7 @@ var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, isLoading
 								type: "button",
 								onClick: () => {
 									triggerHaptic(6);
-									setShowEditorComingSoon(true);
+									onSetEditorComingSoon(true);
 								},
 								className: "min-h-[54px] rounded-[24px] ios-glass-pill hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 px-6 text-[var(--wm-fg)] cursor-pointer",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(SlidersHorizontal, { className: "w-[18px] h-[18px] stroke-[1.75] text-[var(--wm-fg-muted)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -16671,12 +14442,12 @@ var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, isLoading
 					})
 				]
 			}),
-			showEditorComingSoon && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			editorComingSoonOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/18 dark:bg-black/38 backdrop-blur-md",
 				role: "dialog",
 				"aria-modal": "true",
 				"aria-labelledby": "photo-editor-coming-soon-title",
-				onClick: () => setShowEditorComingSoon(false),
+				onClick: () => onSetEditorComingSoon(false),
 				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "w-full max-w-[320px] rounded-[32px] ios-glass-strong p-6 flex flex-col items-center text-center gap-3 wm-sheet-enter",
 					onClick: (e) => e.stopPropagation(),
@@ -16707,7 +14478,7 @@ var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, isLoading
 							type: "button",
 							onClick: () => {
 								triggerHaptic(6);
-								setShowEditorComingSoon(false);
+								onSetEditorComingSoon(false);
 							},
 							className: "mt-2 w-full min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold active:scale-[0.98] transition-transform cursor-pointer",
 							children: t.close
@@ -16803,6 +14574,420 @@ var WatermarkSilhouette = ({ id }) => {
 		]
 	});
 };
+// src/utils/logoTools.ts
+function svgDataUri(svg) {
+	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+var GOOGLE_G_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 110 110\"><g transform=\"translate(2,1)\"><path fill=\"#4285F4\" d=\"M104 55c0-3.9-.35-7.65-1-11.25H54v21.3h28.05c-1.2 6.5-4.85 12-10.35 15.7v13.05h16.75C98.25 84.75 104 71.15 104 55z\"/><path fill=\"#34A853\" d=\"M54 106c14.05 0 25.85-4.65 34.45-12.6l-16.75-13.05c-4.65 3.1-10.6 4.95-17.7 4.95-13.6 0-25.15-9.2-29.25-21.55H7.45v13.5C16 94.25 33.6 106 54 106z\"/><path fill=\"#FBBC05\" d=\"M24.75 63.75c-1.05-3.1-1.65-6.4-1.65-9.75s.6-6.65 1.65-9.75v-13.5H7.45C3.95 37.7 2 45.65 2 54s1.95 16.3 5.45 23.25l17.3-13.5z\"/><path fill=\"#EA4335\" d=\"M54 22.7c7.65 0 14.5 2.65 19.9 7.8l14.95-14.95C79.8 7.1 68.05 2 54 2 33.6 2 16 13.75 7.45 30.75l17.3 13.5C28.85 31.9 40.4 22.7 54 22.7z\"/></g></svg>");
+var SAMSUNG_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"640\" height=\"140\" viewBox=\"0 0 640 140\"><text x=\"320\" y=\"96\" text-anchor=\"middle\" fill=\"#1428A0\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"94\" font-weight=\"900\" letter-spacing=\"10\">SAMSUNG</text></svg>");
+var SONY_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"140\" viewBox=\"0 0 480 140\"><text x=\"240\" y=\"102\" text-anchor=\"middle\" fill=\"#111111\" font-family=\"Georgia,'Times New Roman',serif\" font-size=\"108\" font-weight=\"700\" letter-spacing=\"18\">SONY</text></svg>");
+var XIAOMI_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 240 240\"><rect x=\"12\" y=\"12\" width=\"216\" height=\"216\" rx=\"58\" fill=\"#FF6900\"/><path fill=\"#FFFFFF\" d=\"M56 76h58c18 0 30 12 30 30v58h-23v-56c0-6-4-10-10-10H79v66H56V76zm32 34h21v54H88v-54zm73-34h23v88h-23V76z\"/></svg>");
+var REDMI_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"140\" viewBox=\"0 0 480 140\"><text x=\"240\" y=\"99\" text-anchor=\"middle\" fill=\"#FF6900\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"96\" font-weight=\"800\" letter-spacing=\"2\">Redmi</text></svg>");
+var OPPO_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"460\" height=\"140\" viewBox=\"0 0 460 140\"><text x=\"230\" y=\"96\" text-anchor=\"middle\" fill=\"#008B4D\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"108\" font-weight=\"700\" letter-spacing=\"4\">oppo</text></svg>");
+var VIVO_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"420\" height=\"140\" viewBox=\"0 0 420 140\"><text x=\"210\" y=\"98\" text-anchor=\"middle\" fill=\"#415FFF\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"112\" font-weight=\"700\" letter-spacing=\"6\">vivo</text></svg>");
+var REALME_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"520\" height=\"148\" viewBox=\"0 0 520 148\"><rect x=\"10\" y=\"14\" width=\"500\" height=\"120\" rx=\"22\" fill=\"#FFC915\"/><text x=\"260\" y=\"98\" text-anchor=\"middle\" fill=\"#171717\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"88\" font-weight=\"700\" letter-spacing=\"1\">realme</text></svg>");
+var NOTHING_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"560\" height=\"140\" viewBox=\"0 0 560 140\"><text x=\"280\" y=\"96\" text-anchor=\"middle\" fill=\"#151517\" font-family=\"'Courier New',monospace\" font-size=\"84\" font-weight=\"700\" letter-spacing=\"10\">NOTHING</text></svg>");
+var ASUS_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"140\" viewBox=\"0 0 480 140\"><text x=\"240\" y=\"99\" text-anchor=\"middle\" fill=\"#00539B\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"102\" font-weight=\"900\" letter-spacing=\"12\">ASUS</text></svg>");
+var NOKIA_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"500\" height=\"140\" viewBox=\"0 0 500 140\"><text x=\"250\" y=\"98\" text-anchor=\"middle\" fill=\"#124191\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"96\" font-weight=\"900\" letter-spacing=\"14\">NOKIA</text></svg>");
+var LG_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 240 240\"><circle cx=\"120\" cy=\"120\" r=\"108\" fill=\"#A50034\"/><circle cx=\"120\" cy=\"120\" r=\"78\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"11\" stroke-dasharray=\"392 98\" stroke-dashoffset=\"-48\"/><path d=\"M120 74v60h30\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"11\" stroke-linecap=\"square\"/><circle cx=\"88\" cy=\"88\" r=\"10\" fill=\"#FFFFFF\"/></svg>");
+var TECNO_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"140\" viewBox=\"0 0 540 140\"><g transform=\"skewX(-10) translate(16,0)\"><text x=\"270\" y=\"99\" text-anchor=\"middle\" fill=\"#0066FF\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"102\" font-weight=\"900\" letter-spacing=\"10\">TECNO</text></g></svg>");
+var INFINIX_SVG = svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"150\" viewBox=\"0 0 540 150\"><rect x=\"44\" y=\"34\" width=\"16\" height=\"82\" rx=\"4\" fill=\"#00C853\"/><polygon points=\"44,34 60,34 60,48 44,58\" fill=\"#00E676\"/><text x=\"80\" y=\"106\" fill=\"#00C853\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"96\" font-weight=\"800\" letter-spacing=\"1\">nfinix</text></svg>");
+var PRESET_LOGOS = [
+	{
+		id: "leica_red",
+		label: "Leica",
+		src: "/assets/aistudio/Leica_Camera.svg_a511bade.png",
+		bgMode: "transparent"
+	},
+	{
+		id: "leica_white",
+		label: "Leica Blanco",
+		src: "/assets/aistudio/da538262e99a19b434d69f17773cae1b_64afc8b0.jpg",
+		bgMode: "flood_black"
+	},
+	{
+		id: "leica_shield",
+		label: "Leica Escudo",
+		src: "/assets/aistudio/1797488991264_e4e116f8.jpg",
+		bgMode: "flood_black"
+	},
+	{
+		id: "hasselblad",
+		label: "Hasselblad",
+		src: "/assets/aistudio/074c34ba0882679ee22b034ff59e780f_36f0694e.jpg",
+		bgMode: "key_black"
+	},
+	{
+		id: "zeiss",
+		label: "Zeiss",
+		src: "/assets/aistudio/cbe0f3d5f0dc7daf01d2f2b45f7cda67_79055cb6.jpg",
+		bgMode: "flood_white"
+	},
+	{
+		id: "canon_red",
+		label: "Canon Rojo",
+		src: "/assets/aistudio/1d5a211ad7b2d4aed3f3ab4f40f28b7e_f15cc7c3.jpg",
+		bgMode: "key_white"
+	},
+	{
+		id: "canon_black",
+		label: "Canon",
+		src: "/assets/aistudio/30911d93df147875018f543fc5871dc2_1f6bbcd8.jpg",
+		bgMode: "key_white"
+	},
+	{
+		id: "apple",
+		label: "Apple",
+		src: "/assets/aistudio/53d4300e331e9260beb70d77e6d8b2ed_787e8385.jpg",
+		bgMode: "key_white"
+	},
+	{
+		id: "samsung",
+		label: "Samsung",
+		src: SAMSUNG_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "google_pixel",
+		label: "Google",
+		src: GOOGLE_G_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "sony",
+		label: "Sony",
+		src: SONY_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "xiaomi",
+		label: "Xiaomi",
+		src: XIAOMI_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "redmi",
+		label: "Redmi",
+		src: REDMI_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "huawei",
+		label: "Huawei",
+		src: "/assets/aistudio/14e4408b7c2c2f97e679e90df1011db5_65e74c92.jpg",
+		bgMode: "key_white"
+	},
+	{
+		id: "honor",
+		label: "Honor",
+		src: "/assets/aistudio/83bf690c3b62cfb911d16b68d266ddef_411fb916.jpg",
+		bgMode: "key_white"
+	},
+	{
+		id: "oppo",
+		label: "OPPO",
+		src: OPPO_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "vivo",
+		label: "vivo",
+		src: VIVO_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "realme",
+		label: "realme",
+		src: REALME_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "oneplus",
+		label: "OnePlus",
+		src: "/assets/aistudio/ea7043e8187e08fa44002b3b0bbb0b33_f31aa4b6.jpg",
+		bgMode: "key_white"
+	},
+	{
+		id: "poco",
+		label: "POCO",
+		src: "/assets/aistudio/03499271922999145a126e6b8e47f961_06ba216a.jpg",
+		bgMode: "key_white"
+	},
+	{
+		id: "motorola",
+		label: "Motorola",
+		src: "/assets/aistudio/2f7921788b00b4379618c36e1298a0aa_c2a23f9f.jpg",
+		bgMode: "flood_white_motorola"
+	},
+	{
+		id: "nothing",
+		label: "Nothing",
+		src: NOTHING_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "asus",
+		label: "ASUS",
+		src: ASUS_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "nokia",
+		label: "Nokia",
+		src: NOKIA_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "lg",
+		label: "LG",
+		src: LG_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "tecno",
+		label: "TECNO",
+		src: TECNO_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "infinix",
+		label: "Infinix",
+		src: INFINIX_SVG,
+		bgMode: "transparent"
+	},
+	{
+		id: "nubia",
+		label: "Nubia",
+		src: "/assets/aistudio/2cd9ec648109972ea22b3a2f987042cf_635883a1.jpg",
+		bgMode: "flood_white"
+	},
+	{
+		id: "zte",
+		label: "ZTE",
+		src: "/assets/aistudio/3e451af2872ff8b5c7b100fbe1a8589b_897ea8c9.jpg",
+		bgMode: "key_white"
+	},
+	{
+		id: "iqoo",
+		label: "iQOO",
+		src: "/assets/aistudio/a0c5a7cf72d99603d74ae5b1e742f0eb_29ce65d1.jpg",
+		bgMode: "badge"
+	},
+	{
+		id: "xmage",
+		label: "XMAGE",
+		src: "/assets/aistudio/xmage_logo.png",
+		bgMode: "transparent"
+	}
+];
+function loadImageElement(src) {
+	return new Promise((resolve, reject) => {
+		const img = new Image();
+		if (!src.startsWith("data:")) img.crossOrigin = "anonymous";
+		img.onload = () => resolve(img);
+		img.onerror = () => reject(/* @__PURE__ */ new Error("No se pudo cargar el logo"));
+		img.src = src;
+	});
+}
+function floodFillEdges(data, w, h, isBgPixel) {
+	const visited = new Uint8Array(w * h);
+	const queue = new Int32Array(w * h);
+	let head = 0;
+	let tail = 0;
+	const tryPush = (x, y) => {
+		if (x < 0 || y < 0 || x >= w || y >= h) return;
+		const p = y * w + x;
+		if (visited[p]) return;
+		const i = p * 4;
+		if (isBgPixel(data[i], data[i + 1], data[i + 2], data[i + 3])) {
+			visited[p] = 1;
+			queue[tail++] = p;
+		}
+	};
+	for (let x = 0; x < w; x++) {
+		tryPush(x, 0);
+		tryPush(x, h - 1);
+	}
+	for (let y = 1; y < h - 1; y++) {
+		tryPush(0, y);
+		tryPush(w - 1, y);
+	}
+	while (head < tail) {
+		const p = queue[head++];
+		data[p * 4 + 3] = 0;
+		const x = p % w;
+		const y = p / w | 0;
+		tryPush(x + 1, y);
+		tryPush(x - 1, y);
+		tryPush(x, y + 1);
+		tryPush(x, y - 1);
+	}
+}
+function trimTransparentBounds(canvas) {
+	const w = canvas.width;
+	const h = canvas.height;
+	const ctx = canvas.getContext("2d");
+	if (!ctx) return canvas;
+	const d = ctx.getImageData(0, 0, w, h).data;
+	let minX = w;
+	let minY = h;
+	let maxX = -1;
+	let maxY = -1;
+	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 12) {
+		if (x < minX) minX = x;
+		if (x > maxX) maxX = x;
+		if (y < minY) minY = y;
+		if (y > maxY) maxY = y;
+	}
+	if (maxX < minX || maxY < minY) return canvas;
+	const pad = 2;
+	const sx = Math.max(0, minX - pad);
+	const sy = Math.max(0, minY - pad);
+	const sw = Math.min(w - sx, maxX - minX + 1 + 4);
+	const sh = Math.min(h - sy, maxY - minY + 1 + 4);
+	const trimmed = document.createElement("canvas");
+	trimmed.width = sw;
+	trimmed.height = sh;
+	const tctx = trimmed.getContext("2d");
+	if (tctx) tctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+	return trimmed;
+}
+var presetLogoCache = /* @__PURE__ */ new Map();
+async function getProcessedPresetLogo(preset) {
+	const cached = presetLogoCache.get(preset.id);
+	if (cached) return cached;
+	const rawImg = await loadImageElement(preset.src);
+	const w = rawImg.naturalWidth || rawImg.width;
+	const h = rawImg.naturalHeight || rawImg.height;
+	const scale = Math.min(1, 420 / Math.max(w, h));
+	const cw = Math.max(2, Math.round(w * scale));
+	const ch = Math.max(2, Math.round(h * scale));
+	const canvas = document.createElement("canvas");
+	canvas.width = cw;
+	canvas.height = ch;
+	const ctx = canvas.getContext("2d");
+	if (!ctx) return {
+		dataUrl: preset.src,
+		img: rawImg
+	};
+	ctx.drawImage(rawImg, 0, 0, cw, ch);
+	if (preset.bgMode !== "transparent" && preset.bgMode !== "badge") {
+		const imgData = ctx.getImageData(0, 0, cw, ch);
+		const d = imgData.data;
+		if (preset.bgMode === "flood_black") floodFillEdges(d, cw, ch, (r, g, b) => r < 26 && g < 26 && b < 26);
+		else if (preset.bgMode === "flood_white") floodFillEdges(d, cw, ch, (r, g, b) => r > 228 && g > 228 && b > 228);
+		else if (preset.bgMode === "flood_white_motorola") {
+			floodFillEdges(d, cw, ch, (r, g, b) => r > 228 && g > 228 && b > 228);
+			const protectX = Math.round(cw * .27);
+			for (let y = 0; y < ch; y++) for (let x = protectX; x < cw; x++) {
+				const i = (y * cw + x) * 4;
+				if (d[i] > 234 && d[i + 1] > 234 && d[i + 2] > 234) d[i + 3] = 0;
+			}
+		} else if (preset.bgMode === "key_black") for (let i = 0; i < d.length; i += 4) {
+			const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
+			if (lum < 22) d[i + 3] = 0;
+			else if (lum < 58) d[i + 3] = Math.round((lum - 22) / 36 * 255);
+		}
+		else if (preset.bgMode === "key_white") for (let i = 0; i < d.length; i += 4) {
+			const minC = Math.min(d[i], d[i + 1], d[i + 2]);
+			if (minC > 236) d[i + 3] = 0;
+			else if (minC > 206) d[i + 3] = Math.round((236 - minC) / 30 * 255);
+		}
+		ctx.putImageData(imgData, 0, 0);
+	}
+	const dataUrl = (preset.bgMode === "badge" ? canvas : trimTransparentBounds(canvas)).toDataURL("image/png");
+	const result = {
+		dataUrl,
+		img: await loadImageElement(dataUrl)
+	};
+	presetLogoCache.set(preset.id, result);
+	return result;
+}
+/**
+* Removes solid/white background from an uploaded PNG/WebP logo locally.
+*/
+async function processCustomPngLogo(originalDataUrl, removeBackground, tolerance) {
+	if (!removeBackground) return originalDataUrl;
+	const img = await loadImageElement(originalDataUrl);
+	const w = img.naturalWidth || img.width;
+	const h = img.naturalHeight || img.height;
+	if (w === 0 || h === 0) return originalDataUrl;
+	const scale = Math.min(1, 512 / Math.max(w, h));
+	const cw = Math.max(1, Math.round(w * scale));
+	const ch = Math.max(1, Math.round(h * scale));
+	const canvas = document.createElement("canvas");
+	canvas.width = cw;
+	canvas.height = ch;
+	const ctx = canvas.getContext("2d");
+	if (!ctx) return originalDataUrl;
+	ctx.drawImage(img, 0, 0, cw, ch);
+	const imgData = ctx.getImageData(0, 0, cw, ch);
+	const d = imgData.data;
+	const cornerCoords = [
+		[0, 0],
+		[cw - 1, 0],
+		[0, ch - 1],
+		[cw - 1, ch - 1]
+	];
+	let transparentCorners = 0;
+	let bgR = 0;
+	let bgG = 0;
+	let bgB = 0;
+	let opaqueCorners = 0;
+	for (const [cx, cy] of cornerCoords) {
+		const idx = (cy * cw + cx) * 4;
+		if (d[idx + 3] < 40) transparentCorners++;
+		else {
+			bgR += d[idx];
+			bgG += d[idx + 1];
+			bgB += d[idx + 2];
+			opaqueCorners++;
+		}
+	}
+	if (transparentCorners >= 3 || opaqueCorners === 0) return originalDataUrl;
+	bgR /= opaqueCorners;
+	bgG /= opaqueCorners;
+	bgB /= opaqueCorners;
+	const maxDist = Math.max(8, tolerance * 2.6);
+	const featherRange = Math.max(10, maxDist * .28);
+	for (let i = 0; i < d.length; i += 4) {
+		const r = d[i];
+		const g = d[i + 1];
+		const b = d[i + 2];
+		const a = d[i + 3];
+		if (a === 0) continue;
+		const dist = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
+		if (dist <= maxDist) d[i + 3] = 0;
+		else if (dist < maxDist + featherRange) {
+			const factor = (dist - maxDist) / featherRange;
+			d[i + 3] = Math.round(a * factor);
+		}
+	}
+	ctx.putImageData(imgData, 0, 0);
+	return trimTransparentBounds(canvas).toDataURL("image/png");
+}
+function isColorLight(hex) {
+	const clean = hex.replace("#", "");
+	if (clean.length < 6) return false;
+	const r = parseInt(clean.slice(0, 2), 16);
+	const g = parseInt(clean.slice(2, 4), 16);
+	const b = parseInt(clean.slice(4, 6), 16);
+	return (.299 * r + .587 * g + .114 * b) / 255 > .68;
+}
+function roundRectPath(ctx, x, y, w, h, r) {
+	const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+	ctx.beginPath();
+	ctx.moveTo(x + radius, y);
+	ctx.lineTo(x + w - radius, y);
+	ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+	ctx.lineTo(x + w, y + h - radius);
+	ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+	ctx.lineTo(x + radius, y + h);
+	ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+	ctx.lineTo(x, y + radius);
+	ctx.quadraticCurveTo(x, y, x + radius, y);
+	ctx.closePath();
+}
 // src/components/LogoTab.tsx
 var LogoTab = import_react.memo(({ logo, palette, t, onChange, onUploadCustomPng }) => {
 	const fileInputRef = import_react.useRef(null);
@@ -17343,71 +15528,2062 @@ function buildBlurredBackdropDataUrl(canvas) {
 		return null;
 	}
 }
+// src/utils/exif.ts
+function readUint16(view, offset, littleEndian) {
+	if (offset + 2 > view.byteLength) return 0;
+	return view.getUint16(offset, littleEndian);
+}
+function readUint32(view, offset, littleEndian) {
+	if (offset + 4 > view.byteLength) return 0;
+	return view.getUint32(offset, littleEndian);
+}
+function readAscii$1(view, offset, length) {
+	const bytes = [];
+	for (let i = 0; i < length && offset + i < view.byteLength; i++) {
+		const code = view.getUint8(offset + i);
+		if (code === 0) break;
+		if (code >= 32 && code <= 126) bytes.push(code);
+	}
+	return String.fromCharCode(...bytes).trim();
+}
+function readRational(view, offset, littleEndian, signed = false) {
+	if (offset + 8 > view.byteLength) return null;
+	const num = signed ? view.getInt32(offset, littleEndian) : view.getUint32(offset, littleEndian);
+	const den = signed ? view.getInt32(offset + 4, littleEndian) : view.getUint32(offset + 4, littleEndian);
+	if (den === 0) return null;
+	return num / den;
+}
+function getTagValueOffset(view, tiffStart, entryOffset, littleEndian) {
+	const type = readUint16(view, entryOffset + 2, littleEndian);
+	const count = readUint32(view, entryOffset + 4, littleEndian);
+	if (({
+		1: 1,
+		2: 1,
+		3: 2,
+		4: 4,
+		5: 8,
+		7: 1,
+		9: 4,
+		10: 8
+	}[type] ?? 1) * count <= 4) return {
+		type,
+		count,
+		valueOffset: entryOffset + 8
+	};
+	return {
+		type,
+		count,
+		valueOffset: tiffStart + readUint32(view, entryOffset + 8, littleEndian)
+	};
+}
+function formatExposureTime(seconds) {
+	if (seconds <= 0) return "";
+	if (seconds < .7) return `1/${Math.round(1 / seconds)}s`;
+	return `${seconds >= 10 ? Math.round(seconds) : Number(seconds.toFixed(1))}s`;
+}
+function formatFNumber(f) {
+	if (f <= 0) return "";
+	return `f/${f >= 10 ? f.toFixed(0) : Number(f.toFixed(2)).toString()}`;
+}
+function formatFocal(mm) {
+	if (mm <= 0) return "";
+	return `${Math.round(mm)}mm`;
+}
+function formatGpsCoord(view, offset, littleEndian, ref) {
+	const deg = readRational(view, offset, littleEndian);
+	const min = readRational(view, offset + 8, littleEndian);
+	const sec = readRational(view, offset + 16, littleEndian);
+	if (deg === null || min === null || sec === null) return null;
+	let decimal = deg + min / 60 + sec / 3600;
+	if (ref === "S" || ref === "W") decimal = -decimal;
+	return decimal;
+}
+function parseJpegExif(buffer) {
+	const bytes = new Uint8Array(buffer);
+	const view = new DataView(buffer);
+	const result = {
+		data: {},
+		orientation: 1,
+		rawExifSegment: null
+	};
+	if (bytes.length < 12 || bytes[0] !== 255 || bytes[1] !== 216) return result;
+	let offset = 2;
+	while (offset + 4 <= bytes.length) {
+		if (bytes[offset] !== 255) break;
+		const marker = bytes[offset + 1];
+		if (marker === 218 || marker === 217) break;
+		if (marker === 0 || marker >= 208 && marker <= 215) {
+			offset += 2;
+			continue;
+		}
+		const segLen = view.getUint16(offset + 2, false);
+		if (segLen < 2 || offset + 2 + segLen > bytes.length) break;
+		if (marker === 225 && segLen >= 10) {
+			if (bytes[offset + 4] === 69 && bytes[offset + 5] === 120 && bytes[offset + 6] === 105 && bytes[offset + 7] === 102 && bytes[offset + 8] === 0 && bytes[offset + 9] === 0) {
+				result.rawExifSegment = bytes.slice(offset, offset + 2 + segLen);
+				const tiffStart = offset + 10;
+				const littleEndian = readUint16(view, tiffStart, false) === 18761;
+				const ifd0Offset = tiffStart + readUint32(view, tiffStart + 4, littleEndian);
+				let exifIfdOffset = 0;
+				let gpsIfdOffset = 0;
+				if (ifd0Offset + 2 <= bytes.length) {
+					const entries = readUint16(view, ifd0Offset, littleEndian);
+					for (let i = 0; i < entries; i++) {
+						const entry = ifd0Offset + 2 + i * 12;
+						if (entry + 12 > bytes.length) break;
+						const tag = readUint16(view, entry, littleEndian);
+						const { type, count, valueOffset } = getTagValueOffset(view, tiffStart, entry, littleEndian);
+						if (tag === 271 && type === 2) result.data.make = readAscii$1(view, valueOffset, count);
+						else if (tag === 272 && type === 2) result.data.model = readAscii$1(view, valueOffset, count);
+						else if (tag === 274) result.orientation = readUint16(view, valueOffset, littleEndian) || 1;
+						else if (tag === 306 && type === 2 && !result.data.dateTimeRaw) result.data.dateTimeRaw = readAscii$1(view, valueOffset, count);
+						else if (tag === 34665) exifIfdOffset = tiffStart + readUint32(view, valueOffset, littleEndian);
+						else if (tag === 34853) gpsIfdOffset = tiffStart + readUint32(view, valueOffset, littleEndian);
+					}
+				}
+				if (exifIfdOffset > tiffStart && exifIfdOffset + 2 <= bytes.length) {
+					const entries = readUint16(view, exifIfdOffset, littleEndian);
+					let focal35 = 0;
+					let focalNative = 0;
+					for (let i = 0; i < entries; i++) {
+						const entry = exifIfdOffset + 2 + i * 12;
+						if (entry + 12 > bytes.length) break;
+						const tag = readUint16(view, entry, littleEndian);
+						const { type, count, valueOffset } = getTagValueOffset(view, tiffStart, entry, littleEndian);
+						if (tag === 33434) {
+							const exp = readRational(view, valueOffset, littleEndian);
+							if (exp) result.data.shutterSpeed = formatExposureTime(exp);
+						} else if (tag === 33437) {
+							const fnum = readRational(view, valueOffset, littleEndian);
+							if (fnum) result.data.aperture = formatFNumber(fnum);
+						} else if (tag === 34855) {
+							const iso = readUint16(view, valueOffset, littleEndian);
+							if (iso) result.data.iso = String(iso);
+						} else if (tag === 36867 && type === 2) result.data.dateTimeRaw = readAscii$1(view, valueOffset, count);
+						else if (tag === 37386) {
+							const fl = readRational(view, valueOffset, littleEndian);
+							if (fl) focalNative = fl;
+						} else if (tag === 41989) focal35 = readUint16(view, valueOffset, littleEndian);
+					}
+					const chosenFocal = focal35 > 0 ? focal35 : focalNative;
+					if (chosenFocal > 0) result.data.focalLength = formatFocal(chosenFocal);
+				}
+				if (gpsIfdOffset > tiffStart && gpsIfdOffset + 2 <= bytes.length) {
+					const entries = readUint16(view, gpsIfdOffset, littleEndian);
+					let latRef = "N";
+					let lonRef = "E";
+					let latVal = null;
+					let lonVal = null;
+					for (let i = 0; i < entries; i++) {
+						const entry = gpsIfdOffset + 2 + i * 12;
+						if (entry + 12 > bytes.length) break;
+						const tag = readUint16(view, entry, littleEndian);
+						const { count, valueOffset } = getTagValueOffset(view, tiffStart, entry, littleEndian);
+						if (tag === 1) latRef = readAscii$1(view, valueOffset, count) || "N";
+						else if (tag === 2 && count >= 3) latVal = formatGpsCoord(view, valueOffset, littleEndian, latRef);
+						else if (tag === 3) lonRef = readAscii$1(view, valueOffset, count) || "E";
+						else if (tag === 4 && count >= 3) lonVal = formatGpsCoord(view, valueOffset, littleEndian, lonRef);
+					}
+					if (latVal !== null && lonVal !== null) {
+						const absLat = Math.abs(latVal);
+						const absLon = Math.abs(lonVal);
+						result.data.gpsCoords = `${absLat.toFixed(4)}° ${latRef}, ${absLon.toFixed(4)}° ${lonRef}`;
+					}
+				}
+				break;
+			}
+		}
+		offset += 2 + segLen;
+	}
+	return result;
+}
+async function decodeImageWithOrientation(blob, orientation) {
+	const url = URL.createObjectURL(blob);
+	try {
+		const img = await new Promise((resolve, reject) => {
+			const el = new Image();
+			el.onload = () => resolve(el);
+			el.onerror = () => reject(/* @__PURE__ */ new Error("No se pudo decodificar la imagen"));
+			el.src = url;
+		});
+		let source = img;
+		let w = img.naturalWidth;
+		let h = img.naturalHeight;
+		if (typeof createImageBitmap === "function") try {
+			const bmp = await createImageBitmap(blob, { imageOrientation: "from-image" });
+			source = bmp;
+			w = bmp.width;
+			h = bmp.height;
+		} catch {}
+		const canvas = document.createElement("canvas");
+		canvas.width = w;
+		canvas.height = h;
+		const ctx = canvas.getContext("2d", { willReadFrequently: false });
+		if (!ctx) throw new Error("Contexto 2D no disponible");
+		ctx.drawImage(source, 0, 0, w, h);
+		if ("close" in source && typeof source.close === "function") source.close();
+		return canvas;
+	} finally {
+		URL.revokeObjectURL(url);
+	}
+}
+function formatExifDate(raw, format) {
+	const m = raw.match(/(\d{4})[:\-./](\d{1,2})[:\-./](\d{1,2})(?:[T\s](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+	if (!m) return raw;
+	const yyyy = m[1];
+	const mm = m[2].padStart(2, "0");
+	const dd = m[3].padStart(2, "0");
+	const hh = (m[4] ?? "12").padStart(2, "0");
+	const min = (m[5] ?? "00").padStart(2, "0");
+	const sec = (m[6] ?? "00").padStart(2, "0");
+	switch (format) {
+		case "yyyy.mm.dd_hms": return `${yyyy}.${mm}.${dd} ${hh}:${min}:${sec}`;
+		case "yyyy.mm.dd_hm": return `${yyyy}.${mm}.${dd} ${hh}:${min}`;
+		case "dd_mm_yyyy_hm": return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+		case "editorial_en": {
+			const monthLabel = [
+				"Ene",
+				"Feb",
+				"Mar",
+				"Abr",
+				"May",
+				"Jun",
+				"Jul",
+				"Ago",
+				"Sep",
+				"Oct",
+				"Nov",
+				"Dic"
+			][Math.max(0, Math.min(11, parseInt(mm, 10) - 1))];
+			return `${parseInt(dd, 10)} ${monthLabel} ${yyyy} · ${hh}:${min}`;
+		}
+	}
+}
+function parseFocalNum(str) {
+	const m = str.match(/[\d.]+/);
+	return m ? parseFloat(m[0]) : 0;
+}
+function parseShutterFraction(str) {
+	const clean = str.replace(/s$/i, "").trim();
+	if (clean.includes("/")) {
+		const [a, b] = clean.split("/").map(Number);
+		if (a > 0 && b > 0) return [Math.round(a), Math.round(b)];
+	}
+	const num = parseFloat(clean);
+	if (num > 0) return [Math.round(num * 1e3), 1e3];
+	return [1, 100];
+}
+/**
+* Builds a valid APP1 Exif segment with edited camera model/EXIF tags.
+*/
+function buildEditedExifSegment(data) {
+	const strBytes = (s) => {
+		return new TextEncoder().encode(s + "\0");
+	};
+	const makeBytes = strBytes(data.make || "Camera");
+	const modelBytes = strBytes(data.model || "Digital");
+	const dateStr = (data.dateTimeRaw || "2026:08:28 12:00:00").replace(/[.\-/]/g, ":").slice(0, 19);
+	const dateBytes = strBytes(dateStr.length === 19 ? dateStr : "2026:08:28 12:00:00");
+	const fNum = Math.max(.7, parseFocalNum(data.aperture) || 2);
+	const focal = Math.max(1, parseFocalNum(data.focalLength) || 24);
+	const [expNum, expDen] = parseShutterFraction(data.shutterSpeed || "1/100s");
+	const isoVal = Math.max(1, Math.min(65535, Math.round(parseFocalNum(data.iso) || 100)));
+	const ifd0Count = 5;
+	const exifIfdOffset = 74;
+	const exifCount = 5;
+	let dataCursor = 140;
+	const extraChunks = [];
+	const alloc = (chunk) => {
+		const ptr = dataCursor;
+		extraChunks.push(chunk);
+		dataCursor += chunk.length;
+		return ptr;
+	};
+	const makePtr = makeBytes.length > 4 ? alloc(makeBytes) : 0;
+	const modelPtr = modelBytes.length > 4 ? alloc(modelBytes) : 0;
+	const datePtr = alloc(dateBytes);
+	const dateOrigPtr = alloc(dateBytes);
+	const makeRational = (num, den) => {
+		const buf = /* @__PURE__ */ new Uint8Array(8);
+		const dv = new DataView(buf.buffer);
+		dv.setUint32(0, Math.round(num), true);
+		dv.setUint32(4, Math.round(den), true);
+		return buf;
+	};
+	const expPtr = alloc(makeRational(expNum, expDen));
+	const fnumPtr = alloc(makeRational(Math.round(fNum * 100), 100));
+	const focalPtr = alloc(makeRational(Math.round(focal * 10), 10));
+	const segmentLen = 8 + dataCursor;
+	const out = new Uint8Array(2 + segmentLen);
+	const dv = new DataView(out.buffer);
+	out[0] = 255;
+	out[1] = 225;
+	dv.setUint16(2, segmentLen, false);
+	out[4] = 69;
+	out[5] = 120;
+	out[6] = 105;
+	out[7] = 102;
+	out[8] = 0;
+	out[9] = 0;
+	const t = 10;
+	out[t] = 73;
+	out[11] = 73;
+	dv.setUint16(12, 42, true);
+	dv.setUint32(14, 8, true);
+	const writeEntry = (pos, tag, type, count, valOrPtr, inlineBytes) => {
+		dv.setUint16(t + pos, tag, true);
+		dv.setUint16(t + pos + 2, type, true);
+		dv.setUint32(t + pos + 4, count, true);
+		if (inlineBytes) for (let i = 0; i < 4; i++) out[t + pos + 8 + i] = i < inlineBytes.length ? inlineBytes[i] : 0;
+		else dv.setUint32(t + pos + 8, valOrPtr, true);
+	};
+	dv.setUint16(18, ifd0Count, true);
+	let p = 10;
+	writeEntry(p, 271, 2, makeBytes.length, makePtr, makeBytes.length <= 4 ? makeBytes : void 0);
+	p += 12;
+	writeEntry(p, 272, 2, modelBytes.length, modelPtr, modelBytes.length <= 4 ? modelBytes : void 0);
+	p += 12;
+	writeEntry(p, 274, 3, 1, 1);
+	p += 12;
+	writeEntry(p, 306, 2, dateBytes.length, datePtr);
+	p += 12;
+	writeEntry(p, 34665, 4, 1, exifIfdOffset);
+	p += 12;
+	dv.setUint32(t + p, 0, true);
+	dv.setUint16(84, exifCount, true);
+	p = 76;
+	writeEntry(p, 33434, 5, 1, expPtr);
+	p += 12;
+	writeEntry(p, 33437, 5, 1, fnumPtr);
+	p += 12;
+	writeEntry(p, 34855, 3, 1, isoVal);
+	p += 12;
+	writeEntry(p, 36867, 2, dateBytes.length, dateOrigPtr);
+	p += 12;
+	writeEntry(p, 37386, 5, 1, focalPtr);
+	p += 12;
+	dv.setUint32(t + p, 0, true);
+	let writeAt = 150;
+	for (const chunk of extraChunks) {
+		out.set(chunk, writeAt);
+		writeAt += chunk.length;
+	}
+	return out;
+}
+/**
+* Inserts or replaces APP1 Exif segment in a JPEG byte array.
+*/
+function injectExifIntoJpeg(jpegBytes, exifSegment) {
+	if (!exifSegment || jpegBytes.length < 4 || jpegBytes[0] !== 255 || jpegBytes[1] !== 216) return jpegBytes;
+	const chunks = [jpegBytes.slice(0, 2)];
+	let offset = 2;
+	let inserted = false;
+	while (offset + 4 <= jpegBytes.length) {
+		if (jpegBytes[offset] !== 255) break;
+		const marker = jpegBytes[offset + 1];
+		if (marker === 218) {
+			if (!inserted) {
+				chunks.push(exifSegment);
+				inserted = true;
+			}
+			chunks.push(jpegBytes.slice(offset));
+			break;
+		}
+		const segLen = jpegBytes[offset + 2] << 8 | jpegBytes[offset + 3];
+		const end = offset + 2 + segLen;
+		if (end > jpegBytes.length) {
+			chunks.push(jpegBytes.slice(offset));
+			break;
+		}
+		if (!(marker === 225 && segLen >= 10 && jpegBytes[offset + 4] === 69 && jpegBytes[offset + 5] === 120 && jpegBytes[offset + 6] === 105 && jpegBytes[offset + 7] === 102)) {
+			if (!inserted && marker !== 224) {
+				chunks.push(exifSegment);
+				inserted = true;
+			}
+			chunks.push(jpegBytes.slice(offset, end));
+		}
+		offset = end;
+	}
+	const totalLen = chunks.reduce((sum, c) => sum + c.length, 0);
+	const out = new Uint8Array(totalLen);
+	let pos = 0;
+	for (const c of chunks) {
+		out.set(c, pos);
+		pos += c.length;
+	}
+	return out;
+}
+// src/utils/renderer.ts
+function computeMotionWatermarkReveal(style, mediaKind, currentSec, trimStartSec, trimEndSec) {
+	if (mediaKind !== "motion_photo" || !style.motionWatermarkEndOnly) return {
+		alpha: 1,
+		progress: 1
+	};
+	const dur = Math.max(.25, trimEndSec - trimStartSec);
+	const settleHold = Math.min(.16, dur * .08);
+	const revealDur = Math.min(.58, Math.max(.26, dur * .34));
+	const revealStart = Math.max(trimStartSec, trimEndSec - settleHold - revealDur);
+	if (currentSec <= revealStart) return {
+		alpha: 0,
+		progress: 0
+	};
+	if (currentSec >= revealStart + revealDur) return {
+		alpha: 1,
+		progress: 1
+	};
+	const t = Math.max(0, Math.min(1, (currentSec - revealStart) / revealDur));
+	const eased = 1 - Math.pow(1 - t, 3);
+	return {
+		alpha: eased,
+		progress: eased
+	};
+}
+function buildExifParts(data) {
+	const parts = [];
+	if (data.showFocal && data.focalLength.trim()) parts.push(data.focalLength.trim());
+	if (data.showAperture && data.aperture.trim()) parts.push(data.aperture.trim());
+	if (data.showShutter && data.shutterSpeed.trim()) parts.push(data.shutterSpeed.trim());
+	if (data.showIso && data.iso.trim()) {
+		const rawIso = data.iso.trim();
+		const isoText = rawIso.toUpperCase().startsWith("ISO") ? rawIso : `ISO ${rawIso}`;
+		parts.push(isoText);
+	}
+	return parts;
+}
+function buildModelLabel(data) {
+	const make = data.showMake ? data.make.trim() : "";
+	const model = data.showModel ? data.model.trim() : "";
+	if (make && model) {
+		if (model.toLowerCase().startsWith(make.toLowerCase())) return model;
+		return `${make} ${model}`;
+	}
+	return model || make;
+}
+function buildSubMetaLine(data) {
+	const bits = [];
+	if (data.showLocation && data.location.trim()) bits.push(data.location.trim());
+	if (data.showGps && data.gpsCoords.trim()) bits.push(data.gpsCoords.trim());
+	if (data.showDate && data.dateTimeRaw.trim()) bits.push(formatExifDate(data.dateTimeRaw, data.dateFormat));
+	return bits.join("  ");
+}
+function shouldShowLogoForStyle(logo, logoImg) {
+	if (logo.position === "hidden") return false;
+	if (logo.sourceType === "text_only") return Boolean(logo.stampText.trim());
+	const hasImg = Boolean(logoImg && logoImg.naturalWidth > 0);
+	const hasExtraText = logo.showStampText && Boolean(logo.stampText.trim());
+	return hasImg || hasExtraText;
+}
+function getWatermarkFontFamily(fontId) {
+	switch (fontId) {
+		case "editorial_serif": return "\"Playfair Display\", Georgia, serif";
+		case "condensed": return "\"Barlow Condensed\", \"Plus Jakarta Sans\", sans-serif";
+		case "mono": return "\"JetBrains Mono\", ui-monospace, monospace";
+		case "humanist": return "\"DM Sans\", \"Plus Jakarta Sans\", sans-serif";
+		default: return "\"Plus Jakarta Sans\", \"DM Sans\", sans-serif";
+	}
+}
+function hexToRgba(hex, alpha) {
+	const clean = (hex || "#FFFFFF").replace("#", "");
+	if (clean.length < 6) return `rgba(255,255,255,${alpha})`;
+	return `rgba(${parseInt(clean.slice(0, 2), 16)}, ${parseInt(clean.slice(2, 4), 16)}, ${parseInt(clean.slice(4, 6), 16)}, ${alpha})`;
+}
+function resolveWatermarkBgHex(style, palette) {
+	if (style.useAutoBgColor) return palette.labAutoBg;
+	return style.watermarkBgColor || "#FFFFFF";
+}
+function resolveOnSurfaceTextColors(bgHex, wmColorHex) {
+	const upperWm = (wmColorHex || "#FFFFFF").toUpperCase();
+	const bgIsLight = isColorLight(bgHex);
+	if (bgIsLight && upperWm === "#FFFFFF") return {
+		primary: "#121316",
+		secondary: "#4A4E57",
+		muted: "#6A6F7A",
+		divider: "rgba(18, 19, 22, 0.22)"
+	};
+	return {
+		primary: hexToRgba(wmColorHex, 1),
+		secondary: hexToRgba(wmColorHex, .84),
+		muted: hexToRgba(wmColorHex, .72),
+		divider: hexToRgba(wmColorHex, bgIsLight ? .26 : .3)
+	};
+}
+function buildCompactExifParts(data) {
+	const parts = [];
+	if (data.showFocal && data.focalLength.trim()) parts.push(data.focalLength.trim());
+	if (data.showAperture && data.aperture.trim()) parts.push(data.aperture.trim());
+	if (data.showShutter && data.shutterSpeed.trim()) parts.push(data.shutterSpeed.trim());
+	if (data.showIso && data.iso.trim()) {
+		const rawIso = data.iso.trim().replace(/^iso\s*/i, "");
+		parts.push(`ISO${rawIso}`);
+	}
+	return parts;
+}
+function getLogoDrawDimensions(logoImg, size) {
+	if (!logoImg || logoImg.naturalWidth === 0) return {
+		dw: size,
+		dh: size
+	};
+	const aspect = logoImg.naturalWidth / Math.max(1, logoImg.naturalHeight);
+	let dw = size;
+	let dh = size;
+	if (aspect > 1.35) {
+		dh = Math.max(size * .56, Math.min(size * .92, size * 2.2 / aspect));
+		dw = dh * aspect;
+	} else if (aspect > 1) dh = size / aspect;
+	else dw = size * aspect;
+	return {
+		dw,
+		dh
+	};
+}
+function measureLogoUnit(ctx, logo, logoImg, size, fallbackFont) {
+	if (logo.position === "hidden") return {
+		hasImg: false,
+		imgW: 0,
+		imgH: 0,
+		textStr: "",
+		textW: 0,
+		textPx: 0,
+		textFont: fallbackFont,
+		gap: 0,
+		dw: 0,
+		dh: 0
+	};
+	const hasImg = logo.sourceType !== "text_only" && Boolean(logoImg && logoImg.naturalWidth > 0);
+	const imgDims = hasImg ? getLogoDrawDimensions(logoImg, size) : {
+		dw: 0,
+		dh: 0
+	};
+	const textStr = logo.sourceType === "text_only" || logo.showStampText ? logo.stampText.trim() : "";
+	let textW = 0;
+	let textPx = 0;
+	let textFont = fallbackFont;
+	if (textStr) {
+		const fam = logo.stampFont && logo.stampFont !== "inherit" ? getWatermarkFontFamily(logo.stampFont) : fallbackFont;
+		const weight = logo.stampWeight === "light" ? "400" : logo.stampWeight === "bold" ? "800" : "600";
+		textPx = Math.max(9, Math.round(size * (hasImg ? .56 : .72)));
+		textFont = `${weight} ${textPx}px ${fam}`;
+		ctx.save();
+		ctx.font = textFont;
+		textW = ctx.measureText(textStr).width;
+		ctx.restore();
+	}
+	const gap = hasImg && textStr ? Math.max(6, size * .28) : 0;
+	const dw = imgDims.dw + gap + textW;
+	const dh = Math.max(imgDims.dh, textPx);
+	return {
+		hasImg,
+		imgW: imgDims.dw,
+		imgH: imgDims.dh,
+		textStr,
+		textW,
+		textPx,
+		textFont,
+		gap,
+		dw,
+		dh
+	};
+}
+function drawLogoUnit(ctx, logo, logoImg, cx, cy, size, fallbackFont, fallbackTextColor) {
+	const m = measureLogoUnit(ctx, logo, logoImg, size, fallbackFont);
+	if (m.dw <= 0) return;
+	ctx.save();
+	ctx.globalAlpha *= logo.opacity;
+	let cursorX = cx - m.dw / 2;
+	if (m.hasImg && logoImg) {
+		const imgCx = cursorX + m.imgW / 2;
+		if (logo.monochromeCustomPng) {
+			const off = document.createElement("canvas");
+			off.width = Math.max(2, Math.round(m.imgW));
+			off.height = Math.max(2, Math.round(m.imgH));
+			const octx = off.getContext("2d");
+			if (octx) {
+				octx.drawImage(logoImg, 0, 0, off.width, off.height);
+				octx.globalCompositeOperation = "source-in";
+				octx.fillStyle = logo.color;
+				octx.fillRect(0, 0, off.width, off.height);
+				ctx.drawImage(off, imgCx - m.imgW / 2, cy - m.imgH / 2, m.imgW, m.imgH);
+			}
+		} else ctx.drawImage(logoImg, imgCx - m.imgW / 2, cy - m.imgH / 2, m.imgW, m.imgH);
+		cursorX += m.imgW;
+	}
+	if (m.hasImg && m.textStr) {
+		if (logo.showDivider && logo.position !== "no_divider") {
+			const divX = cursorX + m.gap / 2;
+			ctx.strokeStyle = hexToRgba(fallbackTextColor, .35);
+			ctx.lineWidth = Math.max(1, m.textPx * .08);
+			ctx.beginPath();
+			ctx.moveTo(divX, cy - m.textPx * .45);
+			ctx.lineTo(divX, cy + m.textPx * .45);
+			ctx.stroke();
+		}
+		cursorX += m.gap;
+	}
+	if (m.textStr) {
+		ctx.font = m.textFont;
+		ctx.fillStyle = logo.monochromeCustomPng ? logo.color : fallbackTextColor;
+		ctx.textAlign = "left";
+		ctx.textBaseline = "middle";
+		ctx.fillText(m.textStr, cursorX, cy);
+	}
+	ctx.restore();
+}
+/**
+* Draws realistic Liquid Glass capsule onto target ctx:
+* - Adjustable corner roundness from rectangular (0%) up to full stadium pill (100%)
+* - Crystal-clear/lightly frosted center + optical curved-edge meniscus refraction & chromatic dispersion
+* - Translucent specular glass tint + inner rim glow + crisp thin translucent white outline
+*/
+function renderLiquidGlassCapsule(ctx, bgCanvas, x, y, w, h, radius, blurPx, refractionStrength, glassOpacity, isLightText = true, tintHex) {
+	const r = Math.max(4, Math.min(radius, h / 2, w / 2));
+	const ix = Math.max(0, Math.floor(x));
+	const iy = Math.max(0, Math.floor(y));
+	const iw = Math.min(bgCanvas.width - ix, Math.ceil(w));
+	const ih = Math.min(bgCanvas.height - iy, Math.ceil(h));
+	if (iw <= 4 || ih <= 4) return;
+	const pad = Math.ceil(Math.max(blurPx * 1.8, ih * .34, 32));
+	const sx = Math.max(0, ix - pad);
+	const sy = Math.max(0, iy - pad);
+	const sw = Math.min(bgCanvas.width - sx, iw + pad * 2);
+	const sh = Math.min(bgCanvas.height - sy, ih + pad * 2);
+	const sharpPatch = document.createElement("canvas");
+	sharpPatch.width = sw;
+	sharpPatch.height = sh;
+	const sharpCtx = sharpPatch.getContext("2d");
+	if (!sharpCtx) return;
+	sharpCtx.drawImage(bgCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+	const blurPatch = document.createElement("canvas");
+	blurPatch.width = sw;
+	blurPatch.height = sh;
+	const blurCtx = blurPatch.getContext("2d");
+	if (!blurCtx) return;
+	const filterSupported = typeof blurCtx.filter === "string";
+	if (blurPx <= .5) blurCtx.drawImage(sharpPatch, 0, 0);
+	else if (filterSupported) {
+		blurCtx.filter = `blur(${blurPx}px) saturate(1.42) contrast(1.04)`;
+		blurCtx.drawImage(sharpPatch, 0, 0);
+		blurCtx.filter = "none";
+	} else {
+		let cur = sharpPatch;
+		const steps = Math.max(2, Math.min(4, Math.ceil(blurPx / 6)));
+		for (let s = 0; s < steps; s++) {
+			const next = document.createElement("canvas");
+			next.width = Math.max(6, Math.round(cur.width * .55));
+			next.height = Math.max(6, Math.round(cur.height * .55));
+			const nctx = next.getContext("2d");
+			if (nctx) {
+				nctx.imageSmoothingEnabled = true;
+				nctx.imageSmoothingQuality = "high";
+				nctx.drawImage(cur, 0, 0, next.width, next.height);
+				cur = next;
+			}
+		}
+		blurCtx.imageSmoothingEnabled = true;
+		blurCtx.imageSmoothingQuality = "high";
+		blurCtx.drawImage(cur, 0, 0, sw, sh);
+	}
+	const sharpData = sharpCtx.getImageData(0, 0, sw, sh).data;
+	const blurData = blurCtx.getImageData(0, 0, sw, sh).data;
+	const outCanvas = document.createElement("canvas");
+	outCanvas.width = iw;
+	outCanvas.height = ih;
+	const outCtx = outCanvas.getContext("2d");
+	if (!outCtx) return;
+	const outImg = outCtx.createImageData(iw, ih);
+	const out = outImg.data;
+	const ox = ix - sx;
+	const oy = iy - sy;
+	const halfW = iw / 2;
+	const halfH = ih / 2;
+	const innerHalfW = Math.max(0, halfW - r);
+	const innerHalfH = Math.max(0, halfH - r);
+	const rimWidth = Math.max(10, Math.min(ih * .42, r * 1.05));
+	const maxShift = refractionStrength * Math.max(10, ih * .24);
+	const satBoost = filterSupported ? 1.08 : 1.38;
+	const sampleBilinear = (src, fx, fy, ch) => {
+		const cx = Math.max(0, Math.min(sw - 1.001, fx));
+		const cy = Math.max(0, Math.min(sh - 1.001, fy));
+		const x0 = cx | 0;
+		const y0 = cy | 0;
+		const tx = cx - x0;
+		const ty = cy - y0;
+		const i00 = (y0 * sw + x0) * 4 + ch;
+		const i10 = (y0 * sw + x0 + 1) * 4 + ch;
+		const i01 = ((y0 + 1) * sw + x0) * 4 + ch;
+		const i11 = ((y0 + 1) * sw + x0 + 1) * 4 + ch;
+		const top = src[i00] * (1 - tx) + src[i10] * tx;
+		const bot = src[i01] * (1 - tx) + src[i11] * tx;
+		return top * (1 - ty) + bot * ty;
+	};
+	for (let py = 0; py < ih; py++) {
+		const dy = py + .5 - halfH;
+		const qy = Math.abs(dy) - innerHalfH;
+		for (let px = 0; px < iw; px++) {
+			const dx = px + .5 - halfW;
+			const qx = Math.abs(dx) - innerHalfW;
+			const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+			const outIdx = (py * iw + px) * 4;
+			if (sd > .75) {
+				out[outIdx + 3] = 0;
+				continue;
+			}
+			const distFromEdge = -sd;
+			const baseX = ox + px;
+			const baseY = oy + py;
+			let rr = 0;
+			let gg = 0;
+			let bb = 0;
+			let rimGlow = 0;
+			if (distFromEdge < rimWidth && maxShift > .2) {
+				let nx = 0;
+				let ny = 0;
+				if (qx > 0 && qy > 0) {
+					const len = Math.hypot(qx, qy) || 1;
+					nx = (dx >= 0 ? -qx : qx) / len;
+					ny = (dy >= 0 ? -qy : qy) / len;
+				} else if (qx > qy) nx = dx >= 0 ? -1 : 1;
+				else ny = dy >= 0 ? -1 : 1;
+				const t = Math.max(0, Math.min(1, 1 - distFromEdge / rimWidth));
+				const curve = Math.pow(t, 1.68);
+				const disp = curve * maxShift;
+				const sharpMix = Math.min(.88, curve * .86);
+				rr = sampleBilinear(blurData, baseX + nx * disp * 1.24, baseY + ny * disp * 1.24, 0) * (1 - sharpMix) + sampleBilinear(sharpData, baseX + nx * disp * 1.24, baseY + ny * disp * 1.24, 0) * sharpMix;
+				gg = sampleBilinear(blurData, baseX + nx * disp, baseY + ny * disp, 1) * (1 - sharpMix) + sampleBilinear(sharpData, baseX + nx * disp, baseY + ny * disp, 1) * sharpMix;
+				bb = sampleBilinear(blurData, baseX + nx * disp * .74, baseY + ny * disp * .74, 2) * (1 - sharpMix) + sampleBilinear(sharpData, baseX + nx * disp * .74, baseY + ny * disp * .74, 2) * sharpMix;
+				rimGlow = Math.pow(t, 2.8) * (ny > 0 ? 34 : ny < 0 ? 22 : 14);
+			} else {
+				const bIdx = ((oy + py) * sw + (ox + px)) * 4;
+				rr = blurData[bIdx];
+				gg = blurData[bIdx + 1];
+				bb = blurData[bIdx + 2];
+			}
+			const lum = rr * .299 + gg * .587 + bb * .114;
+			rr = lum + (rr - lum) * satBoost + rimGlow;
+			gg = lum + (gg - lum) * satBoost + rimGlow;
+			bb = lum + (bb - lum) * satBoost + rimGlow * 1.08;
+			out[outIdx] = Math.max(0, Math.min(255, rr));
+			out[outIdx + 1] = Math.max(0, Math.min(255, gg));
+			out[outIdx + 2] = Math.max(0, Math.min(255, bb));
+			const alpha = sd > -.75 ? Math.max(0, Math.min(1, .75 - sd)) : 1;
+			out[outIdx + 3] = Math.round(alpha * 255);
+		}
+	}
+	outCtx.putImageData(outImg, 0, 0);
+	const clampedOp = Math.max(0, Math.min(1, glassOpacity));
+	ctx.save();
+	ctx.shadowColor = `rgba(0, 0, 0, ${.14 + clampedOp * .18})`;
+	ctx.shadowBlur = Math.max(12, ih * .24);
+	ctx.shadowOffsetY = Math.max(3, ih * .06);
+	roundRectPath(ctx, ix, iy, iw, ih, r);
+	ctx.fillStyle = "rgba(0,0,0,0.01)";
+	ctx.fill();
+	ctx.restore();
+	ctx.save();
+	roundRectPath(ctx, ix, iy, iw, ih, r);
+	ctx.clip();
+	ctx.drawImage(outCanvas, ix, iy);
+	const hasCustomTint = Boolean(tintHex);
+	const bodyAlpha = hasCustomTint ? Math.min(.88, clampedOp <= .18 ? clampedOp * .95 : .17 + Math.pow((clampedOp - .18) / .82, .92) * .71) : clampedOp <= .12 ? clampedOp * .45 : Math.min(.82, .054 + Math.pow((clampedOp - .12) / .88, .95) * .76);
+	if (bodyAlpha > .004) {
+		ctx.fillStyle = hasCustomTint ? hexToRgba(tintHex, bodyAlpha) : isLightText ? `rgba(255, 255, 255, ${Math.min(.22, bodyAlpha * .65)})` : `rgba(255, 255, 255, ${bodyAlpha})`;
+		ctx.fillRect(ix, iy, iw, ih);
+	}
+	const edgeGlowTop = ctx.createLinearGradient(ix, iy, ix, iy + ih * .28);
+	edgeGlowTop.addColorStop(0, "rgba(255, 255, 255, 0.26)");
+	edgeGlowTop.addColorStop(.4, "rgba(255, 255, 255, 0.05)");
+	edgeGlowTop.addColorStop(1, "rgba(255, 255, 255, 0)");
+	ctx.fillStyle = edgeGlowTop;
+	ctx.fillRect(ix, iy, iw, ih * .28);
+	const edgeGlowBot = ctx.createLinearGradient(ix, iy + ih, ix, iy + ih * .7);
+	edgeGlowBot.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+	edgeGlowBot.addColorStop(.42, "rgba(255, 255, 255, 0.04)");
+	edgeGlowBot.addColorStop(1, "rgba(255, 255, 255, 0)");
+	ctx.fillStyle = edgeGlowBot;
+	ctx.fillRect(ix, iy + ih * .7, iw, ih * .3);
+	const endRad = r * 1.15;
+	const leftMen = ctx.createRadialGradient(ix + r * .15, iy + ih * .5, r * .15, ix + r * .4, iy + ih * .5, endRad);
+	leftMen.addColorStop(0, "rgba(255, 255, 255, 0.24)");
+	leftMen.addColorStop(.55, "rgba(255, 255, 255, 0.04)");
+	leftMen.addColorStop(1, "rgba(255, 255, 255, 0)");
+	ctx.fillStyle = leftMen;
+	ctx.fillRect(ix, iy, endRad * 1.4, ih);
+	const rightMen = ctx.createRadialGradient(ix + iw - r * .15, iy + ih * .5, r * .15, ix + iw - r * .4, iy + ih * .5, endRad);
+	rightMen.addColorStop(0, "rgba(255, 255, 255, 0.2)");
+	rightMen.addColorStop(.55, "rgba(255, 255, 255, 0.04)");
+	rightMen.addColorStop(1, "rgba(255, 255, 255, 0)");
+	ctx.fillStyle = rightMen;
+	ctx.fillRect(ix + iw - endRad * 1.4, iy, endRad * 1.4, ih);
+	const haloW = Math.max(2, ih * .028);
+	ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+	ctx.lineWidth = haloW;
+	roundRectPath(ctx, ix + haloW * .6, iy + haloW * .6, iw - haloW * 1.2, ih - haloW * 1.2, Math.max(2, r - haloW * .5));
+	ctx.stroke();
+	const borderGrad = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
+	borderGrad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+	borderGrad.addColorStop(.26, "rgba(255, 255, 255, 0.66)");
+	borderGrad.addColorStop(.52, "rgba(255, 255, 255, 0.74)");
+	borderGrad.addColorStop(.78, "rgba(255, 244, 228, 0.68)");
+	borderGrad.addColorStop(1, "rgba(255, 255, 255, 0.9)");
+	ctx.strokeStyle = borderGrad;
+	ctx.lineWidth = Math.max(1.4, Math.min(3.2, ih * .015));
+	roundRectPath(ctx, ix + .8, iy + .8, iw - 1.6, ih - 1.6, r);
+	ctx.stroke();
+	ctx.restore();
+}
+function renderWatermark({ sourceCanvas, targetCanvas, data, style, logo, palette, customLogoImg, maxDimension, overlayOpacityMultiplier = 1, overlayRevealProgress = 1 }) {
+	const srcW = sourceCanvas.width;
+	const srcH = sourceCanvas.height;
+	if (srcW === 0 || srcH === 0) return;
+	let imgW = srcW;
+	let imgH = srcH;
+	if (maxDimension && Math.max(srcW, srcH) > maxDimension) {
+		const ratio = maxDimension / Math.max(srcW, srcH);
+		imgW = Math.round(srcW * ratio);
+		imgH = Math.round(srcH * ratio);
+	}
+	const wmScale = style.watermarkScale ?? 1;
+	const baseScale = Math.min(imgW, imgH) / 1e3 * wmScale;
+	const txtScale = style.textScale;
+	const overlayMul = Math.max(0, Math.min(1, overlayOpacityMultiplier));
+	const revealProg = Math.max(0, Math.min(1, overlayRevealProgress));
+	let outW = imgW;
+	let outH = imgH;
+	let imgX = 0;
+	let imgY = 0;
+	let labBarH = 0;
+	let railW = 0;
+	let padSide = 0;
+	let padTop = 0;
+	let padBottom = 0;
+	if (style.styleId === "lab_bar") {
+		labBarH = Math.round(Math.max(64, Math.min(imgW, imgH) * .118 * wmScale) * Math.min(1.2, txtScale));
+		outW = imgW;
+		outH = imgH + labBarH;
+	} else if (style.styleId === "minimal_bar") {
+		labBarH = Math.round(Math.max(72, Math.min(imgW, imgH) * .132 * wmScale) * Math.min(1.2, txtScale));
+		outW = imgW;
+		outH = imgH + labBarH;
+	} else if (style.styleId === "passepartout") {
+		padSide = Math.round(imgW * .088);
+		padTop = Math.round(imgW * .056);
+		padBottom = Math.round(Math.max(imgW * .145, Math.min(imgW, imgH) * .158) * Math.max(.85, wmScale));
+		outW = imgW + padSide * 2;
+		outH = imgH + padTop + padBottom;
+		imgX = padSide;
+		imgY = padTop;
+	} else if (style.styleId === "tech_cards") {
+		padSide = Math.round(imgW * .036);
+		padTop = Math.round(imgW * .036);
+		padBottom = Math.round(Math.max(imgW * .21, Math.min(imgW, imgH) * .235) * Math.max(.88, wmScale));
+		outW = imgW + padSide * 2;
+		outH = imgH + padTop + padBottom;
+		imgX = padSide;
+		imgY = padTop;
+	} else if (style.styleId === "side_rail") {
+		railW = Math.round(Math.max(66, Math.min(imgW, imgH) * .098 * wmScale) * Math.min(1.2, txtScale));
+		outW = imgW + railW;
+		outH = imgH;
+		imgX = railW;
+		imgY = 0;
+	} else if (style.styleId === "gallery_frame") {
+		padSide = Math.round(imgW * .062);
+		padTop = Math.round(Math.max(46, imgH * .078) * Math.max(.88, wmScale));
+		padBottom = Math.round(Math.max(64, imgH * .125) * Math.max(.88, wmScale));
+		outW = imgW + padSide * 2;
+		outH = imgH + padTop + padBottom;
+		imgX = padSide;
+		imgY = padTop;
+	}
+	if (targetCanvas.width !== outW) targetCanvas.width = outW;
+	if (targetCanvas.height !== outH) targetCanvas.height = outH;
+	const ctx = targetCanvas.getContext("2d");
+	if (!ctx) return;
+	ctx.clearRect(0, 0, outW, outH);
+	let workingImgCanvas = sourceCanvas;
+	if (imgW !== srcW || imgH !== srcH) {
+		workingImgCanvas = document.createElement("canvas");
+		workingImgCanvas.width = imgW;
+		workingImgCanvas.height = imgH;
+		const wctx = workingImgCanvas.getContext("2d");
+		if (wctx) {
+			wctx.imageSmoothingEnabled = true;
+			wctx.imageSmoothingQuality = "high";
+			wctx.drawImage(sourceCanvas, 0, 0, imgW, imgH);
+		}
+	}
+	const frameBgHex = resolveWatermarkBgHex(style, palette);
+	const hasCustomBg = Boolean(style.useAutoBgColor) || frameBgHex.toUpperCase() !== "#FFFFFF";
+	if (style.styleId === "passepartout") {
+		ctx.save();
+		if (hasCustomBg) {
+			ctx.fillStyle = frameBgHex;
+			ctx.fillRect(0, 0, outW, outH);
+		} else {
+			const coverScale = Math.max(outW / imgW, outH / imgH) * 1.18;
+			const bw = imgW * coverScale;
+			const bh = imgH * coverScale;
+			const bx = (outW - bw) / 2;
+			const by = (outH - bh) / 2;
+			const blurAmt = Math.max(26, Math.round(outW * .048));
+			if (typeof ctx.filter === "string") {
+				ctx.filter = `blur(${blurAmt}px) brightness(0.74) saturate(1.1)`;
+				ctx.drawImage(workingImgCanvas, bx, by, bw, bh);
+				ctx.filter = "none";
+			} else {
+				ctx.drawImage(workingImgCanvas, bx, by, bw, bh);
+				ctx.fillStyle = "rgba(0,0,0,0.38)";
+				ctx.fillRect(0, 0, outW, outH);
+			}
+			const vig = ctx.createLinearGradient(0, outH - padBottom * 1.15, 0, outH);
+			vig.addColorStop(0, "rgba(0,0,0,0)");
+			vig.addColorStop(1, "rgba(0,0,0,0.28)");
+			ctx.fillStyle = vig;
+			ctx.fillRect(0, 0, outW, outH);
+		}
+		ctx.shadowColor = "rgba(0,0,0,0.24)";
+		ctx.shadowBlur = Math.max(8, outW * .015);
+		ctx.shadowOffsetY = Math.max(2, outW * .004);
+		ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
+		ctx.restore();
+	} else if (style.styleId === "lab_bar" || style.styleId === "minimal_bar") {
+		ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
+		ctx.fillStyle = frameBgHex;
+		ctx.fillRect(0, imgH, outW, labBarH);
+	} else if (style.styleId === "tech_cards" || style.styleId === "side_rail" || style.styleId === "gallery_frame") {
+		ctx.fillStyle = frameBgHex;
+		ctx.fillRect(0, 0, outW, outH);
+		ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
+	} else ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
+	if (overlayMul > .01 && style.showBottomScrim && (style.styleId === "classic_center" || style.styleId === "compact_corner" || style.styleId === "live_moment" || style.styleId === "inline_pro")) {
+		ctx.save();
+		ctx.globalAlpha = overlayMul;
+		const scrimH = imgH * .25;
+		const scrimBase = hasCustomBg ? frameBgHex : "#000000";
+		const grad = ctx.createLinearGradient(0, imgH - scrimH, 0, imgH);
+		grad.addColorStop(0, hexToRgba(scrimBase, 0));
+		grad.addColorStop(.6, hexToRgba(scrimBase, hasCustomBg ? .28 : .22));
+		grad.addColorStop(1, hexToRgba(scrimBase, hasCustomBg ? .56 : .48));
+		ctx.fillStyle = grad;
+		ctx.fillRect(0, imgH - scrimH, imgW, scrimH);
+		ctx.restore();
+	}
+	const modelLabel = buildModelLabel(data);
+	const tagLabel = data.showTag ? data.tag.trim() : "";
+	const exifParts = buildExifParts(data);
+	const subMeta = buildSubMetaLine(data);
+	const fontPrimary = getWatermarkFontFamily(style.fontFamily || "modern_sans");
+	const showLogo = shouldShowLogoForStyle(logo, customLogoImg);
+	const wmColorHex = style.watermarkColor || "#FFFFFF";
+	const wmTextPrimary = hexToRgba(wmColorHex, 1);
+	const wmTextSecondary = hexToRgba(wmColorHex, .9);
+	const wmTextMuted = hexToRgba(wmColorHex, .84);
+	ctx.save();
+	ctx.globalAlpha = style.watermarkOpacity * overlayMul;
+	if (revealProg < .999) {
+		if (style.styleId === "side_rail") {
+			const slideX = -(1 - revealProg) * Math.max(10, railW * .25);
+			const scale = .97 + .03 * revealProg;
+			ctx.translate(railW / 2 + slideX, outH / 2);
+			ctx.scale(scale, scale);
+			ctx.translate(-railW / 2, -outH / 2);
+		} else if (style.styleId === "gallery_frame") {
+			const liftY = (1 - revealProg) * Math.max(8, imgH * .012);
+			ctx.translate(0, liftY);
+		} else {
+			const anchorY = style.styleId === "lab_bar" || style.styleId === "minimal_bar" ? imgH + labBarH * .5 : style.styleId === "passepartout" || style.styleId === "tech_cards" ? outH - padBottom * .5 : imgH * .92;
+			const liftY = (1 - revealProg) * Math.max(12, imgH * .024);
+			const scale = .965 + .035 * revealProg;
+			ctx.translate(outW / 2, anchorY + liftY);
+			ctx.scale(scale, scale);
+			ctx.translate(-outW / 2, -anchorY);
+		}
+	}
+	if (style.styleId === "classic_center") {
+		if (overlayMul > .01) {
+			const unit = baseScale * txtScale;
+			const badgeSize = Math.max(22, 48 * unit * logo.size);
+			const titlePx = Math.max(12, 27 * unit);
+			const subPx = Math.max(9, 21 * unit);
+			const bottomPad = Math.max(20, imgH * .036);
+			ctx.save();
+			ctx.shadowColor = isColorLight(wmColorHex) ? "rgba(0,0,0,0.38)" : "rgba(255,255,255,0.22)";
+			ctx.shadowBlur = Math.max(3, 6 * unit);
+			ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
+			const cx = imgW / 2;
+			let cursorY = imgH - bottomPad;
+			if (subMeta) {
+				ctx.font = `400 ${Math.round(subPx * .8)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextMuted;
+				ctx.textAlign = "center";
+				ctx.textBaseline = "alphabetic";
+				ctx.fillText(subMeta, cx, cursorY);
+				cursorY -= subPx * 1.25;
+			}
+			if (exifParts.length > 0) {
+				ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextSecondary;
+				ctx.textAlign = "center";
+				ctx.textBaseline = "alphabetic";
+				ctx.fillText(exifParts.join("  "), cx, cursorY);
+				cursorY -= subPx * 1.5;
+			}
+			if (modelLabel || tagLabel) {
+				ctx.textBaseline = "alphabetic";
+				const boldFont = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+				const regFont = `400 ${Math.round(titlePx * .94)}px ${fontPrimary}`;
+				ctx.font = boldFont;
+				const wModel = modelLabel ? ctx.measureText(modelLabel).width : 0;
+				ctx.font = regFont;
+				const gap = modelLabel && tagLabel ? titlePx * .42 : 0;
+				const wTag = tagLabel ? ctx.measureText(tagLabel).width : 0;
+				let startX = cx - (wModel + gap + wTag) / 2;
+				if (showLogo && logo.position === "left_of_model") {
+					const inlineMetrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize * .78, fontPrimary);
+					const inlineGap = titlePx * .45;
+					startX += (inlineMetrics.dw + inlineGap) / 2;
+					drawLogoUnit(ctx, logo, customLogoImg, startX - inlineMetrics.dw / 2 - inlineGap, cursorY - titlePx * .34, badgeSize * .78, fontPrimary, wmTextPrimary);
+				}
+				if (modelLabel) {
+					ctx.font = boldFont;
+					ctx.fillStyle = wmTextPrimary;
+					ctx.textAlign = "left";
+					ctx.fillText(modelLabel, startX, cursorY);
+					startX += wModel + gap;
+				}
+				if (tagLabel) {
+					ctx.font = regFont;
+					ctx.fillStyle = wmTextSecondary;
+					ctx.textAlign = "left";
+					ctx.fillText(tagLabel, startX, cursorY);
+				}
+				cursorY -= titlePx * 1.48;
+			}
+			if (showLogo && logo.position !== "left_of_model") {
+				const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
+				drawLogoUnit(ctx, logo, customLogoImg, cx, cursorY - metrics.dh * .45, badgeSize, fontPrimary, wmTextPrimary);
+			}
+			ctx.restore();
+		}
+	} else if (style.styleId === "compact_corner") {
+		if (overlayMul > .01) {
+			const unit = baseScale * txtScale;
+			const padX = Math.max(18, imgW * .044);
+			const padY = Math.max(18, imgH * .036);
+			const titlePx = Math.max(11, 26 * unit);
+			const subPx = Math.max(9, 22 * unit);
+			const logoSize = Math.max(18, 30 * unit * logo.size);
+			ctx.save();
+			ctx.shadowColor = isColorLight(wmColorHex) ? "rgba(0,0,0,0.36)" : "rgba(255,255,255,0.2)";
+			ctx.shadowBlur = Math.max(3, 5 * unit);
+			ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
+			const baseBottom = imgH - padY;
+			const lineGap = titlePx * 1.38;
+			if (exifParts.length > 0) {
+				ctx.font = `600 ${Math.round(subPx)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextPrimary;
+				ctx.textAlign = "left";
+				ctx.textBaseline = "alphabetic";
+				ctx.fillText(exifParts.join(" "), padX, baseBottom);
+			}
+			let lx = padX;
+			const topLineY = exifParts.length > 0 ? baseBottom - lineGap : baseBottom;
+			if (showLogo && logo.position === "top_center") {
+				const metrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary);
+				drawLogoUnit(ctx, logo, customLogoImg, padX + metrics.dw * .5, topLineY - titlePx * .9 - metrics.dh * .5, logoSize, fontPrimary, wmTextPrimary);
+			}
+			if (modelLabel) {
+				ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextPrimary;
+				ctx.textAlign = "left";
+				ctx.textBaseline = "alphabetic";
+				ctx.fillText(modelLabel, lx, topLineY);
+				lx += ctx.measureText(modelLabel).width;
+			}
+			if (showLogo && logo.position !== "top_center") {
+				const logoMetrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary);
+				if (logoMetrics.dw > 0) {
+					if (modelLabel && logo.showDivider && logo.position !== "no_divider") {
+						const divX = lx + titlePx * .44;
+						ctx.strokeStyle = hexToRgba(wmColorHex, .72);
+						ctx.lineWidth = Math.max(1.2, 1.6 * unit);
+						ctx.beginPath();
+						ctx.moveTo(divX, topLineY - titlePx * .76);
+						ctx.lineTo(divX, topLineY + titlePx * .06);
+						ctx.stroke();
+						lx = divX + titlePx * .44;
+					} else if (modelLabel) lx += titlePx * .42;
+					drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw * .5, topLineY - titlePx * .35, logoSize, fontPrimary, wmTextPrimary);
+					lx += logoMetrics.dw;
+				}
+			}
+			if (tagLabel) {
+				if ((modelLabel || showLogo && logo.position !== "top_center") && logo.showDivider && logo.position !== "no_divider") {
+					const divX = lx + titlePx * .44;
+					ctx.strokeStyle = hexToRgba(wmColorHex, .72);
+					ctx.lineWidth = Math.max(1.2, 1.6 * unit);
+					ctx.beginPath();
+					ctx.moveTo(divX, topLineY - titlePx * .76);
+					ctx.lineTo(divX, topLineY + titlePx * .06);
+					ctx.stroke();
+					lx = divX + titlePx * .44;
+				} else if (modelLabel || showLogo && logo.position !== "top_center") lx += titlePx * .42;
+				ctx.font = `600 ${Math.round(titlePx)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextSecondary;
+				ctx.textAlign = "left";
+				ctx.fillText(tagLabel, lx, topLineY);
+			}
+			const dateStr = data.showDate && data.dateTimeRaw ? formatExifDate(data.dateTimeRaw, data.dateFormat) : "";
+			const rightTop = [data.showLocation && data.location.trim() ? data.location.trim() : "", data.showGps && data.gpsCoords.trim() ? data.gpsCoords.trim() : ""].filter(Boolean).join(" · ");
+			ctx.textAlign = "right";
+			ctx.textBaseline = "alphabetic";
+			if (dateStr) {
+				ctx.font = `600 ${Math.round(subPx)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextPrimary;
+				ctx.fillText(dateStr, imgW - padX, baseBottom);
+			}
+			if (rightTop) {
+				ctx.font = `500 ${Math.round(subPx * .85)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextSecondary;
+				ctx.fillText(rightTop, imgW - padX, dateStr ? baseBottom - lineGap : baseBottom);
+			}
+			ctx.restore();
+		}
+	} else if (style.styleId === "lab_bar") {
+		const barY = imgH;
+		const barBg = frameBgHex;
+		const surfaceColors = resolveOnSurfaceTextColors(barBg, wmColorHex);
+		const textPrimary = surfaceColors.primary;
+		const textSecondary = surfaceColors.secondary;
+		const dividerColor = surfaceColors.divider;
+		ctx.save();
+		ctx.globalAlpha = 1;
+		ctx.fillStyle = barBg;
+		ctx.fillRect(0, barY, outW, labBarH);
+		ctx.restore();
+		if (overlayMul > .01) {
+			const unit = baseScale * txtScale;
+			const padX = Math.max(20, outW * .052);
+			const centerY = barY + labBarH / 2;
+			const titlePx = Math.max(11, Math.min(labBarH * .3, 27 * unit));
+			const exifPx = Math.max(10, Math.min(labBarH * .27, 24.5 * unit));
+			const badgeSize = Math.max(20, Math.min(labBarH * .9, 44 * unit * logo.size));
+			ctx.textBaseline = "middle";
+			ctx.textAlign = "left";
+			if (modelLabel) {
+				ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+				ctx.fillStyle = textPrimary;
+				if (tagLabel) {
+					ctx.fillText(modelLabel, padX, centerY - titlePx * .44);
+					ctx.font = `500 ${Math.round(titlePx * .72)}px ${fontPrimary}`;
+					ctx.fillStyle = textSecondary;
+					ctx.fillText(tagLabel, padX, centerY + titlePx * .54);
+				} else ctx.fillText(modelLabel, padX, centerY);
+			}
+			const exifStr = exifParts.join(" ");
+			ctx.font = `600 ${Math.round(exifPx)}px ${fontPrimary}`;
+			const exifW = exifStr ? ctx.measureText(exifStr).width : 0;
+			ctx.font = `400 ${Math.round(exifPx * .74)}px ${fontPrimary}`;
+			const subW = subMeta ? ctx.measureText(subMeta).width : 0;
+			const rightBlockW = Math.max(exifW, subW);
+			const rightX = outW - padX - rightBlockW;
+			ctx.textAlign = "left";
+			if (exifStr && subMeta) {
+				ctx.font = `600 ${Math.round(exifPx)}px ${fontPrimary}`;
+				ctx.fillStyle = textPrimary;
+				ctx.fillText(exifStr, rightX, centerY - exifPx * .46);
+				ctx.font = `400 ${Math.round(exifPx * .74)}px ${fontPrimary}`;
+				ctx.fillStyle = textSecondary;
+				ctx.fillText(subMeta, rightX, centerY + exifPx * .56);
+			} else if (exifStr) {
+				ctx.font = `600 ${Math.round(exifPx)}px ${fontPrimary}`;
+				ctx.fillStyle = textPrimary;
+				ctx.fillText(exifStr, rightX, centerY);
+			} else if (subMeta) {
+				ctx.font = `500 ${Math.round(exifPx * .85)}px ${fontPrimary}`;
+				ctx.fillStyle = textSecondary;
+				ctx.fillText(subMeta, rightX, centerY);
+			}
+			const hasRightText = rightBlockW > 0;
+			const gapToDiv = Math.max(12, 20 * unit);
+			const divX = hasRightText ? rightX - gapToDiv : outW / 2;
+			if (logo.showDivider && logo.position !== "no_divider" && hasRightText) {
+				ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : dividerColor;
+				ctx.lineWidth = Math.max(1, 1.5 * unit);
+				ctx.beginPath();
+				ctx.moveTo(divX, centerY - labBarH * .24);
+				ctx.lineTo(divX, centerY + labBarH * .24);
+				ctx.stroke();
+			}
+			if (showLogo) {
+				const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
+				drawLogoUnit(ctx, logo, customLogoImg, logo.position === "top_center" ? outW / 2 : divX - gapToDiv - metrics.dw * .5, centerY, badgeSize, fontPrimary, textPrimary);
+			}
+		}
+	} else if (style.styleId === "passepartout") {
+		const unit = outW / 1e3 * wmScale * txtScale;
+		const cx = outW / 2;
+		const centerY = imgY + imgH + padBottom / 2;
+		const titlePx = Math.max(11, 26 * unit);
+		const subPx = Math.max(9, 21 * unit);
+		const badgeSize = Math.max(18, 30 * unit * logo.size);
+		const pSurface = hasCustomBg ? resolveOnSurfaceTextColors(frameBgHex, wmColorHex) : {
+			primary: wmTextPrimary,
+			secondary: wmTextSecondary,
+			muted: wmTextMuted,
+			divider: hexToRgba(wmColorHex, .65)
+		};
+		ctx.save();
+		if (!hasCustomBg) {
+			ctx.shadowColor = isColorLight(wmColorHex) ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.2)";
+			ctx.shadowBlur = Math.max(2, 4 * unit);
+		}
+		ctx.textBaseline = "middle";
+		const topY = Boolean(subMeta || exifParts.length > 0) ? centerY - titlePx * .65 : centerY;
+		const botY = centerY + titlePx * .72;
+		ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+		const wModel = modelLabel ? ctx.measureText(modelLabel).width : 0;
+		ctx.font = `600 ${Math.round(titlePx)}px ${fontPrimary}`;
+		const wTag = tagLabel ? ctx.measureText(tagLabel).width : 0;
+		const hasDiv = Boolean(modelLabel && tagLabel && logo.showDivider && logo.position !== "no_divider");
+		const divSpace = modelLabel && tagLabel ? titlePx * .92 : 0;
+		const logoMetrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
+		const logoSpace = showLogo && logo.position !== "top_center" && logoMetrics.dw > 0 ? logoMetrics.dw + titlePx * .5 : 0;
+		let lx = cx - (logoSpace + wModel + divSpace + wTag) / 2;
+		if (showLogo && logo.position === "top_center") drawLogoUnit(ctx, logo, customLogoImg, cx, imgY + imgH + padBottom * .2, badgeSize * .9, fontPrimary, pSurface.primary);
+		else if (showLogo && logoMetrics.dw > 0) {
+			drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw / 2, topY, badgeSize, fontPrimary, pSurface.primary);
+			lx += logoSpace;
+		}
+		ctx.textAlign = "left";
+		if (modelLabel) {
+			ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+			ctx.fillStyle = pSurface.primary;
+			ctx.fillText(modelLabel, lx, topY);
+			lx += wModel;
+		}
+		if (modelLabel && tagLabel) {
+			if (hasDiv) {
+				const dx = lx + divSpace / 2;
+				ctx.strokeStyle = pSurface.divider;
+				ctx.lineWidth = Math.max(1, 1.5 * unit);
+				ctx.beginPath();
+				ctx.moveTo(dx, topY - titlePx * .4);
+				ctx.lineTo(dx, topY + titlePx * .4);
+				ctx.stroke();
+			}
+			lx += divSpace;
+		}
+		if (tagLabel) {
+			ctx.font = `600 ${Math.round(titlePx)}px ${fontPrimary}`;
+			ctx.fillStyle = pSurface.primary;
+			ctx.fillText(tagLabel, lx, topY);
+		}
+		const botLine = subMeta || exifParts.join(" · ");
+		if (botLine) {
+			ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
+			ctx.fillStyle = pSurface.secondary;
+			ctx.textAlign = "center";
+			ctx.fillText(botLine, cx, botY);
+		}
+		ctx.restore();
+	} else if (style.styleId === "live_moment") {
+		const unit = baseScale * txtScale;
+		const cx = imgW / 2;
+		const bottomPad = Math.max(20, imgH * .036);
+		const badgeSize = Math.max(22, 48 * unit * logo.size);
+		const phrasePx = Math.max(13, 28 * unit);
+		const exifPx = Math.max(9, 20.5 * unit);
+		const modelPx = Math.max(9, 19.5 * unit);
+		ctx.save();
+		ctx.shadowColor = isColorLight(wmColorHex) ? "rgba(0,0,0,0.4)" : "rgba(255,255,255,0.22)";
+		ctx.shadowBlur = Math.max(3, 6 * unit);
+		ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
+		let cursorY = imgH - bottomPad;
+		ctx.textAlign = "center";
+		ctx.textBaseline = "alphabetic";
+		if (modelLabel) {
+			ctx.font = `700 ${Math.round(modelPx)}px ${fontPrimary}`;
+			ctx.fillStyle = wmTextPrimary;
+			ctx.fillText(modelLabel, cx, cursorY);
+			cursorY -= modelPx * 1.55;
+		}
+		if (exifParts.length > 0) {
+			ctx.font = `500 ${Math.round(exifPx)}px ${fontPrimary}`;
+			ctx.fillStyle = wmTextSecondary;
+			ctx.fillText(exifParts.join("  "), cx, cursorY);
+			cursorY -= exifPx * 1.9;
+		}
+		const phraseText = data.showPhrase && data.phrase.trim() ? data.phrase.trim() : "Live Moment";
+		ctx.font = `600 ${Math.round(phrasePx)}px ${fontPrimary}`;
+		const pw = ctx.measureText(phraseText).width;
+		ctx.fillStyle = wmTextPrimary;
+		ctx.fillText(phraseText, cx, cursorY);
+		const padB = phrasePx * .42;
+		const armLen = Math.max(6, phrasePx * .34);
+		const bx1 = cx - pw / 2 - padB;
+		const by1 = cursorY - phrasePx * .88;
+		const bx2 = cx + pw / 2 + padB;
+		const by2 = cursorY + phrasePx * .22;
+		ctx.strokeStyle = style.accentColor || "#E53935";
+		ctx.lineWidth = Math.max(1.6, 2.8 * unit);
+		ctx.lineCap = "square";
+		ctx.beginPath();
+		ctx.moveTo(bx1, by1 + armLen);
+		ctx.lineTo(bx1, by1);
+		ctx.lineTo(bx1 + armLen, by1);
+		ctx.stroke();
+		ctx.beginPath();
+		ctx.moveTo(bx2 - armLen, by2);
+		ctx.lineTo(bx2, by2);
+		ctx.lineTo(bx2, by2 - armLen);
+		ctx.stroke();
+		cursorY -= phrasePx * 1.85;
+		if (showLogo) {
+			const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
+			drawLogoUnit(ctx, logo, customLogoImg, cx, cursorY - metrics.dh * .42, badgeSize, fontPrimary, wmTextPrimary);
+		}
+		ctx.restore();
+	} else if (style.styleId === "liquid_glass") {
+		if (overlayMul > .01) {
+			const unit = baseScale * txtScale;
+			const marginX = Math.max(14, imgW * .044);
+			const marginBottom = Math.max(16, imgH * .04);
+			const pillW = imgW - marginX * 2;
+			const pillH = Math.max(54, Math.min(imgH * .22, 122 * unit));
+			const pillX = marginX;
+			const pillY = imgH - marginBottom - pillH;
+			const minR = Math.max(4, 6 * baseScale);
+			const maxR = pillH / 2;
+			const roundPct = Math.max(0, Math.min(1, style.glassRadius / 100));
+			const radius = minR + (maxR - minR) * roundPct;
+			const lightText = isColorLight(wmColorHex);
+			renderLiquidGlassCapsule(ctx, workingImgCanvas, pillX, pillY, pillW, pillH, radius, style.glassBlur * Math.max(.45, baseScale), style.glassRefraction, style.glassOpacity, lightText, hasCustomBg ? frameBgHex : void 0);
+			const innerPadX = Math.max(18, pillH * .42);
+			const cy = pillY + pillH / 2;
+			const modelPx = Math.max(12, Math.min(pillH * .27, 29 * unit));
+			const metaPx = Math.max(9.5, Math.min(pillH * .225, 22.5 * unit));
+			const logoSize = Math.max(22, Math.min(pillH * .56, 52 * unit * logo.size));
+			ctx.save();
+			ctx.shadowColor = lightText ? "rgba(0,0,0,0.44)" : "rgba(255,255,255,0.22)";
+			ctx.shadowBlur = Math.max(3, 6 * unit);
+			ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
+			let lx = pillX + innerPadX;
+			if (showLogo && logo.position === "left_of_model") {
+				const metrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary);
+				drawLogoUnit(ctx, logo, customLogoImg, lx + metrics.dw / 2, cy, logoSize, fontPrimary, wmTextPrimary);
+				lx += metrics.dw + innerPadX * .42;
+			}
+			ctx.textAlign = "left";
+			ctx.textBaseline = "middle";
+			if (modelLabel) {
+				ctx.font = `600 ${Math.round(modelPx)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextPrimary;
+				if (tagLabel) {
+					ctx.fillText(modelLabel, lx, cy - modelPx * .36);
+					ctx.font = `500 ${Math.round(metaPx * .88)}px ${fontPrimary}`;
+					ctx.fillStyle = wmTextSecondary;
+					ctx.fillText(tagLabel, lx, cy + modelPx * .52);
+				} else ctx.fillText(modelLabel, lx, cy);
+			}
+			const exifDots = buildCompactExifParts(data).join("·");
+			const dateFull = data.showDate && data.dateTimeRaw ? formatExifDate(data.dateTimeRaw, data.dateFormat) : "";
+			const extraLoc = data.showLocation && data.location.trim() ? `${data.location.trim()}${dateFull ? " · " + dateFull : ""}` : data.showGps && data.gpsCoords.trim() ? `${data.gpsCoords.trim()}${dateFull ? " · " + dateFull : ""}` : dateFull;
+			ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
+			const exifW = exifDots ? ctx.measureText(exifDots).width : 0;
+			ctx.font = `500 ${Math.round(metaPx * .96)}px ${fontPrimary}`;
+			const subW = extraLoc ? ctx.measureText(extraLoc).width : 0;
+			const rightBlockW = Math.max(exifW, subW);
+			const rx = pillX + pillW - innerPadX;
+			const rightStartX = rx - rightBlockW;
+			ctx.textAlign = "right";
+			if (exifDots && extraLoc) {
+				ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextPrimary;
+				ctx.fillText(exifDots, rx, cy - metaPx * .62);
+				ctx.font = `500 ${Math.round(metaPx * .96)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextPrimary;
+				ctx.fillText(extraLoc, rx, cy + metaPx * .68);
+			} else if (exifDots) {
+				ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextPrimary;
+				ctx.fillText(exifDots, rx, cy);
+			} else if (extraLoc) {
+				ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextPrimary;
+				ctx.fillText(extraLoc, rx, cy);
+			}
+			const hasRightText = rightBlockW > 0;
+			const gapToDiv = Math.max(10, 18 * unit);
+			const divX = hasRightText ? rightStartX - gapToDiv : pillX + pillW / 2;
+			if (logo.showDivider && logo.position !== "no_divider" && hasRightText) {
+				ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : hexToRgba(wmColorHex, .42);
+				ctx.lineWidth = Math.max(1, 1.4 * unit);
+				ctx.beginPath();
+				ctx.moveTo(divX, cy - pillH * .24);
+				ctx.lineTo(divX, cy + pillH * .24);
+				ctx.stroke();
+			}
+			if (showLogo && logo.position !== "left_of_model") {
+				const metrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary);
+				drawLogoUnit(ctx, logo, customLogoImg, logo.position === "top_center" ? pillX + pillW / 2 : hasRightText ? divX - gapToDiv - metrics.dw * .5 : rx - metrics.dw * .5, cy, logoSize, fontPrimary, wmTextPrimary);
+			}
+			ctx.restore();
+		}
+	} else if (style.styleId === "tech_cards") {
+		const unit = outW / 1e3 * wmScale * txtScale;
+		const surfaceColors = resolveOnSurfaceTextColors(frameBgHex, wmColorHex);
+		const textPrimary = surfaceColors.primary;
+		const textSecondary = surfaceColors.muted;
+		const borderCol = surfaceColors.divider;
+		const cx = outW / 2;
+		const topLineY = imgY + imgH + padBottom * .28;
+		const titlePx = Math.max(12, Math.min(padBottom * .17, 29 * unit));
+		const badgeSize = Math.max(20, Math.min(padBottom * .32, 38 * unit * logo.size));
+		ctx.save();
+		ctx.textBaseline = "middle";
+		ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+		const wModel = modelLabel ? ctx.measureText(modelLabel).width : 0;
+		const logoMetrics = showLogo ? measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary) : {
+			dw: 0,
+			dh: 0
+		};
+		const divGap = titlePx * .52;
+		const hasDiv = Boolean(modelLabel && logoMetrics.dw > 0 && logo.showDivider && logo.position !== "no_divider");
+		let tx = cx - (wModel + (modelLabel && logoMetrics.dw > 0 ? divGap * 2 : 0) + logoMetrics.dw) / 2;
+		if (modelLabel) {
+			ctx.fillStyle = textPrimary;
+			ctx.textAlign = "left";
+			ctx.fillText(modelLabel, tx, topLineY);
+			tx += wModel;
+		}
+		if (logoMetrics.dw > 0) {
+			if (modelLabel) {
+				if (hasDiv) {
+					const divX = tx + divGap;
+					ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : borderCol;
+					ctx.lineWidth = Math.max(1, 1.4 * unit);
+					ctx.beginPath();
+					ctx.moveTo(divX, topLineY - titlePx * .44);
+					ctx.lineTo(divX, topLineY + titlePx * .44);
+					ctx.stroke();
+				}
+				tx += divGap * 2;
+			}
+			drawLogoUnit(ctx, logo, customLogoImg, tx + logoMetrics.dw / 2, topLineY, badgeSize, fontPrimary, textPrimary);
+		}
+		const cards = [];
+		if (data.showShutter && data.shutterSpeed.trim()) cards.push({
+			val: data.shutterSpeed.trim().replace(/s$/i, ""),
+			label: "S"
+		});
+		if (data.showIso && data.iso.trim()) cards.push({
+			val: data.iso.trim().replace(/^iso\s*/i, ""),
+			label: "ISO"
+		});
+		if (data.showFocal && data.focalLength.trim()) cards.push({
+			val: data.focalLength.trim().replace(/mm$/i, ""),
+			label: "mm"
+		});
+		if (data.showAperture && data.aperture.trim()) cards.push({
+			val: data.aperture.trim().replace(/^f\/?/i, ""),
+			label: "F"
+		});
+		if (cards.length > 0) {
+			const cardH = Math.max(24, Math.min(padBottom * .21, 38 * unit));
+			const cardW = Math.max(52, Math.min(outW * .16, 86 * unit));
+			const cardGap = Math.max(12, Math.min(outW * .04, 28 * unit));
+			const totalCardsW = cards.length * cardW + (cards.length - 1) * cardGap;
+			const cardTop = imgY + imgH + padBottom * .49;
+			const valPx = Math.max(10, cardH * .44);
+			const lblPx = Math.max(9, cardH * .4);
+			let cardX = cx - totalCardsW / 2;
+			for (const c of cards) {
+				ctx.strokeStyle = borderCol;
+				ctx.lineWidth = Math.max(1, 1.3 * unit);
+				roundRectPath(ctx, cardX, cardTop, cardW, cardH, cardH * .22);
+				ctx.stroke();
+				ctx.font = `600 ${Math.round(valPx)}px ${fontPrimary}`;
+				ctx.fillStyle = textPrimary;
+				ctx.textAlign = "center";
+				ctx.textBaseline = "middle";
+				ctx.fillText(c.val, cardX + cardW / 2, cardTop + cardH / 2 + .5);
+				ctx.font = `500 ${Math.round(lblPx)}px ${fontPrimary}`;
+				ctx.fillStyle = textSecondary;
+				ctx.textBaseline = "top";
+				ctx.fillText(c.label, cardX + cardW / 2, cardTop + cardH + cardH * .34);
+				cardX += cardW + cardGap;
+			}
+		}
+		ctx.restore();
+	} else if (style.styleId === "side_rail") {
+		const unit = baseScale * txtScale;
+		const surfaceColors = resolveOnSurfaceTextColors(frameBgHex, wmColorHex);
+		const textPrimary = surfaceColors.primary;
+		const textSecondary = surfaceColors.secondary;
+		const divCol = surfaceColors.divider;
+		const padEdge = Math.max(22, outH * .032);
+		const exifPx = Math.max(10, Math.min(railW * .24, 21 * unit));
+		const titlePx = Math.max(11, Math.min(railW * .28, 25 * unit));
+		const badgeSize = Math.max(18, Math.min(railW * .78, 36 * unit * logo.size));
+		const axisX = railW / 2;
+		ctx.save();
+		ctx.translate(axisX, 0);
+		ctx.rotate(Math.PI / 2);
+		const exifLine = exifParts.join("  ");
+		if (exifLine) {
+			ctx.font = `500 ${Math.round(exifPx)}px ${fontPrimary}`;
+			ctx.fillStyle = textSecondary;
+			ctx.textAlign = "left";
+			ctx.textBaseline = "middle";
+			ctx.fillText(exifLine, padEdge, 0);
+		}
+		let rxCursor = outH - padEdge;
+		const logoMetrics = showLogo ? measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary) : {
+			dw: 0,
+			dh: 0
+		};
+		if (showLogo && logoMetrics.dw > 0) {
+			drawLogoUnit(ctx, logo, customLogoImg, rxCursor - logoMetrics.dw / 2, 0, badgeSize, fontPrimary, textPrimary);
+			rxCursor -= logoMetrics.dw;
+		}
+		if (modelLabel) {
+			if (showLogo && logoMetrics.dw > 0) {
+				const divGap = titlePx * .52;
+				if (logo.showDivider && logo.position !== "no_divider") {
+					const divPos = rxCursor - divGap;
+					ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : divCol;
+					ctx.lineWidth = Math.max(1, 1.4 * unit);
+					ctx.beginPath();
+					ctx.moveTo(divPos, -titlePx * .48);
+					ctx.lineTo(divPos, titlePx * .48);
+					ctx.stroke();
+				}
+				rxCursor -= divGap * 2;
+			}
+			ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+			ctx.fillStyle = textPrimary;
+			ctx.textAlign = "right";
+			ctx.textBaseline = "middle";
+			ctx.fillText(modelLabel, rxCursor, 0);
+		}
+		ctx.restore();
+	} else if (style.styleId === "gallery_frame") {
+		const unit = outW / 1e3 * wmScale * txtScale;
+		const surfaceColors = resolveOnSurfaceTextColors(frameBgHex, wmColorHex);
+		const textPrimary = surfaceColors.primary;
+		const textSecondary = surfaceColors.muted;
+		const divCol = surfaceColors.divider;
+		const topY = padTop * .56;
+		const titlePx = Math.max(11, Math.min(padTop * .34, 24 * unit));
+		const exifPx = Math.max(9, Math.min(padBottom * .21, 19.5 * unit));
+		const subPx = Math.max(8, exifPx * .88);
+		const badgeSize = Math.max(16, Math.min(padTop * .58, 28 * unit * logo.size));
+		ctx.save();
+		let tx = imgX;
+		ctx.textBaseline = "middle";
+		ctx.textAlign = "left";
+		if (modelLabel) {
+			ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+			ctx.fillStyle = textPrimary;
+			ctx.fillText(modelLabel, tx, topY);
+			tx += ctx.measureText(modelLabel).width;
+		}
+		const logoMetrics = showLogo ? measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary) : {
+			dw: 0,
+			dh: 0
+		};
+		if (showLogo && logoMetrics.dw > 0) {
+			if (modelLabel) {
+				const divGap = titlePx * .48;
+				if (logo.showDivider && logo.position !== "no_divider") {
+					const divX = tx + divGap;
+					ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : divCol;
+					ctx.lineWidth = Math.max(1, 1.4 * unit);
+					ctx.beginPath();
+					ctx.moveTo(divX, topY - titlePx * .38);
+					ctx.lineTo(divX, topY + titlePx * .38);
+					ctx.stroke();
+				}
+				tx += divGap * 2;
+			}
+			drawLogoUnit(ctx, logo, customLogoImg, tx + logoMetrics.dw / 2, topY, badgeSize, fontPrimary, textPrimary);
+			tx += logoMetrics.dw;
+		} else if (tagLabel) {
+			if (modelLabel) {
+				const divGap = titlePx * .48;
+				if (logo.showDivider && logo.position !== "no_divider") {
+					const divX = tx + divGap;
+					ctx.strokeStyle = divCol;
+					ctx.lineWidth = Math.max(1, 1.4 * unit);
+					ctx.beginPath();
+					ctx.moveTo(divX, topY - titlePx * .38);
+					ctx.lineTo(divX, topY + titlePx * .38);
+					ctx.stroke();
+				}
+				tx += divGap * 2;
+			}
+			ctx.font = `500 ${Math.round(titlePx * .9)}px ${fontPrimary}`;
+			ctx.fillStyle = textPrimary;
+			ctx.fillText(tagLabel, tx, topY);
+		}
+		const botY1 = imgY + imgH + padBottom * .37;
+		const botY2 = imgY + imgH + padBottom * .63;
+		const exifLine = exifParts.join("  ");
+		const dateLine = data.showDate && data.dateTimeRaw ? formatExifDate(data.dateTimeRaw, data.dateFormat) : "";
+		ctx.textBaseline = "middle";
+		ctx.textAlign = "left";
+		if (exifLine) {
+			ctx.font = `600 ${Math.round(exifPx)}px ${fontPrimary}`;
+			ctx.fillStyle = textPrimary;
+			ctx.fillText(exifLine, imgX, botY1);
+		}
+		if (dateLine) {
+			ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
+			ctx.fillStyle = textSecondary;
+			ctx.fillText(dateLine, imgX, exifLine ? botY2 : botY1);
+		}
+		const rightInfo = data.showGps && data.gpsCoords.trim() ? data.gpsCoords.trim() : data.showLocation && data.location.trim() ? data.location.trim() : "";
+		if (rightInfo) {
+			ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
+			ctx.fillStyle = textSecondary;
+			ctx.textAlign = "right";
+			ctx.fillText(rightInfo, imgX + imgW, botY1);
+		}
+		ctx.restore();
+	} else if (style.styleId === "center_split") {
+		const unit = baseScale * txtScale;
+		const padX = Math.max(20, imgW * .044);
+		const centerY = imgH * .5;
+		const titlePx = Math.max(12, 23 * unit);
+		const datePx = Math.max(11, 22 * unit);
+		const subPx = Math.max(9, 17 * unit);
+		const badgeSize = Math.max(18, 28 * unit * logo.size);
+		ctx.save();
+		ctx.shadowColor = isColorLight(wmColorHex) ? "rgba(0,0,0,0.44)" : "rgba(255,255,255,0.22)";
+		ctx.shadowBlur = Math.max(3, 6 * unit);
+		ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
+		if (showLogo && logo.position === "top_center") {
+			const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
+			drawLogoUnit(ctx, logo, customLogoImg, imgW / 2, centerY - titlePx * 1.4 - metrics.dh * .4, badgeSize, fontPrimary, wmTextPrimary);
+		}
+		let lx = padX;
+		ctx.textAlign = "left";
+		ctx.textBaseline = "middle";
+		if (showLogo && logo.position === "left_of_model") {
+			const logoMetrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
+			if (logoMetrics.dw > 0) {
+				drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw * .5, centerY, badgeSize, fontPrimary, wmTextPrimary);
+				lx += logoMetrics.dw + titlePx * .44;
+			}
+		}
+		if (modelLabel) {
+			ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+			ctx.fillStyle = wmTextPrimary;
+			ctx.fillText(modelLabel, lx, centerY);
+			lx += ctx.measureText(modelLabel).width;
+		}
+		if (showLogo && logo.position !== "left_of_model" && logo.position !== "top_center") {
+			const logoMetrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
+			if (logoMetrics.dw > 0) {
+				if (modelLabel) {
+					if (logo.showDivider && logo.position !== "no_divider") {
+						const divX = lx + titlePx * .42;
+						ctx.strokeStyle = hexToRgba(wmColorHex, .72);
+						ctx.lineWidth = Math.max(1.2, 1.5 * unit);
+						ctx.beginPath();
+						ctx.moveTo(divX, centerY - titlePx * .46);
+						ctx.lineTo(divX, centerY + titlePx * .46);
+						ctx.stroke();
+						lx = divX + titlePx * .42;
+					} else lx += titlePx * .42;
+				}
+				drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw * .5, centerY, badgeSize, fontPrimary, wmTextPrimary);
+				lx += logoMetrics.dw;
+			}
+		}
+		if (tagLabel) {
+			if (lx > padX) lx += titlePx * .42;
+			ctx.font = `500 ${Math.round(titlePx * .92)}px ${fontPrimary}`;
+			ctx.fillStyle = wmTextSecondary;
+			ctx.fillText(tagLabel, lx, centerY);
+		}
+		const dateStr = data.showDate && data.dateTimeRaw ? formatExifDate(data.dateTimeRaw, data.dateFormat) : "";
+		const extraRight = [data.showLocation && data.location.trim() ? data.location.trim() : "", data.showGps && data.gpsCoords.trim() ? data.gpsCoords.trim() : ""].filter(Boolean).join(" · ");
+		const rx = imgW - padX;
+		ctx.textAlign = "right";
+		ctx.textBaseline = "middle";
+		if (dateStr) {
+			ctx.font = `600 ${Math.round(datePx)}px ${fontPrimary}`;
+			ctx.fillStyle = wmTextPrimary;
+			ctx.fillText(dateStr, rx, extraRight ? centerY - datePx * .52 : centerY);
+		}
+		if (extraRight) {
+			ctx.font = `500 ${Math.round(subPx)}px ${fontPrimary}`;
+			ctx.fillStyle = wmTextSecondary;
+			ctx.fillText(extraRight, rx, dateStr ? centerY + subPx * .78 : centerY);
+		}
+		ctx.restore();
+	} else if (style.styleId === "minimal_bar") {
+		const barY = imgH;
+		const barBg = frameBgHex;
+		const surfaceColors = resolveOnSurfaceTextColors(barBg, wmColorHex);
+		const textPrimary = surfaceColors.primary;
+		const textSecondary = surfaceColors.secondary;
+		ctx.save();
+		ctx.globalAlpha = 1;
+		ctx.fillStyle = barBg;
+		ctx.fillRect(0, barY, outW, labBarH);
+		ctx.restore();
+		if (overlayMul > .01) {
+			const unit = baseScale * txtScale;
+			const padX = Math.max(20, outW * .046);
+			const centerY = barY + labBarH / 2;
+			const titlePx = Math.max(13, Math.min(labBarH * .28, 34 * unit));
+			const exifPx = Math.max(10, Math.min(labBarH * .21, 24 * unit));
+			const badgeSize = Math.max(26, Math.min(labBarH * .54, 62 * unit * logo.size));
+			const line2 = buildCompactExifParts(data).join(" ") || tagLabel || (data.showLocation ? data.location.trim() : "");
+			const hasLine1 = Boolean(modelLabel);
+			const hasLine2 = Boolean(line2);
+			ctx.textAlign = "left";
+			ctx.textBaseline = "middle";
+			if (hasLine1 && hasLine2) {
+				ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+				ctx.fillStyle = textPrimary;
+				ctx.fillText(modelLabel, padX, centerY - labBarH * .145);
+				ctx.font = `400 ${Math.round(exifPx)}px ${fontPrimary}`;
+				ctx.fillStyle = textSecondary;
+				ctx.fillText(line2, padX, centerY + labBarH * .175);
+			} else if (hasLine1) {
+				ctx.font = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+				ctx.fillStyle = textPrimary;
+				ctx.fillText(modelLabel, padX, centerY);
+			} else if (hasLine2) {
+				ctx.font = `400 ${Math.round(exifPx)}px ${fontPrimary}`;
+				ctx.fillStyle = textSecondary;
+				ctx.fillText(line2, padX, centerY);
+			}
+			if (showLogo) {
+				const metrics = measureLogoUnit(ctx, logo, customLogoImg, badgeSize, fontPrimary);
+				drawLogoUnit(ctx, logo, customLogoImg, logo.position === "top_center" ? outW / 2 : outW - padX - metrics.dw * .5, centerY, badgeSize, fontPrimary, textPrimary);
+			}
+		}
+	} else if (style.styleId === "inline_pro") {
+		if (overlayMul > .01) {
+			const unit = baseScale * txtScale;
+			const cx = imgW / 2;
+			const bottomPad = Math.max(20, imgH * .042);
+			const titlePx = Math.max(12, 28 * unit);
+			const metaPx = Math.max(9, 17.5 * unit);
+			const logoSize = Math.max(16, 26 * unit * logo.size);
+			const lightText = isColorLight(wmColorHex);
+			ctx.save();
+			ctx.shadowColor = lightText ? "rgba(0,0,0,0.46)" : "rgba(255,255,255,0.22)";
+			ctx.shadowBlur = Math.max(4, 8 * unit);
+			ctx.shadowOffsetY = Math.max(1, 1.5 * unit);
+			const inlineExifParts = [];
+			if (data.showFocal && data.focalLength.trim()) inlineExifParts.push(data.focalLength.trim());
+			if (data.showAperture && data.aperture.trim()) {
+				const rawAp = data.aperture.trim().replace(/^f\/?/i, "F");
+				inlineExifParts.push(rawAp);
+			}
+			if (data.showShutter && data.shutterSpeed.trim()) inlineExifParts.push(data.shutterSpeed.trim());
+			if (data.showIso && data.iso.trim()) {
+				const rawIso = data.iso.trim().replace(/^iso\s*/i, "");
+				inlineExifParts.push(`ISO${rawIso}`);
+			}
+			const exifLine = inlineExifParts.join("   ");
+			let cursorY = imgH - bottomPad;
+			if (subMeta) {
+				ctx.font = `400 ${Math.round(metaPx * .88)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextMuted;
+				ctx.textAlign = "center";
+				ctx.textBaseline = "alphabetic";
+				ctx.fillText(subMeta, cx, cursorY);
+				cursorY -= metaPx * 1.45;
+			}
+			if (exifLine) {
+				ctx.font = `500 ${Math.round(metaPx)}px ${fontPrimary}`;
+				ctx.fillStyle = wmTextSecondary;
+				ctx.textAlign = "center";
+				ctx.textBaseline = "alphabetic";
+				ctx.fillText(exifLine, cx, cursorY);
+				cursorY -= titlePx * 1.38;
+			}
+			const trimmedModel = modelLabel.trim();
+			const firstSpace = trimmedModel.indexOf(" ");
+			const brandWord = firstSpace > 0 ? trimmedModel.slice(0, firstSpace) : trimmedModel;
+			const modelRest = firstSpace > 0 ? trimmedModel.slice(firstSpace) : "";
+			const boldFont = `700 ${Math.round(titlePx)}px ${fontPrimary}`;
+			const regFont = `400 ${Math.round(titlePx)}px ${fontPrimary}`;
+			ctx.font = boldFont;
+			const wBrand = brandWord ? ctx.measureText(brandWord).width : 0;
+			ctx.font = regFont;
+			const wRest = modelRest ? ctx.measureText(modelRest).width : 0;
+			const wTag = tagLabel ? ctx.measureText(`  ${tagLabel}`).width : 0;
+			const wModelTotal = wBrand + wRest + wTag;
+			const logoInline = showLogo && logo.position !== "top_center";
+			const logoMetrics = logoInline ? measureLogoUnit(ctx, logo, customLogoImg, logoSize, fontPrimary) : {
+				dw: 0,
+				dh: 0
+			};
+			const hasLogoInline = logoInline && logoMetrics.dw > 0;
+			const divGap = titlePx * .56;
+			const showDiv = hasLogoInline && wModelTotal > 0 && logo.showDivider && logo.position !== "no_divider";
+			const sepTotal = hasLogoInline && wModelTotal > 0 ? divGap * 2 : 0;
+			const line1W = wModelTotal + sepTotal + logoMetrics.dw;
+			const line1CenterY = cursorY - titlePx * .36;
+			if (showLogo && logo.position === "top_center") {
+				const topMetrics = measureLogoUnit(ctx, logo, customLogoImg, logoSize * 1.15, fontPrimary);
+				drawLogoUnit(ctx, logo, customLogoImg, cx, cursorY - titlePx * 1.15 - topMetrics.dh * .5, logoSize * 1.15, fontPrimary, wmTextPrimary);
+			}
+			let lx = cx - line1W / 2;
+			const drawInlineModel = () => {
+				ctx.textAlign = "left";
+				ctx.textBaseline = "alphabetic";
+				if (brandWord) {
+					ctx.font = boldFont;
+					ctx.fillStyle = wmTextPrimary;
+					ctx.fillText(brandWord, lx, cursorY);
+					lx += wBrand;
+				}
+				if (modelRest) {
+					ctx.font = regFont;
+					ctx.fillStyle = wmTextPrimary;
+					ctx.fillText(modelRest, lx, cursorY);
+					lx += wRest;
+				}
+				if (tagLabel) {
+					ctx.font = regFont;
+					ctx.fillStyle = wmTextSecondary;
+					ctx.fillText(`  ${tagLabel}`, lx, cursorY);
+					lx += wTag;
+				}
+			};
+			const drawInlineDivider = () => {
+				if (!showDiv) {
+					lx += sepTotal;
+					return;
+				}
+				const divX = lx + divGap;
+				ctx.strokeStyle = style.accentColor !== "#E53935" ? style.accentColor : hexToRgba(wmColorHex, .72);
+				ctx.lineWidth = Math.max(1.2, 1.6 * unit);
+				ctx.beginPath();
+				ctx.moveTo(divX, line1CenterY - titlePx * .4);
+				ctx.lineTo(divX, line1CenterY + titlePx * .4);
+				ctx.stroke();
+				lx += sepTotal;
+			};
+			if (hasLogoInline && logo.position === "left_of_model") {
+				drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw / 2, line1CenterY, logoSize, fontPrimary, wmTextPrimary);
+				lx += logoMetrics.dw;
+				if (wModelTotal > 0) drawInlineDivider();
+				drawInlineModel();
+			} else {
+				drawInlineModel();
+				if (hasLogoInline) {
+					if (wModelTotal > 0) drawInlineDivider();
+					drawLogoUnit(ctx, logo, customLogoImg, lx + logoMetrics.dw / 2, line1CenterY, logoSize, fontPrimary, wmTextPrimary);
+				}
+			}
+			ctx.restore();
+		}
+	}
+	ctx.restore();
+}
 // src/components/PreviewCanvas.tsx
 var PreviewCanvas = import_react.memo(({ media, data, style, logo, palette, customLogoImg, t, onUpdateTrim, onSelectCoverTime, onToggleAudio, onToggleGps }) => {
 	const canvasRef = import_react.useRef(null);
 	const videoRef = import_react.useRef(null);
 	const frameBufRef = import_react.useRef(null);
+	const lastFrameRef = import_react.useRef(null);
+	const frameSourceRef = import_react.useRef("cover");
 	const [isPlaying, setIsPlaying] = import_react.useState(false);
+	const [detectedDuration, setDetectedDuration] = import_react.useState(media.durationSec || 0);
 	const latestRef = import_react.useRef({
 		data,
 		style,
 		logo,
 		palette,
-		customLogoImg
+		customLogoImg,
+		media
 	});
 	latestRef.current = {
 		data,
 		style,
 		logo,
 		palette,
-		customLogoImg
+		customLogoImg,
+		media
 	};
-	import_react.useEffect(() => {
-		if (isPlaying) return;
+	const getActiveSourceCanvas = import_react.useCallback(() => {
+		if (frameSourceRef.current === "last" && lastFrameRef.current && lastFrameRef.current.width > 0 && lastFrameRef.current.height > 0) return lastFrameRef.current;
+		return latestRef.current.media.coverCanvas;
+	}, []);
+	const drawStaticWatermark = import_react.useCallback((maxDimension = 920) => {
 		const target = canvasRef.current;
 		if (!target) return;
-		const rafId = requestAnimationFrame(() => {
-			renderWatermark({
-				sourceCanvas: media.coverCanvas,
-				targetCanvas: target,
-				data,
-				style,
-				logo,
-				palette,
-				customLogoImg,
-				maxDimension: 920
-			});
+		const cur = latestRef.current;
+		renderWatermark({
+			sourceCanvas: getActiveSourceCanvas(),
+			targetCanvas: target,
+			data: cur.data,
+			style: cur.style,
+			logo: cur.logo,
+			palette: cur.palette,
+			customLogoImg: cur.customLogoImg,
+			maxDimension,
+			overlayOpacityMultiplier: 1,
+			overlayRevealProgress: 1
 		});
-		return () => cancelAnimationFrame(rafId);
+	}, [getActiveSourceCanvas]);
+	import_react.useEffect(() => {
+		setIsPlaying(false);
+		frameSourceRef.current = "cover";
+		setDetectedDuration(media.durationSec || 0);
+		if (lastFrameRef.current) {
+			lastFrameRef.current.width = 0;
+			lastFrameRef.current.height = 0;
+		}
+	}, [
+		media.fileName,
+		media.videoUrl,
+		media.durationSec
+	]);
+	import_react.useEffect(() => {
+		if (!isPlaying) {
+			frameSourceRef.current = "cover";
+			const rafId = requestAnimationFrame(() => drawStaticWatermark(920));
+			return () => cancelAnimationFrame(rafId);
+		}
 	}, [
 		media.coverCanvas,
+		isPlaying,
+		drawStaticWatermark
+	]);
+	import_react.useEffect(() => {
+		if (isPlaying) {
+			const vid = videoRef.current;
+			if (vid && (vid.paused || vid.ended)) {
+				const rafId = requestAnimationFrame(() => drawStaticWatermark(920));
+				return () => cancelAnimationFrame(rafId);
+			}
+			return;
+		}
+		const rafId = requestAnimationFrame(() => drawStaticWatermark(920));
+		return () => cancelAnimationFrame(rafId);
+	}, [
 		data,
 		style,
 		logo,
 		palette,
 		customLogoImg,
-		isPlaying
+		isPlaying,
+		drawStaticWatermark
 	]);
 	import_react.useEffect(() => {
 		const vid = videoRef.current;
 		const target = canvasRef.current;
 		if (!isPlaying || !vid || !target || !media.videoUrl) return;
 		if (!frameBufRef.current) frameBufRef.current = document.createElement("canvas");
+		if (!lastFrameRef.current) lastFrameRef.current = document.createElement("canvas");
 		const frameBuf = frameBufRef.current;
-		frameBuf.width = media.width;
-		frameBuf.height = media.height;
+		const lastFrame = lastFrameRef.current;
+		const syncBufSize = () => {
+			const vw = vid.videoWidth || media.width || 1080;
+			const vh = vid.videoHeight || media.height || 1920;
+			if (frameBuf.width !== vw || frameBuf.height !== vh) {
+				frameBuf.width = vw;
+				frameBuf.height = vh;
+			}
+			if (lastFrame.width !== vw || lastFrame.height !== vh) {
+				lastFrame.width = vw;
+				lastFrame.height = vh;
+			}
+		};
+		syncBufSize();
 		const fctx = frameBuf.getContext("2d");
-		vid.currentTime = media.trimStartSec;
-		vid.muted = !media.keepAudio;
-		vid.play().catch(() => setIsPlaying(false));
+		const lctx = lastFrame.getContext("2d");
+		const getEffectiveBounds = () => {
+			const rawDur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : detectedDuration > 0 ? detectedDuration : media.durationSec > 0 ? media.durationSec : 2;
+			const startSec = media.kind === "motion_photo" ? 0 : Math.max(0, Math.min(rawDur - .1, media.trimStartSec));
+			return {
+				startSec,
+				endSec: media.kind === "motion_photo" ? rawDur : Math.max(startSec + .15, Math.min(rawDur, media.trimEndSec)),
+				rawDur
+			};
+		};
+		let finished = false;
 		let rafId = 0;
-		const loop = () => {
-			if (!vid || vid.paused || vid.ended) return;
-			if (vid.currentTime >= media.trimEndSec) vid.currentTime = media.trimStartSec;
+		const captureCurrentFrame = () => {
+			syncBufSize();
 			if (fctx && vid.readyState >= 2) {
 				fctx.drawImage(vid, 0, 0, frameBuf.width, frameBuf.height);
+				if (lctx) {
+					lctx.drawImage(frameBuf, 0, 0, lastFrame.width, lastFrame.height);
+					frameSourceRef.current = "last";
+				}
+				return true;
+			}
+			return false;
+		};
+		const finishPlayback = () => {
+			if (finished) return;
+			finished = true;
+			cancelAnimationFrame(rafId);
+			captureCurrentFrame();
+			vid.pause();
+			const cur = latestRef.current;
+			renderWatermark({
+				sourceCanvas: getActiveSourceCanvas(),
+				targetCanvas: target,
+				data: cur.data,
+				style: cur.style,
+				logo: cur.logo,
+				palette: cur.palette,
+				customLogoImg: cur.customLogoImg,
+				maxDimension: 920,
+				overlayOpacityMultiplier: 1,
+				overlayRevealProgress: 1
+			});
+			setIsPlaying(false);
+		};
+		const onLoadedMetadata = () => {
+			if (Number.isFinite(vid.duration) && vid.duration > 0) setDetectedDuration(vid.duration);
+			syncBufSize();
+		};
+		const onEnded = () => {
+			finishPlayback();
+		};
+		const onError = () => {
+			if (finished) return;
+			finished = true;
+			cancelAnimationFrame(rafId);
+			setIsPlaying(false);
+		};
+		vid.addEventListener("loadedmetadata", onLoadedMetadata);
+		vid.addEventListener("ended", onEnded);
+		vid.addEventListener("error", onError);
+		const { startSec } = getEffectiveBounds();
+		try {
+			vid.currentTime = startSec;
+		} catch {}
+		vid.muted = !media.keepAudio;
+		vid.play().catch(() => {
+			if (!finished) {
+				finished = true;
+				setIsPlaying(false);
+			}
+		});
+		const loop = () => {
+			if (finished) return;
+			const { startSec: curStart, endSec: curEnd } = getEffectiveBounds();
+			if (vid.ended || vid.readyState >= 2 && vid.currentTime >= curEnd - .03) {
+				finishPlayback();
+				return;
+			}
+			if (captureCurrentFrame()) {
 				const cur = latestRef.current;
+				const reveal = computeMotionWatermarkReveal(cur.style, media.kind, vid.currentTime, curStart, curEnd);
 				renderWatermark({
 					sourceCanvas: frameBuf,
 					targetCanvas: target,
@@ -17417,14 +17593,20 @@ var PreviewCanvas = import_react.memo(({ media, data, style, logo, palette, cust
 					palette: cur.palette,
 					customLogoImg: cur.customLogoImg,
 					maxDimension: 720,
-					overlayOpacityMultiplier: computeMotionWatermarkAlpha(cur.style, media.kind, vid.currentTime, media.trimStartSec, media.trimEndSec)
+					overlayOpacityMultiplier: reveal.alpha,
+					overlayRevealProgress: reveal.progress
 				});
 			}
 			rafId = requestAnimationFrame(loop);
 		};
 		rafId = requestAnimationFrame(loop);
 		return () => {
+			finished = true;
 			cancelAnimationFrame(rafId);
+			vid.removeEventListener("loadedmetadata", onLoadedMetadata);
+			vid.removeEventListener("ended", onEnded);
+			vid.removeEventListener("error", onError);
+			if (vid.readyState >= 2) captureCurrentFrame();
 			vid.pause();
 		};
 	}, [
@@ -17435,12 +17617,13 @@ var PreviewCanvas = import_react.memo(({ media, data, style, logo, palette, cust
 		media.trimEndSec,
 		media.keepAudio,
 		media.width,
-		media.height
+		media.height,
+		media.durationSec,
+		detectedDuration,
+		getActiveSourceCanvas
 	]);
-	import_react.useEffect(() => {
-		setIsPlaying(false);
-	}, [media.fileName, media.videoUrl]);
-	const trimmedDuration = Math.max(.1, media.trimEndSec - media.trimStartSec);
+	const effectiveDuration = detectedDuration > 0 ? detectedDuration : media.durationSec;
+	const trimmedDuration = Math.max(.1, media.kind === "motion_photo" ? effectiveDuration : media.trimEndSec - media.trimStartSec);
 	const estMb = Math.max(.8, trimmedDuration * 2.2).toFixed(1);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "flex flex-col gap-3.5",
@@ -17454,6 +17637,7 @@ var PreviewCanvas = import_react.memo(({ media, data, style, logo, palette, cust
 					ref: videoRef,
 					src: media.videoUrl,
 					playsInline: true,
+					preload: "auto",
 					loop: false,
 					className: "hidden"
 				}),
@@ -17467,7 +17651,7 @@ var PreviewCanvas = import_react.memo(({ media, data, style, logo, palette, cust
 					className: "absolute top-3.5 right-3.5 min-h-[38px] px-3.5 rounded-full ios-glass-strong text-[var(--wm-fg)] text-xs font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform",
 					children: isPlaying ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.pause })] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.play })] })
 				}),
-				media.kind === "motion_photo" && style.motionWatermarkEndOnly && MOTION_END_ONLY_STYLES.includes(style.styleId) && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				media.kind === "motion_photo" && style.motionWatermarkEndOnly && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "absolute bottom-3.5 left-3.5 px-3 py-1.5 rounded-full ios-glass-strong text-[var(--wm-fg)] text-[11px] font-medium pointer-events-none",
 					children: t.motionEndOnly
 				})
@@ -17479,7 +17663,7 @@ var PreviewCanvas = import_react.memo(({ media, data, style, logo, palette, cust
 					className: "flex items-center justify-between gap-2 flex-wrap",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "text-xs font-medium text-[var(--wm-fg-muted)] font-mono-tabular",
-						children: media.kind === "video" ? `${t.video}: ${trimmedDuration.toFixed(1)}s · ~${estMb} MB` : `${t.motionDetected} · ${media.durationSec.toFixed(1)}s`
+						children: media.kind === "video" ? `${t.video}: ${trimmedDuration.toFixed(1)}s · ~${estMb} MB` : `${t.motionDetected} · ${effectiveDuration.toFixed(1)}s`
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-2",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
@@ -17525,6 +17709,7 @@ var PreviewCanvas = import_react.memo(({ media, data, style, logo, palette, cust
 						value: media.trimStartSec,
 						onChange: (e) => {
 							setIsPlaying(false);
+							frameSourceRef.current = "cover";
 							const nextStart = parseFloat(e.target.value);
 							onUpdateTrim(nextStart, Math.min(media.durationSec, Math.max(media.trimEndSec, nextStart + .5)));
 						},
@@ -17543,6 +17728,7 @@ var PreviewCanvas = import_react.memo(({ media, data, style, logo, palette, cust
 						value: media.trimEndSec,
 						onChange: (e) => {
 							setIsPlaying(false);
+							frameSourceRef.current = "cover";
 							const nextEnd = parseFloat(e.target.value);
 							onUpdateTrim(media.trimStartSec, nextEnd);
 						},
@@ -17558,11 +17744,12 @@ var PreviewCanvas = import_react.memo(({ media, data, style, logo, palette, cust
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 					type: "range",
 					min: media.trimStartSec,
-					max: Math.max(media.trimStartSec + .05, media.trimEndSec),
+					max: Math.max(media.trimStartSec + .05, media.kind === "motion_photo" ? effectiveDuration : media.trimEndSec),
 					step: .05,
-					value: media.coverTimeSec,
+					value: Math.min(media.kind === "motion_photo" ? effectiveDuration : media.trimEndSec, Math.max(media.trimStartSec, media.coverTimeSec)),
 					onChange: (e) => {
 						setIsPlaying(false);
+						frameSourceRef.current = "cover";
 						onSelectCoverTime(parseFloat(e.target.value));
 					},
 					className: "wm-slider w-full"
@@ -20279,6 +20466,10 @@ async function exportWatermarkedVideo({ videoUrl, trimStartSec, trimEndSec, keep
 			video.currentTime = Math.max(0, trimStartSec);
 		});
 		frameCtx.drawImage(video, 0, 0, vidW, vidH);
+		const initReveal = isMotionPhoto ? computeMotionWatermarkReveal(style, "motion_photo", trimStartSec, trimStartSec, trimEndSec) : {
+			alpha: 1,
+			progress: 1
+		};
 		renderWatermark({
 			sourceCanvas: frameCanvas,
 			targetCanvas: outCanvas,
@@ -20288,7 +20479,8 @@ async function exportWatermarkedVideo({ videoUrl, trimStartSec, trimEndSec, keep
 			palette,
 			customLogoImg,
 			maxDimension: maxDim,
-			overlayOpacityMultiplier: isMotionPhoto ? computeMotionWatermarkAlpha(style, "motion_photo", trimStartSec, trimStartSec, trimEndSec) : 1
+			overlayOpacityMultiplier: initReveal.alpha,
+			overlayRevealProgress: initReveal.progress
 		});
 		const outW = outCanvas.width;
 		const outH = outCanvas.height;
@@ -20340,6 +20532,10 @@ async function exportWatermarkedVideo({ videoUrl, trimStartSec, trimEndSec, keep
 			const tick = () => {
 				if (signal.aborted) return;
 				frameCtx.drawImage(video, 0, 0, vidW, vidH);
+				const tickReveal = isMotionPhoto ? computeMotionWatermarkReveal(style, "motion_photo", video.currentTime, trimStartSec, trimEndSec) : {
+					alpha: 1,
+					progress: 1
+				};
 				renderWatermark({
 					sourceCanvas: frameCanvas,
 					targetCanvas: outCanvas,
@@ -20349,7 +20545,8 @@ async function exportWatermarkedVideo({ videoUrl, trimStartSec, trimEndSec, keep
 					palette,
 					customLogoImg,
 					maxDimension: maxDim,
-					overlayOpacityMultiplier: isMotionPhoto ? computeMotionWatermarkAlpha(style, "motion_photo", video.currentTime, trimStartSec, trimEndSec) : 1
+					overlayOpacityMultiplier: tickReveal.alpha,
+					overlayRevealProgress: tickReveal.progress
 				});
 				const elapsed = Math.max(0, video.currentTime - trimStartSec);
 				onProgress(Math.min(98, Math.round(elapsed / clipDuration * 98)));
@@ -20434,7 +20631,7 @@ var INITIAL_STYLE = {
 	styleId: "liquid_glass",
 	labBarTone: "white",
 	showBottomScrim: true,
-	motionWatermarkEndOnly: false,
+	motionWatermarkEndOnly: true,
 	watermarkScale: 1,
 	textScale: 1,
 	watermarkOpacity: 1,
@@ -20517,6 +20714,8 @@ function App() {
 	const [theme, setTheme] = import_react.useState(() => loadThemePreference());
 	const [language, setLanguage] = import_react.useState(() => loadLanguagePreference());
 	const [settingsOpen, setSettingsOpen] = import_react.useState(false);
+	const [editorComingSoonOpen, setEditorComingSoonOpen] = import_react.useState(false);
+	const [exitConfirmOpen, setExitConfirmOpen] = import_react.useState(false);
 	const { code: langCode, dir: textDir, t } = resolveLanguage(language);
 	const [palette, setPalette] = import_react.useState(DEFAULT_PALETTE);
 	const [media, setMedia] = import_react.useState(null);
@@ -20629,14 +20828,79 @@ function App() {
 	const cleanupMediaUrls = import_react.useCallback((m) => {
 		if (m?.videoUrl) URL.revokeObjectURL(m.videoUrl);
 	}, []);
-	const handleCloseEditor = () => {
+	const handleCloseEditor = import_react.useCallback(() => {
 		triggerHaptic(8);
 		cleanupMediaUrls(media);
 		setMedia(null);
 		setBackdropUrl(null);
 		setPalette(DEFAULT_PALETTE);
 		setLoadError(null);
+	}, [cleanupMediaUrls, media]);
+	const handleBackStepRef = import_react.useRef(() => false);
+	handleBackStepRef.current = () => {
+		if (exitConfirmOpen) {
+			triggerHaptic(5);
+			setExitConfirmOpen(false);
+			return true;
+		}
+		if (exportOpen) {
+			triggerHaptic(6);
+			if (isExporting) abortRef.current?.abort();
+			setExportOpen(false);
+			return true;
+		}
+		if (settingsOpen) {
+			triggerHaptic(6);
+			setSettingsOpen(false);
+			return true;
+		}
+		if (editorComingSoonOpen) {
+			triggerHaptic(6);
+			setEditorComingSoonOpen(false);
+			return true;
+		}
+		if (media) {
+			if (activeTab === "logo") {
+				triggerHaptic(6);
+				setActiveTab("datos");
+				return true;
+			}
+			if (activeTab === "datos") {
+				triggerHaptic(6);
+				setActiveTab("estilos");
+				return true;
+			}
+			handleCloseEditor();
+			return true;
+		}
+		triggerHaptic(8);
+		setExitConfirmOpen(true);
+		return true;
 	};
+	import_react.useEffect(() => {
+		const win = window;
+		win.__wmHandleBack = () => handleBackStepRef.current();
+		const isNative = Capacitor.isNativePlatform();
+		if (!isNative && typeof window.history?.pushState === "function") try {
+			window.history.pushState({ wmGuard: true }, "");
+		} catch {}
+		const onPopState = () => {
+			if (handleBackStepRef.current() && !isNative && typeof window.history?.pushState === "function") try {
+				window.history.pushState({ wmGuard: true }, "");
+			} catch {}
+		};
+		window.addEventListener("popstate", onPopState);
+		return () => {
+			delete win.__wmHandleBack;
+			window.removeEventListener("popstate", onPopState);
+		};
+	}, []);
+	const handleConfirmExit = import_react.useCallback(() => {
+		triggerHaptic(10);
+		setExitConfirmOpen(false);
+		const bridge = window.AppBridge;
+		if (bridge?.exitApp) bridge.exitApp();
+	}, []);
 	const handleSelectFile = async (file, requestedMode) => {
 		setIsLoadingFile(true);
 		setLoadError(null);
@@ -20755,6 +21019,10 @@ function App() {
 				setExportMode(kind === "motion_photo" ? "motion_photo" : "photo_jpeg");
 				setExportQuality("original");
 				setData(baseData);
+				if (kind === "motion_photo") setStyle((prev) => ({
+					...prev,
+					motionWatermarkEndOnly: true
+				}));
 			}
 			setActiveTab("estilos");
 		} catch (err) {
@@ -21020,7 +21288,9 @@ function App() {
 			onOpenSettings: handleOpenSettings,
 			onSelectFile: handleSelectFile,
 			isLoadingFile,
-			errorMsg: loadError
+			errorMsg: loadError,
+			editorComingSoonOpen,
+			onSetEditorComingSoon: setEditorComingSoonOpen
 		}),
 		/* @__PURE__ */ import_jsx_runtime.jsx(SettingsSheet, {
 			open: settingsOpen,
@@ -21030,6 +21300,15 @@ function App() {
 			onChangeTheme: handleChangeTheme,
 			onChangeLanguage: handleChangeLanguage,
 			onClose: () => setSettingsOpen(false)
+		}),
+		exitConfirmOpen && /* @__PURE__ */ import_jsx_runtime.jsx(ExitConfirmModal, {
+			langCode,
+			cancelLabel: t.cancel,
+			onCancel: () => {
+				triggerHaptic(5);
+				setExitConfirmOpen(false);
+			},
+			onConfirm: handleConfirmExit
 		}),
 		toastMsg && /* @__PURE__ */ import_jsx_runtime.jsx(ToastBanner, { message: toastMsg })
 	] });
@@ -21239,6 +21518,83 @@ var ToastBanner = ({ message }) => /* @__PURE__ */ import_jsx_runtime.jsx("div",
 	className: "fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full ios-glass-strong text-[var(--wm-fg)] text-xs font-semibold pointer-events-none whitespace-nowrap",
 	children: message
 });
+var EXIT_COPY = {
+	es: {
+		title: "¿Salir de Watermark?",
+		desc: "Puedes volver a abrirla en cualquier momento.",
+		exit: "Salir"
+	},
+	en: {
+		title: "Exit Watermark?",
+		desc: "You can open it again anytime.",
+		exit: "Exit"
+	},
+	pt: {
+		title: "Sair do Watermark?",
+		desc: "Você pode abrir novamente a qualquer momento.",
+		exit: "Sair"
+	},
+	fr: {
+		title: "Quitter Watermark ?",
+		desc: "Vous pourrez la rouvrir à tout moment.",
+		exit: "Quitter"
+	},
+	de: {
+		title: "Watermark beenden?",
+		desc: "Du kannst die App jederzeit wieder öffnen.",
+		exit: "Beenden"
+	},
+	it: {
+		title: "Uscire da Watermark?",
+		desc: "Puoi riaprirla in qualsiasi momento.",
+		exit: "Esci"
+	}
+};
+var ExitConfirmModal = ({ langCode, cancelLabel, onCancel, onConfirm }) => {
+	const copy = EXIT_COPY[langCode] || EXIT_COPY.es;
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/18 dark:bg-black/38 backdrop-blur-md",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "exit-confirm-title",
+		onClick: onCancel,
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-[320px] rounded-[32px] ios-glass-strong p-6 flex flex-col items-center text-center gap-3 wm-sheet-enter",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "w-12 h-12 rounded-2xl ios-glass-pill flex items-center justify-center text-[var(--wm-accent)]",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(LogOut, { className: "w-5 h-5 stroke-[1.8]" })
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-col gap-1",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						id: "exit-confirm-title",
+						className: "text-[18px] font-semibold tracking-tight text-[var(--wm-fg)]",
+						children: copy.title
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-[var(--wm-fg-muted)] leading-relaxed",
+						children: copy.desc
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mt-2 w-full grid grid-cols-2 gap-2.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onCancel,
+						className: "min-h-[44px] rounded-full ios-glass-pill text-sm font-medium text-[var(--wm-fg)] active:scale-[0.98] transition-transform cursor-pointer",
+						children: cancelLabel
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onConfirm,
+						className: "min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold active:scale-[0.98] transition-transform cursor-pointer",
+						children: copy.exit
+					})]
+				})
+			]
+		})
+	});
+};
 // src/main.tsx
 import_client.createRoot(document.getElementById("root")).render(/* @__PURE__ */ import_jsx_runtime.jsx(App, {}));
 export { WebPlugin as n, buildRequestInit as r, Encoding as t };

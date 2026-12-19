@@ -12,6 +12,8 @@ interface HomeScreenProps {
   onSelectFile: (file: File, requestedMode: MediaKind) => void;
   isLoadingFile: boolean;
   errorMsg: string | null;
+  editorComingSoonOpen: boolean;
+  onSetEditorComingSoon: (open: boolean) => void;
 }
 
 const SILHOUETTE_SEQUENCE: { id: WatermarkStyleId; labelKey: keyof UIStrings }[] = [
@@ -31,12 +33,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
   onSelectFile,
   isLoadingFile,
   errorMsg,
+  editorComingSoonOpen,
+  onSetEditorComingSoon,
 }) => {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
   const [isPicking, setIsPicking] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
-  const [showEditorComingSoon, setShowEditorComingSoon] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const [cycleTick, setCycleTick] = useState(0);
 
@@ -202,7 +205,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
             type="button"
             onClick={() => {
               triggerHaptic(6);
-              setShowEditorComingSoon(true);
+              onSetEditorComingSoon(true);
             }}
             className="min-h-[54px] rounded-[24px] ios-glass-pill hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 px-6 text-[var(--wm-fg)] cursor-pointer"
           >
@@ -224,13 +227,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
         </div>
       </main>
 
-      {showEditorComingSoon && (
+      {editorComingSoonOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/18 dark:bg-black/38 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-labelledby="photo-editor-coming-soon-title"
-          onClick={() => setShowEditorComingSoon(false)}
+          onClick={() => onSetEditorComingSoon(false)}
         >
           <div
             className="w-full max-w-[320px] rounded-[32px] ios-glass-strong p-6 flex flex-col items-center text-center gap-3 wm-sheet-enter"
@@ -257,7 +260,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
               type="button"
               onClick={() => {
                 triggerHaptic(6);
-                setShowEditorComingSoon(false);
+                onSetEditorComingSoon(false);
               }}
               className="mt-2 w-full min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold active:scale-[0.98] transition-transform cursor-pointer"
             >

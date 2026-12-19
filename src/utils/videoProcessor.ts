@@ -7,7 +7,7 @@ import {
 } from '../types/watermark';
 import { buildEditedExifSegment, injectExifIntoJpeg } from './exif';
 import { buildMotionPhotoJpeg } from './motionPhoto';
-import { computeMotionWatermarkAlpha, renderWatermark } from './renderer';
+import { computeMotionWatermarkReveal, renderWatermark } from './renderer';
 
 export interface VideoProbeResult {
   width: number;
@@ -311,6 +311,9 @@ export async function exportWatermarkedVideo({
     });
 
     frameCtx.drawImage(video, 0, 0, vidW, vidH);
+    const initReveal = isMotionPhoto
+      ? computeMotionWatermarkReveal(style, 'motion_photo', trimStartSec, trimStartSec, trimEndSec)
+      : { alpha: 1, progress: 1 };
     renderWatermark({
       sourceCanvas: frameCanvas,
       targetCanvas: outCanvas,
@@ -320,9 +323,8 @@ export async function exportWatermarkedVideo({
       palette,
       customLogoImg,
       maxDimension: maxDim,
-      overlayOpacityMultiplier: isMotionPhoto
-        ? computeMotionWatermarkAlpha(style, 'motion_photo', trimStartSec, trimStartSec, trimEndSec)
-        : 1,
+      overlayOpacityMultiplier: initReveal.alpha,
+      overlayRevealProgress: initReveal.progress,
     });
 
     const outW = outCanvas.width;
@@ -397,6 +399,9 @@ export async function exportWatermarkedVideo({
         if (signal.aborted) return;
 
         frameCtx.drawImage(video, 0, 0, vidW, vidH);
+        const tickReveal = isMotionPhoto
+          ? computeMotionWatermarkReveal(style, 'motion_photo', video.currentTime, trimStartSec, trimEndSec)
+          : { alpha: 1, progress: 1 };
         renderWatermark({
           sourceCanvas: frameCanvas,
           targetCanvas: outCanvas,
@@ -406,9 +411,8 @@ export async function exportWatermarkedVideo({
           palette,
           customLogoImg,
           maxDimension: maxDim,
-          overlayOpacityMultiplier: isMotionPhoto
-            ? computeMotionWatermarkAlpha(style, 'motion_photo', video.currentTime, trimStartSec, trimEndSec)
-            : 1,
+          overlayOpacityMultiplier: tickReveal.alpha,
+          overlayRevealProgress: tickReveal.progress,
         });
 
         const elapsed = Math.max(0, video.currentTime - trimStartSec);

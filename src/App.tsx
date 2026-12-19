@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, LogOut } from 'lucide-react';
 import { DatosTab } from './components/DatosTab';
 import { EstilosTab } from './components/EstilosTab';
 import { ExportOutputMode, ExportSheet } from './components/ExportSheet';
@@ -65,7 +65,7 @@ const INITIAL_STYLE: WatermarkStyleConfig = {
   styleId: 'liquid_glass',
   labBarTone: 'white',
   showBottomScrim: true,
-  motionWatermarkEndOnly: false,
+  motionWatermarkEndOnly: true,
   watermarkScale: 1.0,
   textScale: 1.0,
   watermarkOpacity: 1.0,
@@ -157,6 +157,8 @@ export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadThemePreference());
   const [language, setLanguage] = useState<LanguageSetting>(() => loadLanguagePreference());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editorComingSoonOpen, setEditorComingSoonOpen] = useState(false);
+  const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
 
   const { code: langCode, dir: textDir, t } = resolveLanguage(language);
 
@@ -311,14 +313,100 @@ export default function App() {
     }
   }, []);
 
-  const handleCloseEditor = () => {
+  const handleCloseEditor = useCallback(() => {
     triggerHaptic(8);
     cleanupMediaUrls(media);
     setMedia(null);
     setBackdropUrl(null);
     setPalette(DEFAULT_PALETTE);
     setLoadError(null);
+  }, [cleanupMediaUrls, media]);
+
+  // Step-by-step back unwinding for Android back gesture / 3-button back / browser back
+  const handleBackStepRef = useRef<() => boolean>(() => false);
+  handleBackStepRef.current = () => {
+    if (exitConfirmOpen) {
+      triggerHaptic(5);
+      setExitConfirmOpen(false);
+      return true;
+    }
+    if (exportOpen) {
+      triggerHaptic(6);
+      if (isExporting) {
+        abortRef.current?.abort();
+      }
+      setExportOpen(false);
+      return true;
+    }
+    if (settingsOpen) {
+      triggerHaptic(6);
+      setSettingsOpen(false);
+      return true;
+    }
+    if (editorComingSoonOpen) {
+      triggerHaptic(6);
+      setEditorComingSoonOpen(false);
+      return true;
+    }
+    if (media) {
+      if (activeTab === 'logo') {
+        triggerHaptic(6);
+        setActiveTab('datos');
+        return true;
+      }
+      if (activeTab === 'datos') {
+        triggerHaptic(6);
+        setActiveTab('estilos');
+        return true;
+      }
+      handleCloseEditor();
+      return true;
+    }
+    // On HomeScreen: ask before exiting the app
+    triggerHaptic(8);
+    setExitConfirmOpen(true);
+    return true;
   };
+
+  useEffect(() => {
+    const win = window as Window & { __wmHandleBack?: () => boolean };
+    win.__wmHandleBack = () => handleBackStepRef.current();
+
+    // Gentle browser history guard so back gestures in mobile web preview also step back smoothly
+    const isNative = Capacitor.isNativePlatform();
+    if (!isNative && typeof window.history?.pushState === 'function') {
+      try {
+        window.history.pushState({ wmGuard: true }, '');
+      } catch {
+        // Ignore restricted history environments
+      }
+    }
+    const onPopState = () => {
+      const handled = handleBackStepRef.current();
+      if (handled && !isNative && typeof window.history?.pushState === 'function') {
+        try {
+          window.history.pushState({ wmGuard: true }, '');
+        } catch {
+          // Ignore
+        }
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+
+    return () => {
+      delete win.__wmHandleBack;
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, []);
+
+  const handleConfirmExit = useCallback(() => {
+    triggerHaptic(10);
+    setExitConfirmOpen(false);
+    const bridge = (window as Window & { AppBridge?: { exitApp?: () => void } }).AppBridge;
+    if (bridge?.exitApp) {
+      bridge.exitApp();
+    }
+  }, []);
 
   const handleSelectFile = async (file: File, requestedMode: MediaKind) => {
     setIsLoadingFile(true);
@@ -490,6 +578,9 @@ export default function App() {
         setExportMode(kind === 'motion_photo' ? 'motion_photo' : 'photo_jpeg');
         setExportQuality('original');
         setData(baseData);
+        if (kind === 'motion_photo') {
+          setStyle((prev) => ({ ...prev, motionWatermarkEndOnly: true }));
+        }
       }
       setActiveTab('estilos');
     } catch (err) {
@@ -806,6 +897,8 @@ export default function App() {
           onSelectFile={handleSelectFile}
           isLoadingFile={isLoadingFile}
           errorMsg={loadError}
+          editorComingSoonOpen={editorComingSoonOpen}
+          onSetEditorComingSoon={setEditorComingSoonOpen}
         />
         <SettingsSheet
           open={settingsOpen}
@@ -816,6 +909,17 @@ export default function App() {
           onChangeLanguage={handleChangeLanguage}
           onClose={() => setSettingsOpen(false)}
         />
+        {exitConfirmOpen && (
+          <ExitConfirmModal
+            langCode={langCode}
+            cancelLabel={t.cancel}
+            onCancel={() => {
+              triggerHaptic(5);
+              setExitConfirmOpen(false);
+            }}
+            onConfirm={handleConfirmExit}
+          />
+        )}
         {toastMsg && <ToastBanner message={toastMsg} />}
       </>
     );
@@ -1050,3 +1154,90 @@ const ToastBanner: React.FC<{ message: string }> = ({ message }) => (
     {message}
   </div>
 );
+
+const EXIT_COPY: Record<string, { title: string; desc: string; exit: string }> = {
+  es: {
+    title: '¿Salir de Watermark?',
+    desc: 'Puedes volver a abrirla en cualquier momento.',
+    exit: 'Salir',
+  },
+  en: {
+    title: 'Exit Watermark?',
+    desc: 'You can open it again anytime.',
+    exit: 'Exit',
+  },
+  pt: {
+    title: 'Sair do Watermark?',
+    desc: 'Você pode abrir novamente a qualquer momento.',
+    exit: 'Sair',
+  },
+  fr: {
+    title: 'Quitter Watermark ?',
+    desc: 'Vous pourrez la rouvrir à tout moment.',
+    exit: 'Quitter',
+  },
+  de: {
+    title: 'Watermark beenden?',
+    desc: 'Du kannst die App jederzeit wieder öffnen.',
+    exit: 'Beenden',
+  },
+  it: {
+    title: 'Uscire da Watermark?',
+    desc: 'Puoi riaprirla in qualsiasi momento.',
+    exit: 'Esci',
+  },
+};
+
+const ExitConfirmModal: React.FC<{
+  langCode: string;
+  cancelLabel: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}> = ({ langCode, cancelLabel, onCancel, onConfirm }) => {
+  const copy = EXIT_COPY[langCode] || EXIT_COPY.es;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/18 dark:bg-black/38 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="exit-confirm-title"
+      onClick={onCancel}
+    >
+      <div
+        className="w-full max-w-[320px] rounded-[32px] ios-glass-strong p-6 flex flex-col items-center text-center gap-3 wm-sheet-enter"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="w-12 h-12 rounded-2xl ios-glass-pill flex items-center justify-center text-[var(--wm-accent)]">
+          <LogOut className="w-5 h-5 stroke-[1.8]" />
+        </div>
+        <div className="flex flex-col gap-1">
+          <h2
+            id="exit-confirm-title"
+            className="text-[18px] font-semibold tracking-tight text-[var(--wm-fg)]"
+          >
+            {copy.title}
+          </h2>
+          <p className="text-xs text-[var(--wm-fg-muted)] leading-relaxed">
+            {copy.desc}
+          </p>
+        </div>
+        <div className="mt-2 w-full grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="min-h-[44px] rounded-full ios-glass-pill text-sm font-medium text-[var(--wm-fg)] active:scale-[0.98] transition-transform cursor-pointer"
+          >
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold active:scale-[0.98] transition-transform cursor-pointer"
+          >
+            {copy.exit}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

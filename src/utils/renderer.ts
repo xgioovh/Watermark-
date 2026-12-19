@@ -17,6 +17,12 @@ export const MOTION_END_ONLY_STYLES: WatermarkStyleId[] = [
   'minimal_bar',
   'compact_corner',
   'inline_pro',
+  'live_moment',
+  'passepartout',
+  'tech_cards',
+  'side_rail',
+  'gallery_frame',
+  'center_split',
 ];
 
 export function getStyleLabel(id: WatermarkStyleId): string {
@@ -66,6 +72,38 @@ export function getFontLabel(id: WatermarkFontId | 'inherit'): string {
   }
 }
 
+export interface MotionRevealState {
+  alpha: number;
+  progress: number;
+}
+
+export function computeMotionWatermarkReveal(
+  style: WatermarkStyleConfig,
+  mediaKind: MediaKind,
+  currentSec: number,
+  trimStartSec: number,
+  trimEndSec: number
+): MotionRevealState {
+  if (mediaKind !== 'motion_photo' || !style.motionWatermarkEndOnly) {
+    return { alpha: 1, progress: 1 };
+  }
+  const dur = Math.max(0.25, trimEndSec - trimStartSec);
+  const settleHold = Math.min(0.16, dur * 0.08);
+  const revealDur = Math.min(0.58, Math.max(0.26, dur * 0.34));
+  const revealStart = Math.max(trimStartSec, trimEndSec - settleHold - revealDur);
+
+  if (currentSec <= revealStart) {
+    return { alpha: 0, progress: 0 };
+  }
+  if (currentSec >= revealStart + revealDur) {
+    return { alpha: 1, progress: 1 };
+  }
+  const t = Math.max(0, Math.min(1, (currentSec - revealStart) / revealDur));
+  // Silky cubic ease-out matching reference Motion Photo end reveal
+  const eased = 1 - Math.pow(1 - t, 3);
+  return { alpha: eased, progress: eased };
+}
+
 export function computeMotionWatermarkAlpha(
   style: WatermarkStyleConfig,
   mediaKind: MediaKind,
@@ -73,21 +111,13 @@ export function computeMotionWatermarkAlpha(
   trimStartSec: number,
   trimEndSec: number
 ): number {
-  if (
-    mediaKind !== 'motion_photo' ||
-    !style.motionWatermarkEndOnly ||
-    !MOTION_END_ONLY_STYLES.includes(style.styleId)
-  ) {
-    return 1;
-  }
-  const dur = Math.max(0.2, trimEndSec - trimStartSec);
-  const progress = Math.max(0, Math.min(1, (currentSec - trimStartSec) / dur));
-  if (progress < 0.6) return 0;
-  if (progress < 0.8) {
-    const t = (progress - 0.6) / 0.2;
-    return t * t * (3 - 2 * t);
-  }
-  return 1;
+  return computeMotionWatermarkReveal(
+    style,
+    mediaKind,
+    currentSec,
+    trimStartSec,
+    trimEndSec
+  ).alpha;
 }
 
 export interface RenderOptions {
@@ -100,6 +130,7 @@ export interface RenderOptions {
   customLogoImg: HTMLImageElement | null;
   maxDimension?: number; // undefined = 1:1 original dimensions
   overlayOpacityMultiplier?: number; // 0..1 (used by Motion Photo end-reveal mode)
+  overlayRevealProgress?: number; // 0..1 eased motion reveal progress (fade + slide + settle)
 }
 
 function buildExifParts(data: WatermarkData): string[] {
@@ -663,6 +694,7 @@ export function renderWatermark({
   customLogoImg,
   maxDimension,
   overlayOpacityMultiplier = 1,
+  overlayRevealProgress = 1,
 }: RenderOptions): void {
   const srcW = sourceCanvas.width;
   const srcH = sourceCanvas.height;
@@ -680,6 +712,7 @@ export function renderWatermark({
   const baseScale = (Math.min(imgW, imgH) / 1000) * wmScale;
   const txtScale = style.textScale;
   const overlayMul = Math.max(0, Math.min(1, overlayOpacityMultiplier));
+  const revealProg = Math.max(0, Math.min(1, overlayRevealProgress));
 
   let outW = imgW;
   let outH = imgH;
@@ -800,6 +833,10 @@ export function renderWatermark({
     ctx.shadowOffsetY = Math.max(2, outW * 0.004);
     ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
     ctx.restore();
+  } else if (style.styleId === 'lab_bar' || style.styleId === 'minimal_bar') {
+    ctx.drawImage(workingImgCanvas, imgX, imgY, imgW, imgH);
+    ctx.fillStyle = frameBgHex;
+    ctx.fillRect(0, imgH, outW, labBarH);
   } else if (
     style.styleId === 'tech_cards' ||
     style.styleId === 'side_rail' ||
@@ -847,6 +884,30 @@ export function renderWatermark({
 
   ctx.save();
   ctx.globalAlpha = style.watermarkOpacity * overlayMul;
+  if (revealProg < 0.999) {
+    if (style.styleId === 'side_rail') {
+      const slideX = -(1 - revealProg) * Math.max(10, railW * 0.25);
+      const scale = 0.97 + 0.03 * revealProg;
+      ctx.translate(railW / 2 + slideX, outH / 2);
+      ctx.scale(scale, scale);
+      ctx.translate(-railW / 2, -outH / 2);
+    } else if (style.styleId === 'gallery_frame') {
+      const liftY = (1 - revealProg) * Math.max(8, imgH * 0.012);
+      ctx.translate(0, liftY);
+    } else {
+      const anchorY =
+        style.styleId === 'lab_bar' || style.styleId === 'minimal_bar'
+          ? imgH + labBarH * 0.5
+          : style.styleId === 'passepartout' || style.styleId === 'tech_cards'
+          ? outH - padBottom * 0.5
+          : imgH * 0.92;
+      const liftY = (1 - revealProg) * Math.max(12, imgH * 0.024);
+      const scale = 0.965 + 0.035 * revealProg;
+      ctx.translate(outW / 2, anchorY + liftY);
+      ctx.scale(scale, scale);
+      ctx.translate(-outW / 2, -anchorY);
+    }
+  }
 
   // ============================================================================
   // STYLE 1: Flotante central clásica

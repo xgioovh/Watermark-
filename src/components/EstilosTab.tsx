@@ -8,7 +8,6 @@ import {
 } from '../types/watermark';
 import { triggerHaptic } from '../utils/haptics';
 import { UIStrings } from '../utils/i18n';
-import { MOTION_END_ONLY_STYLES } from '../utils/renderer';
 
 interface EstilosTabProps {
   style: WatermarkStyleConfig;
@@ -140,18 +139,12 @@ export const EstilosTab: React.FC<EstilosTabProps> = React.memo(({
           <div>
             <div className="text-sm font-medium">{t.motionEndOnly}</div>
             <div className="text-xs text-[var(--wm-fg-muted)]">
-              {MOTION_END_ONLY_STYLES.includes(style.styleId)
-                ? 'Glass, Clásica, Barra, Minimal, Esquina'
-                : 'Glass, Clásica, Barra, Minimal, Esquina'}
+              Animación suave al final en todos los estilos
             </div>
           </div>
           <ToggleSwitch
-            checked={
-              MOTION_END_ONLY_STYLES.includes(style.styleId) &&
-              Boolean(style.motionWatermarkEndOnly)
-            }
+            checked={Boolean(style.motionWatermarkEndOnly)}
             onChange={(v) => {
-              if (!MOTION_END_ONLY_STYLES.includes(style.styleId)) return;
               triggerHaptic(8);
               onChange({ ...style, motionWatermarkEndOnly: v });
             }}
