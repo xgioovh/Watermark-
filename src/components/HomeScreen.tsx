@@ -4,12 +4,14 @@ import { Clapperboard, Image as ImageIcon, Settings, SlidersHorizontal } from 'l
 import { MediaKind, WatermarkStyleId } from '../types/watermark';
 import { triggerHaptic } from '../utils/haptics';
 import { UIStrings } from '../utils/i18n';
-import { pickMediaFromNativeGallery } from '../utils/nativeGallery';
 
 interface HomeScreenProps {
   t: UIStrings;
   onOpenSettings: () => void;
   onSelectFile: (file: File, requestedMode: MediaKind) => void;
+  onOpenGallery: (mode: MediaKind) => void;
+  onOpenPhotoEditor: () => void;
+  onRegisterFallbackPicker?: (fn: (mode: MediaKind) => void) => void;
   isLoadingFile: boolean;
   errorMsg: string | null;
   editorComingSoonOpen: boolean;
@@ -31,6 +33,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
   t,
   onOpenSettings,
   onSelectFile,
+  onOpenGallery,
+  onOpenPhotoEditor,
+  onRegisterFallbackPicker,
   isLoadingFile,
   errorMsg,
   editorComingSoonOpen,
@@ -38,14 +43,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
 }) => {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
-  const [isPicking, setIsPicking] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [cycleTick, setCycleTick] = useState(0);
 
-  const busy = isLoadingFile || isPicking;
+  const busy = isLoadingFile;
   const visibleError = pickError || errorMsg;
   const currentSilhouette = SILHOUETTE_SEQUENCE[activeIdx];
+
+  useEffect(() => {
+    if (!onRegisterFallbackPicker) return;
+    onRegisterFallbackPicker((mode: MediaKind) => {
+      if (mode === 'video') videoInputRef.current?.click();
+      else photoInputRef.current?.click();
+    });
+  }, [onRegisterFallbackPicker]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -64,29 +76,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
     }
   };
 
-  const handleOpenPicker = async (mode: MediaKind) => {
+  const handleOpenPicker = (mode: MediaKind) => {
     if (busy) return;
     setPickError(null);
     triggerHaptic(8);
     if (Capacitor.isNativePlatform()) {
-      setIsPicking(true);
-      try {
-        const picked = await pickMediaFromNativeGallery(mode);
-        if (picked) {
-          onSelectFile(picked, mode);
-        }
-        return;
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        if (msg.includes('NO_GALLERY_APP')) {
-          setPickError(t.noGalleryApp);
-        } else {
-          setPickError(t.openFileError);
-        }
-        return;
-      } finally {
-        setIsPicking(false);
-      }
+      onOpenGallery(mode);
+      return;
     }
     if (mode === 'video') videoInputRef.current?.click();
     else photoInputRef.current?.click();
@@ -205,7 +201,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
             type="button"
             onClick={() => {
               triggerHaptic(6);
-              onSetEditorComingSoon(true);
+              if (Capacitor.isNativePlatform()) {
+                onOpenPhotoEditor();
+              } else {
+                onSetEditorComingSoon(true);
+              }
             }}
             className="min-h-[54px] rounded-[24px] ios-glass-pill hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 px-6 text-[var(--wm-fg)] cursor-pointer"
           >

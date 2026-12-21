@@ -7,6 +7,7 @@ import { DatosTab } from './components/DatosTab';
 import { EstilosTab } from './components/EstilosTab';
 import { ExportOutputMode, ExportSheet } from './components/ExportSheet';
 import { HomeScreen } from './components/HomeScreen';
+import { InAppGalleryHandle, InAppGalleryModal } from './components/InAppGalleryModal';
 import { LogoTab } from './components/LogoTab';
 import { buildBlurredBackdropDataUrl, PhotoBackdrop } from './components/PhotoBackdrop';
 import { PreviewCanvas } from './components/PreviewCanvas';
@@ -34,6 +35,7 @@ import {
 import { parseMotionPhoto } from './utils/motionPhoto';
 import {
   getNativeDeviceName,
+  openNativePhotoEditor,
   saveExportToNativeGallery,
 } from './utils/nativeGallery';
 import {
@@ -159,6 +161,10 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editorComingSoonOpen, setEditorComingSoonOpen] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [galleryMode, setGalleryMode] = useState<MediaKind>('photo');
+  const galleryRef = useRef<InAppGalleryHandle>(null);
+  const fallbackWebPickerRef = useRef<((mode: MediaKind) => void) | null>(null);
 
   const { code: langCode, dir: textDir, t } = resolveLanguage(language);
 
@@ -313,6 +319,105 @@ export default function App() {
     }
   }, []);
 
+  const handleOpenPhotoEditor = useCallback(async () => {
+    try {
+      const handoff = await openNativePhotoEditor();
+      if (!handoff) return;
+
+      const { file, exif } = handoff;
+      const parseRational = (raw?: string): number | null => {
+        if (!raw) return null;
+        if (raw.includes('/')) {
+          const [n, d] = raw.split('/').map(Number);
+          return d && Number.isFinite(n / d) ? n / d : null;
+        }
+        const v = Number(raw);
+        return Number.isFinite(v) ? v : null;
+      };
+
+      const focalNum = parseRational(exif.focal35mm) ?? parseRational(exif.focalLength);
+      const fNum = parseRational(exif.fNumber);
+      const expNum = parseRational(exif.exposureTime);
+
+      const mappedExif: Partial<WatermarkData> = {
+        make: exif.make || undefined,
+        model: exif.model || undefined,
+        focalLength: focalNum ? `${Math.round(focalNum)}mm` : undefined,
+        aperture: fNum ? `f/${fNum % 1 === 0 ? fNum.toFixed(0) : fNum.toFixed(1)}` : undefined,
+        shutterSpeed: expNum
+          ? expNum >= 1
+            ? `${expNum.toFixed(1)}s`
+            : `1/${Math.max(1, Math.round(1 / expNum))}s`
+          : undefined,
+        iso: exif.iso ? `ISO ${exif.iso.replace(/[^0-9]/g, '')}` : undefined,
+        dateTimeRaw: exif.dateTimeOriginal || exif.dateTime || undefined,
+      };
+
+      setIsLoadingFile(true);
+      setLoadError(null);
+
+      const coverCanvas = await decodeImageWithOrientation(file, 1);
+      const extracted = extractPaletteFromCanvas(coverCanvas);
+      setPalette(extracted);
+      setBackdropUrl(buildBlurredBackdropDataUrl(coverCanvas));
+
+      const exifMarketingName = resolveMarketingDeviceName(
+        mappedExif.make,
+        mappedExif.model
+      );
+      const resolvedDeviceName =
+        savedDeviceNameRef.current !== null
+          ? savedDeviceNameRef.current
+          : exifMarketingName || nativeDeviceNameRef.current || 'Mi Dispositivo';
+
+      const baseData: WatermarkData = {
+        ...makeDefaultData(),
+        ...Object.fromEntries(
+          Object.entries(mappedExif).filter(([, v]) => v !== undefined)
+        ),
+        model: resolvedDeviceName,
+        make: '',
+        showGps: false,
+      };
+
+      const loaded: LoadedMedia = {
+        kind: 'photo',
+        fileName: file.name,
+        fileSize: file.size,
+        mimeType: 'image/png',
+        width: coverCanvas.width,
+        height: coverCanvas.height,
+        coverCanvas,
+        originalExifSegment: null,
+        originalExifData: mappedExif,
+        videoBlob: null,
+        videoUrl: null,
+        durationSec: 0,
+        fpsEstimate: 30,
+        hasAudio: false,
+        presentationTimestampUs: 0,
+        trimStartSec: 0,
+        trimEndSec: 0,
+        coverTimeSec: 0,
+        keepAudio: false,
+      };
+
+      cleanupMediaUrls(media);
+      setMedia(loaded);
+      setExportMode('photo_png');
+      setExportQuality('original');
+      setData(baseData);
+      setActiveTab('estilos');
+      setToastMsg('Foto editada lista para añadir marca');
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : 'No se pudo abrir el editor de fotos.'
+      );
+    } finally {
+      setIsLoadingFile(false);
+    }
+  }, [cleanupMediaUrls, media]);
+
   const handleCloseEditor = useCallback(() => {
     triggerHaptic(8);
     cleanupMediaUrls(media);
@@ -346,6 +451,9 @@ export default function App() {
     if (editorComingSoonOpen) {
       triggerHaptic(6);
       setEditorComingSoonOpen(false);
+      return true;
+    }
+    if (galleryOpen && galleryRef.current?.handleBack()) {
       return true;
     }
     if (media) {
@@ -895,10 +1003,27 @@ export default function App() {
           t={t}
           onOpenSettings={handleOpenSettings}
           onSelectFile={handleSelectFile}
+          onOpenGallery={(mode) => {
+            setGalleryMode(mode);
+            setGalleryOpen(true);
+          }}
+          onOpenPhotoEditor={handleOpenPhotoEditor}
+          onRegisterFallbackPicker={(fn) => {
+            fallbackWebPickerRef.current = fn;
+          }}
           isLoadingFile={isLoadingFile}
           errorMsg={loadError}
           editorComingSoonOpen={editorComingSoonOpen}
           onSetEditorComingSoon={setEditorComingSoonOpen}
+        />
+        <InAppGalleryModal
+          ref={galleryRef}
+          open={galleryOpen}
+          mode={galleryMode}
+          langCode={langCode}
+          onClose={() => setGalleryOpen(false)}
+          onSelectFile={handleSelectFile}
+          onFallbackWebPicker={(mode) => fallbackWebPickerRef.current?.(mode)}
         />
         <SettingsSheet
           open={settingsOpen}

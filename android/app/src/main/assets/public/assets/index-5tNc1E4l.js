@@ -12149,10 +12149,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-Ct7VzJAJ.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-CgEr9o1z.js").then((m) => new m.FilesystemWeb()), []) });
 f();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BZ--ZUt5.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-CWj0G_YL.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12317,6 +12317,36 @@ var Eraser = createLucideIcon("eraser", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ExternalLink = createLucideIcon("external-link", [
+	["path", {
+		d: "M15 3h6v6",
+		key: "1q9fwt"
+	}],
+	["path", {
+		d: "M10 14 21 3",
+		key: "gplh6r"
+	}],
+	["path", {
+		d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+		key: "a6xqqp"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Folder = createLucideIcon("folder", [["path", {
+	d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+	key: "1kt360"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Globe = createLucideIcon("globe", [
 	["circle", {
 		cx: "12",
@@ -12455,6 +12485,30 @@ var Plus = createLucideIcon("plus", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var RefreshCw = createLucideIcon("refresh-cw", [
+	["path", {
+		d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
+		key: "v9h5vc"
+	}],
+	["path", {
+		d: "M21 3v5h-5",
+		key: "1q7to0"
+	}],
+	["path", {
+		d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",
+		key: "3uifl3"
+	}],
+	["path", {
+		d: "M8 16H3v5",
+		key: "1cv678"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var RotateCcw = createLucideIcon("rotate-ccw", [["path", {
 	d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",
 	key: "1357e3"
@@ -12492,6 +12546,26 @@ var Settings = createLucideIcon("settings", [["path", {
 	r: "3",
 	key: "1v7zrd"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ShieldAlert = createLucideIcon("shield-alert", [
+	["path", {
+		d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+		key: "oel41y"
+	}],
+	["path", {
+		d: "M12 8v4",
+		key: "1got3b"
+	}],
+	["path", {
+		d: "M12 16h.01",
+		key: "1drbdi"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12536,6 +12610,24 @@ var SlidersHorizontal = createLucideIcon("sliders-horizontal", [
 		key: "a7s4jb"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Smartphone = createLucideIcon("smartphone", [["rect", {
+	width: "14",
+	height: "20",
+	x: "5",
+	y: "2",
+	rx: "2",
+	ry: "2",
+	key: "1yt0o3"
+}], ["path", {
+	d: "M12 18h.01",
+	key: "mhygvu"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -14179,62 +14271,6 @@ var ExportSheet = ({ open, actionMode, mediaKind, quality, outputMode, isExporti
 		})
 	});
 };
-// src/utils/nativeGallery.ts
-var GalleryPicker = registerPlugin("GalleryPicker");
-function base64ToUint8Array(base64) {
-	const clean = base64.includes(",") ? base64.split(",")[1] : base64;
-	const bin = atob(clean);
-	const len = bin.length;
-	const bytes = new Uint8Array(len);
-	for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-	return bytes;
-}
-async function pickMediaFromNativeGallery(mode) {
-	if (!Capacitor.isNativePlatform()) return null;
-	try {
-		const res = await GalleryPicker.pickMedia({ mode });
-		const fallbackMime = res.mimeType || (mode === "video" ? "video/mp4" : "image/jpeg");
-		const fileUrl = Capacitor.convertFileSrc(res.path);
-		let blob = null;
-		try {
-			const response = await fetch(fileUrl);
-			if (response.ok) blob = await response.blob();
-		} catch {
-			blob = null;
-		}
-		if (!blob || blob.size === 0) {
-			const readRes = res.cacheName ? await Filesystem.readFile({
-				path: res.cacheName,
-				directory: Directory.Cache
-			}) : await Filesystem.readFile({ path: res.path.startsWith("file://") ? res.path : `file://${res.path}` });
-			if (typeof readRes.data === "string") {
-				const bytes = base64ToUint8Array(readRes.data);
-				blob = new Blob([bytes.buffer], { type: fallbackMime });
-			} else if (readRes.data instanceof Blob) blob = readRes.data;
-		}
-		if (!blob || blob.size === 0) throw new Error("No se pudo leer el archivo seleccionado");
-		return new File([blob], res.name || "media", { type: res.mimeType || blob.type || fallbackMime });
-	} catch (err) {
-		if ((err instanceof Error ? err.message : String(err)).includes("CANCELLED")) return null;
-		throw err;
-	}
-}
-async function saveExportToNativeGallery(filePath, fileName, mimeType) {
-	if (!Capacitor.isNativePlatform()) return null;
-	return (await GalleryPicker.saveToGallery({
-		filePath,
-		fileName,
-		mimeType
-	})).album || "Pictures/Watermark";
-}
-async function getNativeDeviceName() {
-	if (!Capacitor.isNativePlatform()) return null;
-	try {
-		return (await GalleryPicker.getDeviceName()).name?.trim() || null;
-	} catch {
-		return null;
-	}
-}
 // src/components/HomeScreen.tsx
 var SILHOUETTE_SEQUENCE = [
 	{
@@ -14270,16 +14306,22 @@ var SILHOUETTE_SEQUENCE = [
 		labelKey: "styleLive"
 	}
 ];
-var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, isLoadingFile, errorMsg, editorComingSoonOpen, onSetEditorComingSoon }) => {
+var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, onOpenGallery, onOpenPhotoEditor, onRegisterFallbackPicker, isLoadingFile, errorMsg, editorComingSoonOpen, onSetEditorComingSoon }) => {
 	const photoInputRef = import_react.useRef(null);
 	const videoInputRef = import_react.useRef(null);
-	const [isPicking, setIsPicking] = import_react.useState(false);
 	const [pickError, setPickError] = import_react.useState(null);
 	const [activeIdx, setActiveIdx] = import_react.useState(0);
 	const [cycleTick, setCycleTick] = import_react.useState(0);
-	const busy = isLoadingFile || isPicking;
+	const busy = isLoadingFile;
 	const visibleError = pickError || errorMsg;
 	const currentSilhouette = SILHOUETTE_SEQUENCE[activeIdx];
+	import_react.useEffect(() => {
+		if (!onRegisterFallbackPicker) return;
+		onRegisterFallbackPicker((mode) => {
+			if (mode === "video") videoInputRef.current?.click();
+			else photoInputRef.current?.click();
+		});
+	}, [onRegisterFallbackPicker]);
 	import_react.useEffect(() => {
 		const timer = window.setInterval(() => {
 			setActiveIdx((prev) => (prev + 1) % SILHOUETTE_SEQUENCE.length);
@@ -14295,23 +14337,13 @@ var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, isLoading
 			onSelectFile(file, mode);
 		}
 	};
-	const handleOpenPicker = async (mode) => {
+	const handleOpenPicker = (mode) => {
 		if (busy) return;
 		setPickError(null);
 		triggerHaptic(8);
 		if (Capacitor.isNativePlatform()) {
-			setIsPicking(true);
-			try {
-				const picked = await pickMediaFromNativeGallery(mode);
-				if (picked) onSelectFile(picked, mode);
-				return;
-			} catch (err) {
-				if ((err instanceof Error ? err.message : String(err)).includes("NO_GALLERY_APP")) setPickError(t.noGalleryApp);
-				else setPickError(t.openFileError);
-				return;
-			} finally {
-				setIsPicking(false);
-			}
+			onOpenGallery(mode);
+			return;
 		}
 		if (mode === "video") videoInputRef.current?.click();
 		else photoInputRef.current?.click();
@@ -14418,7 +14450,8 @@ var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, isLoading
 								type: "button",
 								onClick: () => {
 									triggerHaptic(6);
-									onSetEditorComingSoon(true);
+									if (Capacitor.isNativePlatform()) onOpenPhotoEditor();
+									else onSetEditorComingSoon(true);
 								},
 								className: "min-h-[54px] rounded-[24px] ios-glass-pill hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 px-6 text-[var(--wm-fg)] cursor-pointer",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(SlidersHorizontal, { className: "w-[18px] h-[18px] stroke-[1.75] text-[var(--wm-fg-muted)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -14574,6 +14607,812 @@ var WatermarkSilhouette = ({ id }) => {
 		]
 	});
 };
+// src/utils/nativeGallery.ts
+var GalleryPicker = registerPlugin("GalleryPicker");
+function base64ToUint8Array(base64) {
+	const clean = base64.includes(",") ? base64.split(",")[1] : base64;
+	const bin = atob(clean);
+	const len = bin.length;
+	const bytes = new Uint8Array(len);
+	for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+	return bytes;
+}
+async function readPickedResultToFile(res, mode) {
+	const fallbackMime = res.mimeType || (mode === "video" ? "video/mp4" : "image/jpeg");
+	const fileUrl = Capacitor.convertFileSrc(res.path);
+	let blob = null;
+	try {
+		const response = await fetch(fileUrl);
+		if (response.ok) blob = await response.blob();
+	} catch {
+		blob = null;
+	}
+	if (!blob || blob.size === 0) {
+		const readRes = res.cacheName ? await Filesystem.readFile({
+			path: res.cacheName,
+			directory: Directory.Cache
+		}) : await Filesystem.readFile({ path: res.path.startsWith("file://") ? res.path : `file://${res.path}` });
+		if (typeof readRes.data === "string") {
+			const bytes = base64ToUint8Array(readRes.data);
+			blob = new Blob([bytes.buffer], { type: fallbackMime });
+		} else if (readRes.data instanceof Blob) blob = readRes.data;
+	}
+	if (!blob || blob.size === 0) throw new Error("No se pudo leer el archivo seleccionado");
+	return new File([blob], res.name || "media", { type: res.mimeType || blob.type || fallbackMime });
+}
+var jsThumbCache = /* @__PURE__ */ new Map();
+var JS_THUMB_CACHE_MAX = 260;
+async function checkGooglePhotosInstalled() {
+	if (!Capacitor.isNativePlatform()) return false;
+	try {
+		const res = await GalleryPicker.hasGooglePhotos();
+		return Boolean(res.installed);
+	} catch {
+		return false;
+	}
+}
+async function ensureNativeMediaPermission(mode) {
+	if (!Capacitor.isNativePlatform()) return "denied";
+	try {
+		return (await GalleryPicker.ensureMediaPermission({ mode })).status || "denied";
+	} catch {
+		return "denied";
+	}
+}
+async function listNativeAlbums(mode) {
+	if (!Capacitor.isNativePlatform()) return {
+		albums: [],
+		totalCount: 0
+	};
+	return GalleryPicker.listMediaAlbums({ mode });
+}
+async function listNativeMediaItems(mode, albumId, offset, limit = 90) {
+	if (!Capacitor.isNativePlatform()) return {
+		items: [],
+		total: 0,
+		hasMore: false
+	};
+	return GalleryPicker.listMediaItems({
+		mode,
+		albumId,
+		offset,
+		limit
+	});
+}
+async function fetchNativeThumbnail(id, mode, size = 280) {
+	if (!id || !Capacitor.isNativePlatform()) return null;
+	const key = `${mode === "video" ? "v" : "i"}_${id}_${size}`;
+	const hit = jsThumbCache.get(key);
+	if (hit) return hit;
+	try {
+		const res = await GalleryPicker.getMediaThumbnail({
+			id,
+			mode,
+			size
+		});
+		if (res?.dataUrl) {
+			if (jsThumbCache.size >= JS_THUMB_CACHE_MAX) {
+				const firstKey = jsThumbCache.keys().next().value;
+				if (firstKey) jsThumbCache.delete(firstKey);
+			}
+			jsThumbCache.set(key, res.dataUrl);
+			return res.dataUrl;
+		}
+		return null;
+	} catch {
+		return null;
+	}
+}
+async function openNativeMediaItem(item, mode) {
+	if (!Capacitor.isNativePlatform()) return null;
+	return readPickedResultToFile(await GalleryPicker.openMediaById({
+		id: item.id,
+		mode,
+		name: item.name,
+		mimeType: item.mimeType
+	}), mode);
+}
+async function pickMediaFromNativeGallery(mode, preferGooglePhotos = false) {
+	if (!Capacitor.isNativePlatform()) return null;
+	try {
+		return readPickedResultToFile(await GalleryPicker.pickMedia({
+			mode,
+			preferGooglePhotos
+		}), mode);
+	} catch (err) {
+		if ((err instanceof Error ? err.message : String(err)).includes("CANCELLED")) return null;
+		throw err;
+	}
+}
+async function saveExportToNativeGallery(filePath, fileName, mimeType) {
+	if (!Capacitor.isNativePlatform()) return null;
+	return (await GalleryPicker.saveToGallery({
+		filePath,
+		fileName,
+		mimeType
+	})).album || "Pictures/Watermark";
+}
+async function getNativeDeviceName() {
+	if (!Capacitor.isNativePlatform()) return null;
+	try {
+		return (await GalleryPicker.getDeviceName()).name?.trim() || null;
+	} catch {
+		return null;
+	}
+}
+async function openNativePhotoEditor() {
+	if (!Capacitor.isNativePlatform()) return null;
+	const res = await GalleryPicker.openPhotoEditor();
+	if (!res?.sendToWatermark || !res.path) return null;
+	return {
+		file: await readPickedResultToFile({
+			path: res.path,
+			cacheName: res.cacheName,
+			name: res.name || "editada.png",
+			mimeType: res.mimeType || "image/png",
+			size: res.size || 0
+		}, "photo"),
+		exif: res.exif || {}
+	};
+}
+// src/components/InAppGalleryModal.tsx
+var COPY = {
+	es: {
+		photos: "Fotos",
+		videos: "Videos",
+		recent: "Recientes",
+		folders: "Carpetas",
+		all: "Todo",
+		deviceGallery: "Galería del teléfono",
+		googlePhotos: "Google Fotos",
+		noItems: "No hay elementos en esta carpeta",
+		noFolders: "No se encontraron carpetas",
+		permTitle: "Acceso a tus archivos",
+		permDesc: "Permite el acceso para explorar tus carpetas al instante y sin internet.",
+		allowAccess: "Permitir acceso",
+		limitedBanner: "Mostrando solo los elementos permitidos.",
+		opening: "Abriendo...",
+		loading: "Cargando galería...",
+		webTitle: "Galería del dispositivo",
+		webDesc: "La galería por carpetas integrada funciona en la app de Android. Aquí puedes elegir un archivo.",
+		chooseFile: "Elegir archivo",
+		otherApp: "Otra app"
+	},
+	en: {
+		photos: "Photos",
+		videos: "Videos",
+		recent: "Recent",
+		folders: "Folders",
+		all: "All",
+		deviceGallery: "Device gallery",
+		googlePhotos: "Google Photos",
+		noItems: "No items in this folder",
+		noFolders: "No folders found",
+		permTitle: "Access your media",
+		permDesc: "Allow access to browse all your folders instantly and offline.",
+		allowAccess: "Allow access",
+		limitedBanner: "Showing selected items only.",
+		opening: "Opening...",
+		loading: "Loading gallery...",
+		webTitle: "Device gallery",
+		webDesc: "The built-in folder gallery runs inside the Android app. Pick a file here to continue.",
+		chooseFile: "Choose file",
+		otherApp: "Other app"
+	},
+	pt: {
+		photos: "Fotos",
+		videos: "Vídeos",
+		recent: "Recentes",
+		folders: "Pastas",
+		all: "Tudo",
+		deviceGallery: "Galeria do aparelho",
+		googlePhotos: "Google Fotos",
+		noItems: "Sem itens nesta pasta",
+		noFolders: "Nenhuma pasta encontrada",
+		permTitle: "Acesso aos arquivos",
+		permDesc: "Permita o acesso para ver todas as pastas rapidamente e sem internet.",
+		allowAccess: "Permitir acesso",
+		limitedBanner: "Mostrando apenas itens permitidos.",
+		opening: "Abrindo...",
+		loading: "Carregando galeria...",
+		webTitle: "Galeria do aparelho",
+		webDesc: "A galeria por pastas funciona no app Android. Escolha um arquivo aqui.",
+		chooseFile: "Escolher arquivo",
+		otherApp: "Outro app"
+	}
+};
+function formatDuration(ms) {
+	if (!ms || ms <= 0) return "0:00";
+	const totalSec = Math.max(0, Math.round(ms / 1e3));
+	const m = Math.floor(totalSec / 60);
+	const s = totalSec % 60;
+	return `${m}:${String(s).padStart(2, "0")}`;
+}
+var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose, onSelectFile, onFallbackWebPicker }, ref) => {
+	const copy = COPY[langCode] || COPY.es;
+	const isNative = Capacitor.isNativePlatform();
+	const [view, setView] = import_react.useState("grid");
+	const [permStatus, setPermStatus] = import_react.useState("checking");
+	const [albums, setAlbums] = import_react.useState([]);
+	const [selectedAlbumId, setSelectedAlbumId] = import_react.useState("all");
+	const [cameFromAlbums, setCameFromAlbums] = import_react.useState(false);
+	const [items, setItems] = import_react.useState([]);
+	const [totalItems, setTotalItems] = import_react.useState(0);
+	const [hasMore, setHasMore] = import_react.useState(false);
+	const [isLoadingAlbums, setIsLoadingAlbums] = import_react.useState(false);
+	const [isLoadingItems, setIsLoadingItems] = import_react.useState(false);
+	const [isOpeningId, setIsOpeningId] = import_react.useState(null);
+	const [isLaunchingExternal, setIsLaunchingExternal] = import_react.useState(false);
+	const [googlePhotosAvailable, setGooglePhotosAvailable] = import_react.useState(false);
+	const [showExternalMenu, setShowExternalMenu] = import_react.useState(false);
+	const [errorMsg, setErrorMsg] = import_react.useState(null);
+	const scrollRef = import_react.useRef(null);
+	const sentinelRef = import_react.useRef(null);
+	const loadSeqRef = import_react.useRef(0);
+	const activeAlbum = albums.find((a) => a.id === selectedAlbumId) || {
+		id: "all",
+		name: copy.all,
+		count: totalItems,
+		coverId: "",
+		isVideo: mode === "video"
+	};
+	import_react.useImperativeHandle(ref, () => ({ handleBack: () => {
+		if (!open) return false;
+		if (showExternalMenu) {
+			triggerHaptic(5);
+			setShowExternalMenu(false);
+			return true;
+		}
+		if (view === "grid" && selectedAlbumId !== "all") {
+			triggerHaptic(6);
+			if (cameFromAlbums) setView("albums");
+			else setSelectedAlbumId("all");
+			return true;
+		}
+		if (view === "albums") {
+			triggerHaptic(6);
+			setView("grid");
+			return true;
+		}
+		triggerHaptic(6);
+		onClose();
+		return true;
+	} }), [
+		open,
+		showExternalMenu,
+		view,
+		selectedAlbumId,
+		cameFromAlbums,
+		onClose
+	]);
+	const fetchPage = import_react.useCallback(async (albumId, offset, replace) => {
+		if (!isNative) return;
+		const seq = ++loadSeqRef.current;
+		setIsLoadingItems(true);
+		setErrorMsg(null);
+		try {
+			const res = await listNativeMediaItems(mode, albumId, offset, 90);
+			if (seq !== loadSeqRef.current) return;
+			setTotalItems(res.total);
+			setHasMore(res.hasMore);
+			setItems((prev) => replace ? res.items : [...prev, ...res.items]);
+		} catch {
+			if (seq !== loadSeqRef.current) return;
+			setErrorMsg(copy.noItems);
+		} finally {
+			if (seq === loadSeqRef.current) setIsLoadingItems(false);
+		}
+	}, [
+		isNative,
+		mode,
+		copy.noItems
+	]);
+	const loadGallery = import_react.useCallback(async () => {
+		if (!isNative) {
+			setPermStatus("granted");
+			return;
+		}
+		setPermStatus("checking");
+		setErrorMsg(null);
+		setIsLoadingAlbums(true);
+		try {
+			const [gpInstalled, status] = await Promise.all([checkGooglePhotosInstalled(), ensureNativeMediaPermission(mode)]);
+			setGooglePhotosAvailable(gpInstalled);
+			setPermStatus(status);
+			if (status === "denied") {
+				setAlbums([]);
+				setItems([]);
+				setIsLoadingAlbums(false);
+				return;
+			}
+			const albumRes = await listNativeAlbums(mode);
+			setAlbums(albumRes.albums);
+			setTotalItems(albumRes.totalCount);
+			setSelectedAlbumId("all");
+			setCameFromAlbums(false);
+			await fetchPage("all", 0, true);
+		} catch {
+			setPermStatus("denied");
+		} finally {
+			setIsLoadingAlbums(false);
+		}
+	}, [
+		isNative,
+		mode,
+		fetchPage
+	]);
+	import_react.useEffect(() => {
+		if (!open) return;
+		setView("grid");
+		setSelectedAlbumId("all");
+		setCameFromAlbums(false);
+		setShowExternalMenu(false);
+		setErrorMsg(null);
+		setIsOpeningId(null);
+		setIsLaunchingExternal(false);
+		loadGallery();
+	}, [
+		open,
+		mode,
+		loadGallery
+	]);
+	const handleSelectAlbum = import_react.useCallback((albumId, fromAlbumsGrid) => {
+		triggerHaptic(5);
+		setSelectedAlbumId(albumId);
+		setCameFromAlbums(fromAlbumsGrid);
+		setView("grid");
+		if (scrollRef.current) scrollRef.current.scrollTop = 0;
+		fetchPage(albumId, 0, true);
+	}, [fetchPage]);
+	import_react.useEffect(() => {
+		if (!open || !isNative || view !== "grid" || !hasMore || isLoadingItems) return;
+		const node = sentinelRef.current;
+		const root = scrollRef.current;
+		if (!node) return;
+		const obs = new IntersectionObserver((entries) => {
+			if (entries.some((e) => e.isIntersecting) && !isLoadingItems && hasMore) fetchPage(selectedAlbumId, items.length, false);
+		}, {
+			root,
+			rootMargin: "320px"
+		});
+		obs.observe(node);
+		return () => obs.disconnect();
+	}, [
+		open,
+		isNative,
+		view,
+		hasMore,
+		isLoadingItems,
+		selectedAlbumId,
+		items.length,
+		fetchPage
+	]);
+	const handlePickItem = import_react.useCallback(async (item) => {
+		if (isOpeningId || isLaunchingExternal) return;
+		triggerHaptic(10);
+		setIsOpeningId(item.id);
+		setErrorMsg(null);
+		try {
+			const file = await openNativeMediaItem(item, mode);
+			if (file) {
+				onClose();
+				onSelectFile(file, mode);
+			}
+		} catch {
+			setErrorMsg("No se pudo abrir el archivo.");
+		} finally {
+			setIsOpeningId(null);
+		}
+	}, [
+		isOpeningId,
+		isLaunchingExternal,
+		mode,
+		onClose,
+		onSelectFile
+	]);
+	const handleLaunchExternal = import_react.useCallback(async (preferGooglePhotos) => {
+		if (isLaunchingExternal || isOpeningId) return;
+		triggerHaptic(8);
+		setShowExternalMenu(false);
+		if (!isNative) {
+			onClose();
+			onFallbackWebPicker(mode);
+			return;
+		}
+		setIsLaunchingExternal(true);
+		setErrorMsg(null);
+		try {
+			const file = await pickMediaFromNativeGallery(mode, preferGooglePhotos);
+			if (file) {
+				onClose();
+				onSelectFile(file, mode);
+			}
+		} catch {
+			setErrorMsg("No se pudo abrir la galería externa.");
+		} finally {
+			setIsLaunchingExternal(false);
+		}
+	}, [
+		isLaunchingExternal,
+		isOpeningId,
+		isNative,
+		mode,
+		onClose,
+		onFallbackWebPicker,
+		onSelectFile
+	]);
+	if (!open) return null;
+	const headerTitle = view === "albums" ? copy.folders : selectedAlbumId === "all" ? mode === "video" ? copy.videos : copy.photos : activeAlbum.name;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "fixed inset-0 z-50 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": mode === "video" ? copy.videos : copy.photos,
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
+				className: "sticky top-0 z-20 wm-header shrink-0",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "max-w-4xl mx-auto px-3.5 h-14 flex items-center justify-between gap-2",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								if (view === "grid" && selectedAlbumId !== "all" && cameFromAlbums) {
+									triggerHaptic(6);
+									setView("albums");
+								} else {
+									triggerHaptic(6);
+									onClose();
+								}
+							},
+							"aria-label": "Back",
+							className: "min-h-[38px] min-w-[38px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4.5 h-4.5" })
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-col items-center min-w-0",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[15px] font-semibold tracking-tight truncate max-w-[190px]",
+									children: headerTitle
+								}),
+								isNative && permStatus !== "denied" && view === "grid" && totalItems > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[10.5px] font-medium text-[var(--wm-fg-muted)] leading-none mt-0.5 font-mono-tabular",
+									children: totalItems
+								}),
+								isNative && permStatus !== "denied" && view === "albums" && albums.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[10.5px] font-medium text-[var(--wm-fg-muted)] leading-none mt-0.5 font-mono-tabular",
+									children: Math.max(0, albums.length - 1)
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								triggerHaptic(6);
+								setShowExternalMenu((v) => !v);
+							},
+							"aria-label": copy.otherApp,
+							className: "min-h-[38px] min-w-[38px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-4 h-4" })
+						})
+					]
+				}), isNative && permStatus !== "denied" && permStatus !== "checking" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "max-w-4xl mx-auto px-3.5 pb-2.5 flex flex-col gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "p-1 rounded-full ios-glass grid grid-cols-2 gap-1 max-w-[260px] mx-auto w-full",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								triggerHaptic(5);
+								setView("grid");
+							},
+							className: `min-h-[32px] rounded-full text-xs font-semibold transition-all cursor-pointer ${view === "grid" ? "ios-glass-active text-[var(--wm-fg)]" : "text-[var(--wm-fg-muted)]"}`,
+							children: copy.recent
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								triggerHaptic(5);
+								setView("albums");
+							},
+							className: `min-h-[32px] rounded-full text-xs font-semibold transition-all cursor-pointer ${view === "albums" ? "ios-glass-active text-[var(--wm-fg)]" : "text-[var(--wm-fg-muted)]"}`,
+							children: copy.folders
+						})]
+					}), view === "grid" && albums.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1",
+						children: albums.map((alb) => {
+							const active = alb.id === selectedAlbumId;
+							const label = alb.id === "all" ? copy.all : alb.name;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => handleSelectAlbum(alb.id, false),
+								className: `shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-medium transition-all cursor-pointer whitespace-nowrap ${active ? "ios-glass-active text-[var(--wm-fg)] font-semibold" : "ios-glass-option text-[var(--wm-fg-muted)]"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "max-w-[120px] truncate",
+									children: label
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[10px] opacity-65 font-mono-tabular",
+									children: alb.count
+								})]
+							}, alb.id);
+						})
+					})]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				ref: scrollRef,
+				className: "flex-1 overflow-y-auto overscroll-contain max-w-4xl w-full mx-auto px-2.5 sm:px-4 pt-2 pb-24",
+				children: [
+					errorMsg && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "mx-1 mb-2.5 px-4 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/30 text-red-700 dark:text-red-200 text-xs text-center",
+						children: errorMsg
+					}),
+					permStatus === "limited" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "mx-1 mb-2.5 px-3.5 py-2 rounded-2xl ios-glass flex items-center justify-between gap-2 text-[11.5px] text-[var(--wm-fg-muted)]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: copy.limitedBanner }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => handleLaunchExternal(false),
+							className: "font-semibold text-[var(--wm-accent)] shrink-0 cursor-pointer",
+							children: copy.deviceGallery
+						})]
+					}),
+					!isNative && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "h-full min-h-[340px] flex items-center justify-center p-5",
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "w-full max-w-[330px] rounded-[30px] ios-glass-strong p-6 flex flex-col items-center text-center gap-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "w-12 h-12 rounded-2xl ios-glass-pill flex items-center justify-center text-[var(--wm-accent)]",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "w-5 h-5" })
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+									className: "text-[16px] font-semibold tracking-tight",
+									children: copy.webTitle
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--wm-fg-muted)] leading-relaxed",
+									children: copy.webDesc
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										triggerHaptic(6);
+										onClose();
+										onFallbackWebPicker(mode);
+									},
+									className: "mt-1 w-full min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold active:scale-[0.98] transition-transform cursor-pointer",
+									children: copy.chooseFile
+								})
+							]
+						})
+					}),
+					isNative && permStatus === "checking" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "h-full min-h-[300px] flex flex-col items-center justify-center gap-2.5 text-[var(--wm-fg-muted)] text-xs",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-5 h-5 rounded-full border-2 border-current border-t-transparent animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: copy.loading })]
+					}),
+					isNative && permStatus === "denied" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "h-full min-h-[340px] flex items-center justify-center p-5",
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "w-full max-w-[330px] rounded-[30px] ios-glass-strong p-6 flex flex-col items-center text-center gap-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "w-12 h-12 rounded-2xl ios-glass-pill flex items-center justify-center text-[var(--wm-accent)]",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(ShieldAlert, { className: "w-5 h-5" })
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+									className: "text-[16px] font-semibold tracking-tight",
+									children: copy.permTitle
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--wm-fg-muted)] leading-relaxed",
+									children: copy.permDesc
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "w-full flex flex-col gap-2 mt-1",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => void loadGallery(),
+											className: "w-full min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: copy.allowAccess })]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => void handleLaunchExternal(false),
+											className: "w-full min-h-[42px] rounded-full ios-glass-pill text-xs font-semibold text-[var(--wm-fg)] cursor-pointer",
+											children: copy.deviceGallery
+										}),
+										googlePhotosAvailable && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => void handleLaunchExternal(true),
+											className: "w-full min-h-[42px] rounded-full ios-glass-option text-xs font-medium text-[var(--wm-fg-muted)] cursor-pointer",
+											children: copy.googlePhotos
+										})
+									]
+								})
+							]
+						})
+					}),
+					isNative && permStatus !== "denied" && permStatus !== "checking" && view === "albums" && /* @__PURE__ */ import_jsx_runtime.jsx(import_jsx_runtime.Fragment, { children: isLoadingAlbums && albums.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-h-[260px] flex items-center justify-center text-xs text-[var(--wm-fg-muted)] gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: copy.loading })]
+					}) : albums.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-h-[260px] flex flex-col items-center justify-center gap-2 text-xs text-[var(--wm-fg-muted)]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Folder, { className: "w-7 h-7 opacity-40" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: copy.noFolders })]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-1",
+						children: albums.map((alb) => {
+							const label = alb.id === "all" ? copy.all : alb.name;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => handleSelectAlbum(alb.id, true),
+								className: "rounded-[22px] ios-glass p-2 flex flex-col gap-2 text-left active:scale-[0.97] transition-transform cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "w-full aspect-square rounded-[16px] overflow-hidden bg-black/[0.04] dark:bg-white/[0.05] relative",
+									children: alb.coverId ? /* @__PURE__ */ import_jsx_runtime.jsx(LazyThumb, {
+										id: alb.coverId,
+										mode,
+										size: 320,
+										rootRef: scrollRef,
+										alt: label
+									}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "w-full h-full flex items-center justify-center text-[var(--wm-fg-muted)] opacity-50",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Folder, { className: "w-7 h-7" })
+									})
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "px-1 pb-0.5 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-[13px] font-semibold truncate text-[var(--wm-fg)]",
+										children: label
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-[11px] text-[var(--wm-fg-muted)] font-mono-tabular",
+										children: alb.count
+									})]
+								})]
+							}, alb.id);
+						})
+					}) }),
+					isNative && permStatus !== "denied" && permStatus !== "checking" && view === "grid" && /* @__PURE__ */ import_jsx_runtime.jsx(import_jsx_runtime.Fragment, { children: isLoadingItems && items.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2 p-0.5",
+						children: Array.from({ length: 12 }).map((_, i) => /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "aspect-square rounded-[16px] bg-black/[0.05] dark:bg-white/[0.06] animate-pulse" }, i))
+					}) : items.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-h-[260px] flex flex-col items-center justify-center gap-2 text-xs text-[var(--wm-fg-muted)]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "w-7 h-7 opacity-40" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: copy.noItems })]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2 p-0.5",
+						children: items.map((item) => {
+							const opening = isOpeningId === item.id;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => void handlePickItem(item),
+								disabled: Boolean(isOpeningId) || isLaunchingExternal,
+								className: "relative aspect-square rounded-[16px] overflow-hidden bg-black/[0.05] dark:bg-white/[0.06] border border-white/50 dark:border-white/10 active:scale-[0.95] transition-transform cursor-pointer",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(LazyThumb, {
+										id: item.id,
+										mode,
+										size: 260,
+										rootRef: scrollRef,
+										alt: item.name
+									}),
+									item.isVideo && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/45 backdrop-blur-sm text-white text-[10px] font-semibold flex items-center gap-0.5 font-mono-tabular",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-2.5 h-2.5 fill-current" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatDuration(item.durationMs) })]
+									}),
+									opening && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "absolute inset-0 bg-black/25 backdrop-blur-xs flex items-center justify-center",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" })
+									})
+								]
+							}, item.id);
+						})
+					}), hasMore && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						ref: sentinelRef,
+						className: "h-14 flex items-center justify-center text-xs text-[var(--wm-fg-muted)]",
+						children: isLoadingItems && /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" })
+					})] }) })
+				]
+			}),
+			isNative && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed bottom-3.5 left-4 right-4 z-30 pointer-events-none",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "max-w-[360px] mx-auto p-1.5 rounded-full ios-glass-strong flex items-center gap-1.5 pointer-events-auto",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						disabled: isLaunchingExternal || Boolean(isOpeningId),
+						onClick: () => void handleLaunchExternal(false),
+						className: "flex-1 min-h-[42px] px-3 rounded-full ios-glass-pill text-xs font-semibold text-[var(--wm-fg)] flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform cursor-pointer disabled:opacity-60",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "w-3.5 h-3.5 text-[var(--wm-fg-muted)] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "truncate",
+							children: copy.deviceGallery
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						disabled: isLaunchingExternal || Boolean(isOpeningId),
+						onClick: () => void handleLaunchExternal(true),
+						className: "flex-1 min-h-[42px] px-3 rounded-full ios-glass-option text-xs font-semibold text-[var(--wm-fg)] flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform cursor-pointer disabled:opacity-60",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5 text-[var(--wm-accent)] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "truncate",
+							children: copy.googlePhotos
+						})]
+					})]
+				})
+			}),
+			showExternalMenu && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-40 bg-black/14 dark:bg-black/32 backdrop-blur-xs flex items-start justify-end pt-16 px-4",
+				onClick: () => setShowExternalMenu(false),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-[230px] rounded-[24px] ios-glass-strong p-2 flex flex-col gap-1 wm-sheet-enter",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => void handleLaunchExternal(false),
+						className: "min-h-[44px] px-3.5 rounded-[18px] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] flex items-center gap-2.5 text-left text-[13px] font-medium text-[var(--wm-fg)] cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "w-4 h-4 text-[var(--wm-fg-muted)] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: copy.deviceGallery })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => void handleLaunchExternal(true),
+						className: "min-h-[44px] px-3.5 rounded-[18px] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] flex items-center gap-2.5 text-left text-[13px] font-medium text-[var(--wm-fg)] cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-4 h-4 text-[var(--wm-accent)] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: copy.googlePhotos })]
+					})]
+				})
+			}),
+			(isLaunchingExternal || Boolean(isOpeningId)) && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-x-0 bottom-20 z-40 flex justify-center pointer-events-none",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-4 py-2 rounded-full ios-glass-strong text-xs font-semibold flex items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: copy.opening })]
+				})
+			})
+		]
+	});
+});
+var LazyThumb = import_react.memo(({ id, mode, size, rootRef, alt }) => {
+	const holderRef = import_react.useRef(null);
+	const [src, setSrc] = import_react.useState(null);
+	const [visible, setVisible] = import_react.useState(false);
+	import_react.useEffect(() => {
+		const el = holderRef.current;
+		if (!el) return;
+		const obs = new IntersectionObserver((entries) => {
+			if (entries.some((e) => e.isIntersecting)) {
+				setVisible(true);
+				obs.disconnect();
+			}
+		}, {
+			root: rootRef.current,
+			rootMargin: "260px"
+		});
+		obs.observe(el);
+		return () => obs.disconnect();
+	}, [rootRef]);
+	import_react.useEffect(() => {
+		if (!visible) return;
+		let cancelled = false;
+		fetchNativeThumbnail(id, mode, size).then((dataUrl) => {
+			if (!cancelled && dataUrl) setSrc(dataUrl);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		visible,
+		id,
+		mode,
+		size
+	]);
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		ref: holderRef,
+		className: "w-full h-full relative bg-black/[0.04] dark:bg-white/[0.05]",
+		children: src ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+			src,
+			alt,
+			decoding: "async",
+			draggable: false,
+			className: "w-full h-full object-cover block"
+		}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-full h-full animate-pulse bg-black/[0.03] dark:bg-white/[0.04]" })
+	});
+});
 // src/utils/logoTools.ts
 function svgDataUri(svg) {
 	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -20716,6 +21555,10 @@ function App() {
 	const [settingsOpen, setSettingsOpen] = import_react.useState(false);
 	const [editorComingSoonOpen, setEditorComingSoonOpen] = import_react.useState(false);
 	const [exitConfirmOpen, setExitConfirmOpen] = import_react.useState(false);
+	const [galleryOpen, setGalleryOpen] = import_react.useState(false);
+	const [galleryMode, setGalleryMode] = import_react.useState("photo");
+	const galleryRef = import_react.useRef(null);
+	const fallbackWebPickerRef = import_react.useRef(null);
 	const { code: langCode, dir: textDir, t } = resolveLanguage(language);
 	const [palette, setPalette] = import_react.useState(DEFAULT_PALETTE);
 	const [media, setMedia] = import_react.useState(null);
@@ -20828,6 +21671,81 @@ function App() {
 	const cleanupMediaUrls = import_react.useCallback((m) => {
 		if (m?.videoUrl) URL.revokeObjectURL(m.videoUrl);
 	}, []);
+	const handleOpenPhotoEditor = import_react.useCallback(async () => {
+		try {
+			const handoff = await openNativePhotoEditor();
+			if (!handoff) return;
+			const { file, exif } = handoff;
+			const parseRational = (raw) => {
+				if (!raw) return null;
+				if (raw.includes("/")) {
+					const [n, d] = raw.split("/").map(Number);
+					return d && Number.isFinite(n / d) ? n / d : null;
+				}
+				const v = Number(raw);
+				return Number.isFinite(v) ? v : null;
+			};
+			const focalNum = parseRational(exif.focal35mm) ?? parseRational(exif.focalLength);
+			const fNum = parseRational(exif.fNumber);
+			const expNum = parseRational(exif.exposureTime);
+			const mappedExif = {
+				make: exif.make || void 0,
+				model: exif.model || void 0,
+				focalLength: focalNum ? `${Math.round(focalNum)}mm` : void 0,
+				aperture: fNum ? `f/${fNum % 1 === 0 ? fNum.toFixed(0) : fNum.toFixed(1)}` : void 0,
+				shutterSpeed: expNum ? expNum >= 1 ? `${expNum.toFixed(1)}s` : `1/${Math.max(1, Math.round(1 / expNum))}s` : void 0,
+				iso: exif.iso ? `ISO ${exif.iso.replace(/[^0-9]/g, "")}` : void 0,
+				dateTimeRaw: exif.dateTimeOriginal || exif.dateTime || void 0
+			};
+			setIsLoadingFile(true);
+			setLoadError(null);
+			const coverCanvas = await decodeImageWithOrientation(file, 1);
+			const extracted = extractPaletteFromCanvas(coverCanvas);
+			setPalette(extracted);
+			setBackdropUrl(buildBlurredBackdropDataUrl(coverCanvas));
+			const exifMarketingName = resolveMarketingDeviceName(mappedExif.make, mappedExif.model);
+			const resolvedDeviceName = savedDeviceNameRef.current !== null ? savedDeviceNameRef.current : exifMarketingName || nativeDeviceNameRef.current || "Mi Dispositivo";
+			const baseData = {
+				...makeDefaultData(),
+				...Object.fromEntries(Object.entries(mappedExif).filter(([, v]) => v !== void 0)),
+				model: resolvedDeviceName,
+				make: "",
+				showGps: false
+			};
+			const loaded = {
+				kind: "photo",
+				fileName: file.name,
+				fileSize: file.size,
+				mimeType: "image/png",
+				width: coverCanvas.width,
+				height: coverCanvas.height,
+				coverCanvas,
+				originalExifSegment: null,
+				originalExifData: mappedExif,
+				videoBlob: null,
+				videoUrl: null,
+				durationSec: 0,
+				fpsEstimate: 30,
+				hasAudio: false,
+				presentationTimestampUs: 0,
+				trimStartSec: 0,
+				trimEndSec: 0,
+				coverTimeSec: 0,
+				keepAudio: false
+			};
+			cleanupMediaUrls(media);
+			setMedia(loaded);
+			setExportMode("photo_png");
+			setExportQuality("original");
+			setData(baseData);
+			setActiveTab("estilos");
+			setToastMsg("Foto editada lista para añadir marca");
+		} catch (err) {
+			setLoadError(err instanceof Error ? err.message : "No se pudo abrir el editor de fotos.");
+		} finally {
+			setIsLoadingFile(false);
+		}
+	}, [cleanupMediaUrls, media]);
 	const handleCloseEditor = import_react.useCallback(() => {
 		triggerHaptic(8);
 		cleanupMediaUrls(media);
@@ -20859,6 +21777,7 @@ function App() {
 			setEditorComingSoonOpen(false);
 			return true;
 		}
+		if (galleryOpen && galleryRef.current?.handleBack()) return true;
 		if (media) {
 			if (activeTab === "logo") {
 				triggerHaptic(6);
@@ -21287,10 +22206,27 @@ function App() {
 			t,
 			onOpenSettings: handleOpenSettings,
 			onSelectFile: handleSelectFile,
+			onOpenGallery: (mode) => {
+				setGalleryMode(mode);
+				setGalleryOpen(true);
+			},
+			onOpenPhotoEditor: handleOpenPhotoEditor,
+			onRegisterFallbackPicker: (fn) => {
+				fallbackWebPickerRef.current = fn;
+			},
 			isLoadingFile,
 			errorMsg: loadError,
 			editorComingSoonOpen,
 			onSetEditorComingSoon: setEditorComingSoonOpen
+		}),
+		/* @__PURE__ */ import_jsx_runtime.jsx(InAppGalleryModal, {
+			ref: galleryRef,
+			open: galleryOpen,
+			mode: galleryMode,
+			langCode,
+			onClose: () => setGalleryOpen(false),
+			onSelectFile: handleSelectFile,
+			onFallbackWebPicker: (mode) => fallbackWebPickerRef.current?.(mode)
 		}),
 		/* @__PURE__ */ import_jsx_runtime.jsx(SettingsSheet, {
 			open: settingsOpen,
