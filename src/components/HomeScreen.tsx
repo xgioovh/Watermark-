@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
 import { Clapperboard, Image as ImageIcon, Settings, SlidersHorizontal } from 'lucide-react';
 import { MediaKind, WatermarkStyleId } from '../types/watermark';
 import { triggerHaptic } from '../utils/haptics';
@@ -76,12 +75,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
     if (busy) return;
     setPickError(null);
     triggerHaptic(8);
-    if (Capacitor.isNativePlatform()) {
-      onOpenGallery(mode);
-      return;
-    }
-    if (mode === 'video') videoInputRef.current?.click();
-    else photoInputRef.current?.click();
+    onOpenGallery(mode);
   };
 
   return (

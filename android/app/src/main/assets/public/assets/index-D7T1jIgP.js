@@ -12149,10 +12149,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-Dypx7Rma.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-D3bVUjs6.js").then((m) => new m.FilesystemWeb()), []) });
 f();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BoByHA03.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-adwQToe8.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -14482,12 +14482,7 @@ var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, onOpenGal
 		if (busy) return;
 		setPickError(null);
 		triggerHaptic(8);
-		if (Capacitor.isNativePlatform()) {
-			onOpenGallery(mode);
-			return;
-		}
-		if (mode === "video") videoInputRef.current?.click();
-		else photoInputRef.current?.click();
+		onOpenGallery(mode);
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "min-h-screen flex flex-col items-center justify-center ios-ambient-bg text-[var(--wm-fg)] select-none relative overflow-hidden px-5 py-10",
@@ -14838,24 +14833,6 @@ async function getNativeDeviceName() {
 		return null;
 	}
 }
-async function openNativePhotoEditor(initialMediaId, initialName) {
-	if (!Capacitor.isNativePlatform()) return null;
-	const res = await GalleryPicker.openPhotoEditor(initialMediaId ? {
-		mediaId: initialMediaId,
-		name: initialName
-	} : void 0);
-	if (!res?.sendToWatermark || !res.path) return null;
-	return {
-		file: await readPickedResultToFile({
-			path: res.path,
-			cacheName: res.cacheName,
-			name: res.name || "editada.png",
-			mimeType: res.mimeType || "image/png",
-			size: res.size || 0
-		}, "photo"),
-		exif: res.exif || {}
-	};
-}
 // src/components/InAppGalleryModal.tsx
 var COPY = {
 	es: {
@@ -14875,8 +14852,8 @@ var COPY = {
 		opening: "Abriendo...",
 		loading: "Cargando galería...",
 		webTitle: "Galería del dispositivo",
-		webDesc: "La galería por carpetas integrada funciona en la app de Android. Aquí puedes elegir un archivo.",
-		chooseFile: "Elegir archivo",
+		webDesc: "Toca + para añadir fotos y aparecerán aquí mismo.",
+		chooseFile: "Elegir del dispositivo",
 		otherApp: "Otra app"
 	},
 	en: {
@@ -14896,8 +14873,8 @@ var COPY = {
 		opening: "Opening...",
 		loading: "Loading gallery...",
 		webTitle: "Device gallery",
-		webDesc: "The built-in folder gallery runs inside the Android app. Pick a file here to continue.",
-		chooseFile: "Choose file",
+		webDesc: "Tap + to add media and it will appear right here.",
+		chooseFile: "Choose from device",
 		otherApp: "Other app"
 	},
 	pt: {
@@ -14917,8 +14894,8 @@ var COPY = {
 		opening: "Abrindo...",
 		loading: "Carregando galeria...",
 		webTitle: "Galeria do aparelho",
-		webDesc: "A galeria por pastas funciona no app Android. Escolha um arquivo aqui.",
-		chooseFile: "Escolher arquivo",
+		webDesc: "Toque em + para adicionar arquivos aqui.",
+		chooseFile: "Escolher do aparelho",
 		otherApp: "Outro app"
 	}
 };
@@ -14929,7 +14906,7 @@ function formatDuration(ms) {
 	const s = totalSec % 60;
 	return `${m}:${String(s).padStart(2, "0")}`;
 }
-var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose, onSelectFile, onSelectNativeItem, onFallbackWebPicker }, ref) => {
+var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOverride, embedded = false, webRecentItems = [], onClose, onSelectFile, onSelectNativeItem, onSelectWebRecent, onFallbackWebPicker }, ref) => {
 	const copy = COPY[langCode] || COPY.es;
 	const isNative = Capacitor.isNativePlatform();
 	const [view, setView] = import_react.useState("grid");
@@ -15092,7 +15069,7 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 		if (isOpeningId || isLaunchingExternal) return;
 		triggerHaptic(10);
 		if (onSelectNativeItem) {
-			onClose();
+			if (!embedded) onClose();
 			onSelectNativeItem(item);
 			return;
 		}
@@ -15101,7 +15078,7 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 		try {
 			const file = await openNativeMediaItem(item, mode);
 			if (file) {
-				onClose();
+				if (!embedded) onClose();
 				onSelectFile(file, mode);
 			}
 		} catch {
@@ -15110,6 +15087,7 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 			setIsOpeningId(null);
 		}
 	}, [
+		embedded,
 		isOpeningId,
 		isLaunchingExternal,
 		mode,
@@ -15122,7 +15100,6 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 		triggerHaptic(8);
 		setShowExternalMenu(false);
 		if (!isNative) {
-			onClose();
 			onFallbackWebPicker(mode);
 			return;
 		}
@@ -15131,7 +15108,7 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 		try {
 			const file = await pickMediaFromNativeGallery(mode, preferGooglePhotos);
 			if (file) {
-				onClose();
+				if (!embedded) onClose();
 				onSelectFile(file, mode);
 			}
 		} catch {
@@ -15140,6 +15117,7 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 			setIsLaunchingExternal(false);
 		}
 	}, [
+		embedded,
 		isLaunchingExternal,
 		isOpeningId,
 		isNative,
@@ -15149,12 +15127,13 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 		onSelectFile
 	]);
 	if (!open) return null;
-	const headerTitle = view === "albums" ? copy.folders : selectedAlbumId === "all" ? mode === "video" ? copy.videos : copy.photos : activeAlbum.name;
+	const matchingWebRecents = webRecentItems.filter((it) => mode === "video" ? it.mode === "video" : it.mode !== "video");
+	const headerTitle = view === "albums" ? copy.folders : selectedAlbumId === "all" ? titleOverride || (mode === "video" ? copy.videos : copy.photos) : activeAlbum.name;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "fixed inset-0 z-50 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none",
-		role: "dialog",
-		"aria-modal": "true",
-		"aria-label": mode === "video" ? copy.videos : copy.photos,
+		className: embedded ? "min-h-screen flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none relative" : "fixed inset-0 z-50 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none",
+		role: embedded ? void 0 : "dialog",
+		"aria-modal": embedded ? void 0 : true,
+		"aria-label": headerTitle,
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
 				className: "sticky top-0 z-20 wm-header shrink-0",
@@ -15164,9 +15143,13 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => {
-								if (view === "grid" && selectedAlbumId !== "all" && cameFromAlbums) {
+								if (view === "grid" && selectedAlbumId !== "all") {
 									triggerHaptic(6);
-									setView("albums");
+									if (cameFromAlbums) setView("albums");
+									else setSelectedAlbumId("all");
+								} else if (view === "albums") {
+									triggerHaptic(6);
+									setView("grid");
 								} else {
 									triggerHaptic(6);
 									onClose();
@@ -15180,7 +15163,7 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 							className: "flex flex-col items-center min-w-0",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[15px] font-semibold tracking-tight truncate max-w-[190px]",
+									className: "text-[15px] font-semibold tracking-tight truncate max-w-[210px]",
 									children: headerTitle
 								}),
 								isNative && permStatus !== "denied" && view === "grid" && totalItems > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -15190,10 +15173,14 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 								isNative && permStatus !== "denied" && view === "albums" && albums.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[10.5px] font-medium text-[var(--wm-fg-muted)] leading-none mt-0.5 font-mono-tabular",
 									children: Math.max(0, albums.length - 1)
+								}),
+								!isNative && matchingWebRecents.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[10.5px] font-medium text-[var(--wm-fg-muted)] leading-none mt-0.5 font-mono-tabular",
+									children: matchingWebRecents.length
 								})
 							]
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						isNative ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => {
 								triggerHaptic(6);
@@ -15202,6 +15189,15 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 							"aria-label": copy.otherApp,
 							className: "min-h-[38px] min-w-[38px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-4 h-4" })
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								triggerHaptic(6);
+								onFallbackWebPicker(mode);
+							},
+							"aria-label": copy.chooseFile,
+							className: "min-h-[38px] min-w-[38px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" })
 						})
 					]
 				}), isNative && permStatus !== "denied" && permStatus !== "checking" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -15263,35 +15259,46 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 							children: copy.deviceGallery
 						})]
 					}),
-					!isNative && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "h-full min-h-[340px] flex items-center justify-center p-5",
-						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "w-full max-w-[330px] rounded-[30px] ios-glass-strong p-6 flex flex-col items-center text-center gap-3",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "w-12 h-12 rounded-2xl ios-glass-pill flex items-center justify-center text-[var(--wm-accent)]",
-									children: /* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "w-5 h-5" })
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-									className: "text-[16px] font-semibold tracking-tight",
-									children: copy.webTitle
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-[var(--wm-fg-muted)] leading-relaxed",
-									children: copy.webDesc
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => {
-										triggerHaptic(6);
+					!isNative && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col gap-3 pt-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-3 sm:grid-cols-4 gap-2 p-0.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => {
+									triggerHaptic(6);
+									onFallbackWebPicker(mode);
+								},
+								className: "aspect-square rounded-[20px] border-2 border-dashed border-[var(--wm-accent)]/50 ios-glass-option flex flex-col items-center justify-center gap-1.5 text-[var(--wm-accent)] active:scale-[0.96] transition-transform cursor-pointer p-2 text-center",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-6 h-6 stroke-[2]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[11px] font-semibold leading-tight",
+									children: mode === "video" ? copy.videos : copy.photos
+								})]
+							}), matchingWebRecents.map((item) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => {
+									triggerHaptic(10);
+									if (onSelectWebRecent) onSelectWebRecent(item);
+									else {
 										onClose();
-										onFallbackWebPicker(mode);
-									},
-									className: "mt-1 w-full min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold active:scale-[0.98] transition-transform cursor-pointer",
-									children: copy.chooseFile
-								})
-							]
-						})
+										onSelectFile(item.file, item.mode);
+									}
+								},
+								className: "relative aspect-square rounded-[20px] overflow-hidden bg-black/[0.05] dark:bg-white/[0.06] border border-white/55 dark:border-white/15 active:scale-[0.95] transition-transform cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+									src: item.thumbUrl,
+									alt: item.name,
+									draggable: false,
+									className: "w-full h-full object-cover block"
+								}), item.mode === "video" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center gap-0.5",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-2.5 h-2.5 fill-current" })
+								})]
+							}, item.id))]
+						}), matchingWebRecents.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-center text-xs text-[var(--wm-fg-muted)] px-6 pt-3",
+							children: copy.webDesc
+						})]
 					}),
 					isNative && permStatus === "checking" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "h-full min-h-[300px] flex flex-col items-center justify-center gap-2.5 text-[var(--wm-fg-muted)] text-xs",
@@ -15420,7 +15427,7 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 					})] }) })
 				]
 			}),
-			isNative && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			isNative ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "fixed bottom-3.5 left-4 right-4 z-30 pointer-events-none",
 				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "max-w-[360px] mx-auto p-1.5 rounded-full ios-glass-strong flex items-center gap-1.5 pointer-events-auto",
@@ -15443,6 +15450,20 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 							children: copy.googlePhotos
 						})]
 					})]
+				})
+			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed bottom-3.5 left-4 right-4 z-30 pointer-events-none",
+				children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "max-w-[300px] mx-auto p-1.5 rounded-full ios-glass-strong pointer-events-auto",
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => {
+							triggerHaptic(6);
+							onFallbackWebPicker(mode);
+						},
+						className: "w-full min-h-[42px] px-4 rounded-full ios-glass-btn-primary text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.97] transition-transform cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: copy.chooseFile })]
+					})
 				})
 			}),
 			showExternalMenu && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -17902,6 +17923,18 @@ var TABS = [
 		label: "Recorte"
 	}
 ];
+function blobToBase64Data$1(blob) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onloadend = () => {
+			const res = typeof reader.result === "string" ? reader.result : "";
+			const idx = res.indexOf(",");
+			resolve(idx >= 0 ? res.slice(idx + 1) : res);
+		};
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("No se pudo leer la imagen editada"));
+		reader.readAsDataURL(blob);
+	});
+}
 var PhotoEditorScreen = import_react.forwardRef(({ sourceCanvas, fileName, backdropUrl, onClose, onPickAnotherPhoto, onSendToWatermark }, ref) => {
 	const [state, setState] = import_react.useState(INITIAL_EDITOR_STATE);
 	const [activeTab, setActiveTab] = import_react.useState("auto");
@@ -17962,10 +17995,14 @@ var PhotoEditorScreen = import_react.forwardRef(({ sourceCanvas, fileName, backd
 		const target = canvasRef.current;
 		if (!target) return;
 		const raf = requestAnimationFrame(() => {
-			const out = isComparing ? sourceCanvas : renderEditedCanvas(sourceCanvas, state, true, 960);
-			if (target.width !== out.width) target.width = out.width;
-			if (target.height !== out.height) target.height = out.height;
-			target.getContext("2d")?.drawImage(out, 0, 0);
+			try {
+				const out = isComparing ? sourceCanvas : renderEditedCanvas(sourceCanvas, state, true, 960);
+				if (target.width !== out.width) target.width = out.width;
+				if (target.height !== out.height) target.height = out.height;
+				target.getContext("2d")?.drawImage(out, 0, 0);
+			} catch {
+				setToast("Error al renderizar la vista previa");
+			}
 		});
 		return () => cancelAnimationFrame(raf);
 	}, [
@@ -18133,16 +18170,51 @@ var PhotoEditorScreen = import_react.forwardRef(({ sourceCanvas, fileName, backd
 			const mime = asPng ? "image/png" : "image/jpeg";
 			const ext = asPng ? "png" : "jpg";
 			const outName = `${fileName.replace(/\.[^.]+$/, "") || "foto"}_editada.${ext}`;
-			const blob = await new Promise((resolve, reject) => full.toBlob((b) => b ? resolve(b) : reject(/* @__PURE__ */ new Error("Error")), mime, asPng ? void 0 : 1));
-			const url = URL.createObjectURL(blob);
-			const a = document.createElement("a");
-			a.href = url;
-			a.download = outName;
-			document.body.appendChild(a);
-			a.click();
-			document.body.removeChild(a);
-			setTimeout(() => URL.revokeObjectURL(url), 1500);
-			setToast(`Guardada (${full.width} × ${full.height} px)`);
+			const blob = await new Promise((resolve, reject) => full.toBlob((b) => b ? resolve(b) : reject(/* @__PURE__ */ new Error("No se pudo codificar la foto")), mime, asPng ? void 0 : 1));
+			if (Capacitor.isNativePlatform()) {
+				const base64Data = await blobToBase64Data$1(blob);
+				try {
+					const tempCacheName = `editor_export_${Date.now()}_${outName}`;
+					await Filesystem.writeFile({
+						path: tempCacheName,
+						data: base64Data,
+						directory: Directory.Cache,
+						recursive: true
+					});
+					const album = await saveExportToNativeGallery((await Filesystem.getUri({
+						path: tempCacheName,
+						directory: Directory.Cache
+					})).uri, outName, mime);
+					await Filesystem.deleteFile({
+						path: tempCacheName,
+						directory: Directory.Cache
+					}).catch(() => {});
+					triggerHaptic(14);
+					setToast(`Guardada en Galería (${album || "Pictures/Watermark"})`);
+				} catch {
+					await Filesystem.writeFile({
+						path: `Watermark/${outName}`,
+						data: base64Data,
+						directory: Directory.Documents,
+						recursive: true
+					});
+					triggerHaptic(14);
+					setToast("Guardada en Documentos/Watermark");
+				}
+			} else {
+				const url = URL.createObjectURL(blob);
+				const a = document.createElement("a");
+				a.href = url;
+				a.download = outName;
+				document.body.appendChild(a);
+				a.click();
+				document.body.removeChild(a);
+				setTimeout(() => URL.revokeObjectURL(url), 1500);
+				triggerHaptic(12);
+				setToast(`Guardada (${full.width} × ${full.height} px)`);
+			}
+		} catch (err) {
+			setToast(err instanceof Error ? err.message : "No se pudo guardar la foto");
 		} finally {
 			setIsExporting(false);
 		}
@@ -18152,22 +18224,45 @@ var PhotoEditorScreen = import_react.forwardRef(({ sourceCanvas, fileName, backd
 		await new Promise((r) => setTimeout(r, 30));
 		try {
 			const full = renderEditedCanvas(sourceCanvas, state, true);
-			const base = fileName.replace(/\.[^.]+$/, "") || "foto";
-			const blob = await new Promise((resolve, reject) => full.toBlob((b) => b ? resolve(b) : reject(/* @__PURE__ */ new Error("Error")), "image/jpeg", 1));
-			const file = new File([blob], `${base}_editada.jpg`, { type: "image/jpeg" });
-			if (navigator.canShare?.({ files: [file] })) await navigator.share({
-				files: [file],
-				title: file.name
-			});
-			else {
-				const url = URL.createObjectURL(blob);
-				const a = document.createElement("a");
-				a.href = url;
-				a.download = file.name;
-				a.click();
-				setTimeout(() => URL.revokeObjectURL(url), 1500);
-				setToast("Imagen descargada para compartir");
+			const outName = `${fileName.replace(/\.[^.]+$/, "") || "foto"}_editada.jpg`;
+			const blob = await new Promise((resolve, reject) => full.toBlob((b) => b ? resolve(b) : reject(/* @__PURE__ */ new Error("No se pudo preparar la foto")), "image/jpeg", 1));
+			if (Capacitor.isNativePlatform()) {
+				const base64Data = await blobToBase64Data$1(blob);
+				const tempCacheName = `editor_share_${Date.now()}_${outName}`;
+				await Filesystem.writeFile({
+					path: tempCacheName,
+					data: base64Data,
+					directory: Directory.Cache,
+					recursive: true
+				});
+				const uriRes = await Filesystem.getUri({
+					path: tempCacheName,
+					directory: Directory.Cache
+				});
+				await Share.share({
+					title: outName,
+					files: [uriRes.uri]
+				});
+			} else {
+				const file = new File([blob], outName, { type: "image/jpeg" });
+				if (navigator.canShare?.({ files: [file] })) await navigator.share({
+					files: [file],
+					title: file.name
+				});
+				else {
+					const url = URL.createObjectURL(blob);
+					const a = document.createElement("a");
+					a.href = url;
+					a.download = file.name;
+					document.body.appendChild(a);
+					a.click();
+					document.body.removeChild(a);
+					setTimeout(() => URL.revokeObjectURL(url), 1500);
+					setToast("Imagen descargada para compartir");
+				}
 			}
+		} catch (err) {
+			if (err?.name !== "AbortError") setToast(err instanceof Error ? err.message : "No se pudo compartir la foto");
 		} finally {
 			setIsExporting(false);
 		}
@@ -18177,6 +18272,8 @@ var PhotoEditorScreen = import_react.forwardRef(({ sourceCanvas, fileName, backd
 		await new Promise((r) => setTimeout(r, 20));
 		try {
 			onSendToWatermark(renderEditedCanvas(sourceCanvas, state, true), fileName);
+		} catch (err) {
+			setToast(err instanceof Error ? err.message : "No se pudo enviar la foto a Watermark");
 		} finally {
 			setIsExporting(false);
 		}
@@ -18522,11 +18619,11 @@ var PhotoEditorScreen = import_react.forwardRef(({ sourceCanvas, fileName, backd
 														}
 													})),
 													className: `w-[72px] h-[90px] rounded-[16px] p-1 flex flex-col items-center gap-1 cursor-pointer ${active ? "ios-glass-active" : "ios-glass-option"}`,
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+													children: [filterThumbs[lut.id] ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 														src: filterThumbs[lut.id],
 														alt: lut.name,
 														className: "w-16 h-16 object-cover rounded-[12px]"
-													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-16 h-16 rounded-[12px] bg-black/[0.06] dark:bg-white/[0.08] animate-pulse" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "text-[10px] truncate w-full text-center font-medium",
 														children: lut.name
 													})]
@@ -18554,11 +18651,11 @@ var PhotoEditorScreen = import_react.forwardRef(({ sourceCanvas, fileName, backd
 													}));
 												},
 												className: `shrink-0 w-[72px] h-[92px] rounded-[16px] p-1 flex flex-col items-center gap-1 cursor-pointer ${active ? "ios-glass-active" : "ios-glass-option"}`,
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+												children: [filterThumbs[fp.id] ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 													src: filterThumbs[fp.id],
 													alt: fp.label,
 													className: "w-16 h-16 object-cover rounded-[12px]"
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-16 h-16 rounded-[12px] bg-black/[0.06] dark:bg-white/[0.08] animate-pulse" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: `text-[10px] truncate w-full text-center font-medium ${active ? "text-[var(--wm-accent)] font-semibold" : ""}`,
 													children: fp.shortLabel
 												})]
@@ -24222,6 +24319,14 @@ async function exportMotionPhoto(params) {
 	};
 }
 // src/App.tsx
+function makeWebThumbFromCanvas(canvas) {
+	const ratio = Math.min(1, 240 / Math.max(1, canvas.width, canvas.height));
+	const c = document.createElement("canvas");
+	c.width = Math.max(1, Math.round(canvas.width * ratio));
+	c.height = Math.max(1, Math.round(canvas.height * ratio));
+	c.getContext("2d")?.drawImage(canvas, 0, 0, c.width, c.height);
+	return c.toDataURL("image/jpeg", .72);
+}
 var INITIAL_STYLE = {
 	styleId: "liquid_glass",
 	labBarTone: "white",
@@ -24310,14 +24415,14 @@ function App() {
 	const [language, setLanguage] = import_react.useState(() => loadLanguagePreference());
 	const [settingsOpen, setSettingsOpen] = import_react.useState(false);
 	const [exitConfirmOpen, setExitConfirmOpen] = import_react.useState(false);
-	const [galleryOpen, setGalleryOpen] = import_react.useState(false);
-	const [galleryMode, setGalleryMode] = import_react.useState("photo");
-	const [galleryTarget, setGalleryTarget] = import_react.useState("watermark");
+	const [activeSection, setActiveSection] = import_react.useState("home");
 	const [webEditorMedia, setWebEditorMedia] = import_react.useState(null);
+	const [webRecentItems, setWebRecentItems] = import_react.useState([]);
 	const galleryRef = import_react.useRef(null);
 	const webEditorRef = import_react.useRef(null);
 	const webEditorInputRef = import_react.useRef(null);
-	const fallbackWebPickerRef = import_react.useRef(null);
+	const webPhotoInputRef = import_react.useRef(null);
+	const webVideoInputRef = import_react.useRef(null);
 	const { code: langCode, dir: textDir, t } = resolveLanguage(language);
 	const [palette, setPalette] = import_react.useState(DEFAULT_PALETTE);
 	const [media, setMedia] = import_react.useState(null);
@@ -24430,80 +24535,23 @@ function App() {
 	const cleanupMediaUrls = import_react.useCallback((m) => {
 		if (m?.videoUrl) URL.revokeObjectURL(m.videoUrl);
 	}, []);
-	const loadEditedHandoffIntoWatermark = import_react.useCallback(async (handoff) => {
-		const { file, exif } = handoff;
-		const parseRational = (raw) => {
-			if (!raw) return null;
-			if (raw.includes("/")) {
-				const [n, d] = raw.split("/").map(Number);
-				return d && Number.isFinite(n / d) ? n / d : null;
-			}
-			const v = Number(raw);
-			return Number.isFinite(v) ? v : null;
-		};
-		const focalNum = parseRational(exif.focal35mm) ?? parseRational(exif.focalLength);
-		const fNum = parseRational(exif.fNumber);
-		const expNum = parseRational(exif.exposureTime);
-		const mappedExif = {
-			make: exif.make || void 0,
-			model: exif.model || void 0,
-			focalLength: focalNum ? `${Math.round(focalNum)}mm` : void 0,
-			aperture: fNum ? `f/${fNum % 1 === 0 ? fNum.toFixed(0) : fNum.toFixed(1)}` : void 0,
-			shutterSpeed: expNum ? expNum >= 1 ? `${expNum.toFixed(1)}s` : `1/${Math.max(1, Math.round(1 / expNum))}s` : void 0,
-			iso: exif.iso ? `ISO ${exif.iso.replace(/[^0-9]/g, "")}` : void 0,
-			dateTimeRaw: exif.dateTimeOriginal || exif.dateTime || void 0
-		};
-		setIsLoadingFile(true);
-		setLoadError(null);
+	const recordWebRecent = import_react.useCallback((file, mode, canvas) => {
+		if (Capacitor.isNativePlatform()) return;
 		try {
-			const coverCanvas = await decodeImageWithOrientation(file, 1);
-			const extracted = extractPaletteFromCanvas(coverCanvas);
-			setPalette(extracted);
-			setBackdropUrl(buildBlurredBackdropDataUrl(coverCanvas));
-			const exifMarketingName = resolveMarketingDeviceName(mappedExif.make, mappedExif.model);
-			const resolvedDeviceName = savedDeviceNameRef.current !== null ? savedDeviceNameRef.current : exifMarketingName || nativeDeviceNameRef.current || "Mi Dispositivo";
-			const baseData = {
-				...makeDefaultData(),
-				...Object.fromEntries(Object.entries(mappedExif).filter(([, v]) => v !== void 0)),
-				model: resolvedDeviceName,
-				make: "",
-				showGps: false
-			};
-			const loaded = {
-				kind: "photo",
-				fileName: file.name,
-				fileSize: file.size,
-				mimeType: "image/png",
-				width: coverCanvas.width,
-				height: coverCanvas.height,
-				coverCanvas,
-				originalExifSegment: null,
-				originalExifData: mappedExif,
-				videoBlob: null,
-				videoUrl: null,
-				durationSec: 0,
-				fpsEstimate: 30,
-				hasAudio: false,
-				presentationTimestampUs: 0,
-				trimStartSec: 0,
-				trimEndSec: 0,
-				coverTimeSec: 0,
-				keepAudio: false
-			};
-			cleanupMediaUrls(media);
-			setWebEditorMedia(null);
-			setMedia(loaded);
-			setExportMode("photo_png");
-			setExportQuality("original");
-			setData(baseData);
-			setActiveTab("estilos");
-			setToastMsg("Foto editada lista para añadir marca");
-		} catch (err) {
-			setLoadError(err instanceof Error ? err.message : "No se pudo cargar la foto editada.");
-		} finally {
-			setIsLoadingFile(false);
-		}
-	}, [cleanupMediaUrls, media]);
+			const thumbUrl = makeWebThumbFromCanvas(canvas);
+			const key = `${file.name}_${file.size}_${file.lastModified}`;
+			setWebRecentItems((prev) => {
+				const filtered = prev.filter((item) => item.id !== key);
+				return [{
+					id: key,
+					name: file.name,
+					thumbUrl,
+					file,
+					mode
+				}, ...filtered].slice(0, 18);
+			});
+		} catch {}
+	}, []);
 	const openWebEditorFromFile = import_react.useCallback(async (file) => {
 		setIsLoadingFile(true);
 		setLoadError(null);
@@ -24515,9 +24563,11 @@ function App() {
 				rawExifSegment: null
 			};
 			const canvas = await decodeImageWithOrientation(file, exifRes.orientation);
+			recordWebRecent(file, "photo", canvas);
 			const extracted = extractPaletteFromCanvas(canvas);
 			const blurUrl = buildBlurredBackdropDataUrl(canvas);
 			setPalette(extracted);
+			setActiveSection("editor");
 			setWebEditorMedia({
 				canvas,
 				fileName: file.name,
@@ -24526,30 +24576,18 @@ function App() {
 				originalExifData: exifRes.data
 			});
 		} catch (err) {
-			setLoadError(err instanceof Error ? err.message : "No se pudo abrir la foto en el editor.");
+			const msg = err instanceof Error ? err.message : "No se pudo abrir la foto en el editor.";
+			setLoadError(msg);
+			setToastMsg(msg);
 		} finally {
 			setIsLoadingFile(false);
 		}
-	}, []);
+	}, [recordWebRecent]);
 	const handleOpenPhotoEditor = import_react.useCallback(() => {
 		setLoadError(null);
-		if (Capacitor.isNativePlatform()) {
-			setGalleryMode("photo");
-			setGalleryTarget("editor");
-			setGalleryOpen(true);
-			return;
-		}
-		webEditorInputRef.current?.click();
+		setWebEditorMedia(null);
+		setActiveSection("editor");
 	}, []);
-	const handleSelectNativeItemForEditor = import_react.useCallback(async (item) => {
-		try {
-			const handoff = await openNativePhotoEditor(item.id, item.name);
-			if (!handoff) return;
-			await loadEditedHandoffIntoWatermark(handoff);
-		} catch (err) {
-			setLoadError(err instanceof Error ? err.message : "No se pudo abrir el editor de fotos.");
-		}
-	}, [loadEditedHandoffIntoWatermark]);
 	const handleSendWebEditorToWatermark = import_react.useCallback((editedCanvas, fileName) => {
 		const origin = webEditorMedia;
 		const extracted = extractPaletteFromCanvas(editedCanvas);
@@ -24588,6 +24626,7 @@ function App() {
 		};
 		cleanupMediaUrls(media);
 		setWebEditorMedia(null);
+		setActiveSection("home");
 		setMedia(loaded);
 		setExportMode("photo_png");
 		setExportQuality("original");
@@ -24625,8 +24664,8 @@ function App() {
 			setSettingsOpen(false);
 			return true;
 		}
-		if (galleryOpen && galleryRef.current?.handleBack()) return true;
 		if (webEditorMedia && webEditorRef.current?.handleBack()) return true;
+		if (activeSection !== "home" && galleryRef.current?.handleBack()) return true;
 		if (media) {
 			if (activeTab === "logo") {
 				triggerHaptic(6);
@@ -24709,7 +24748,9 @@ function App() {
 					coverTimeSec: coverSec,
 					keepAudio: probe.hasAudio
 				};
+				recordWebRecent(file, "video", probe.coverCanvas);
 				cleanupMediaUrls(media);
+				setActiveSection("home");
 				setMedia(loaded);
 				setExportMode("motion_photo");
 				setExportQuality("original");
@@ -24782,7 +24823,9 @@ function App() {
 					coverTimeSec: coverSec,
 					keepAudio: hasAudio
 				};
+				recordWebRecent(file, "photo", coverCanvas);
 				cleanupMediaUrls(media);
+				setActiveSection("home");
 				setMedia(loaded);
 				setExportMode(kind === "motion_photo" ? "motion_photo" : "photo_jpeg");
 				setExportQuality("original");
@@ -24794,7 +24837,9 @@ function App() {
 			}
 			setActiveTab("estilos");
 		} catch (err) {
-			setLoadError(err instanceof Error ? err.message : "No se pudo abrir el archivo seleccionado.");
+			const msg = err instanceof Error ? err.message : "No se pudo abrir el archivo seleccionado.";
+			setLoadError(msg);
+			setToastMsg(msg);
 		} finally {
 			setIsLoadingFile(false);
 		}
@@ -25050,90 +25095,132 @@ function App() {
 			abortRef.current = null;
 		}
 	};
-	if (!media) return /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-			ref: webEditorInputRef,
-			type: "file",
-			accept: "image/*,.jpg,.jpeg,.png,.webp,.heic,.heif",
-			className: "hidden",
-			onChange: (e) => {
-				const file = e.target.files?.[0];
-				e.target.value = "";
-				if (file) {
-					triggerHaptic(10);
-					openWebEditorFromFile(file);
+	if (!media) {
+		const galleryEmbeddedMode = activeSection === "video" ? "video" : "photo";
+		const galleryEmbeddedTitle = activeSection === "editor" ? t.photoEditor : activeSection === "video" ? t.video : t.photo;
+		return /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+				ref: webEditorInputRef,
+				type: "file",
+				accept: "image/*,.jpg,.jpeg,.png,.webp,.heic,.heif",
+				className: "hidden",
+				onChange: (e) => {
+					const file = e.target.files?.[0];
+					e.target.value = "";
+					if (file) {
+						triggerHaptic(10);
+						openWebEditorFromFile(file);
+					}
 				}
-			}
-		}),
-		webEditorMedia ? /* @__PURE__ */ import_jsx_runtime.jsx(PhotoEditorScreen, {
-			ref: webEditorRef,
-			sourceCanvas: webEditorMedia.canvas,
-			fileName: webEditorMedia.fileName,
-			backdropUrl: webEditorMedia.backdropUrl,
-			onClose: () => {
-				setWebEditorMedia(null);
-				setPalette(DEFAULT_PALETTE);
-			},
-			onPickAnotherPhoto: () => {
-				if (Capacitor.isNativePlatform()) {
-					setGalleryMode("photo");
-					setGalleryTarget("editor");
-					setGalleryOpen(true);
-				} else webEditorInputRef.current?.click();
-			},
-			onSendToWatermark: handleSendWebEditorToWatermark
-		}) : /* @__PURE__ */ import_jsx_runtime.jsx(HomeScreen, {
-			t,
-			onOpenSettings: handleOpenSettings,
-			onSelectFile: handleSelectFile,
-			onOpenGallery: (mode) => {
-				setGalleryTarget("watermark");
-				setGalleryMode(mode);
-				setGalleryOpen(true);
-			},
-			onOpenPhotoEditor: handleOpenPhotoEditor,
-			onRegisterFallbackPicker: (fn) => {
-				fallbackWebPickerRef.current = fn;
-			},
-			isLoadingFile,
-			errorMsg: loadError
-		}),
-		/* @__PURE__ */ import_jsx_runtime.jsx(InAppGalleryModal, {
-			ref: galleryRef,
-			open: galleryOpen,
-			mode: galleryMode,
-			langCode,
-			onClose: () => setGalleryOpen(false),
-			onSelectFile: (file, mode) => {
-				if (galleryTarget === "editor") openWebEditorFromFile(file);
-				else handleSelectFile(file, mode);
-			},
-			onSelectNativeItem: galleryTarget === "editor" ? handleSelectNativeItemForEditor : void 0,
-			onFallbackWebPicker: (mode) => {
-				if (galleryTarget === "editor") webEditorInputRef.current?.click();
-				else fallbackWebPickerRef.current?.(mode);
-			}
-		}),
-		/* @__PURE__ */ import_jsx_runtime.jsx(SettingsSheet, {
-			open: settingsOpen,
-			theme,
-			language,
-			t,
-			onChangeTheme: handleChangeTheme,
-			onChangeLanguage: handleChangeLanguage,
-			onClose: () => setSettingsOpen(false)
-		}),
-		exitConfirmOpen && /* @__PURE__ */ import_jsx_runtime.jsx(ExitConfirmModal, {
-			langCode,
-			cancelLabel: t.cancel,
-			onCancel: () => {
-				triggerHaptic(5);
-				setExitConfirmOpen(false);
-			},
-			onConfirm: handleConfirmExit
-		}),
-		toastMsg && /* @__PURE__ */ import_jsx_runtime.jsx(ToastBanner, { message: toastMsg })
-	] });
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+				ref: webPhotoInputRef,
+				type: "file",
+				accept: "image/*,.jpg,.jpeg,.png,.webp,.heic,.heif",
+				className: "hidden",
+				onChange: (e) => {
+					const file = e.target.files?.[0];
+					e.target.value = "";
+					if (file) {
+						triggerHaptic(10);
+						handleSelectFile(file, "photo");
+					}
+				}
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+				ref: webVideoInputRef,
+				type: "file",
+				accept: "video/*",
+				className: "hidden",
+				onChange: (e) => {
+					const file = e.target.files?.[0];
+					e.target.value = "";
+					if (file) {
+						triggerHaptic(10);
+						handleSelectFile(file, "video");
+					}
+				}
+			}),
+			activeSection === "editor" && webEditorMedia ? /* @__PURE__ */ import_jsx_runtime.jsx(PhotoEditorScreen, {
+				ref: webEditorRef,
+				sourceCanvas: webEditorMedia.canvas,
+				fileName: webEditorMedia.fileName,
+				backdropUrl: webEditorMedia.backdropUrl,
+				onClose: () => {
+					setWebEditorMedia(null);
+					setPalette(DEFAULT_PALETTE);
+				},
+				onPickAnotherPhoto: () => {
+					setWebEditorMedia(null);
+					setPalette(DEFAULT_PALETTE);
+				},
+				onSendToWatermark: handleSendWebEditorToWatermark
+			}) : activeSection !== "home" ? /* @__PURE__ */ import_jsx_runtime.jsx(InAppGalleryModal, {
+				ref: galleryRef,
+				open: true,
+				embedded: true,
+				mode: galleryEmbeddedMode,
+				titleOverride: galleryEmbeddedTitle,
+				langCode,
+				webRecentItems,
+				onClose: () => {
+					setActiveSection("home");
+					setWebEditorMedia(null);
+					setPalette(DEFAULT_PALETTE);
+				},
+				onSelectFile: (file, mode) => {
+					if (activeSection === "editor") openWebEditorFromFile(file);
+					else handleSelectFile(file, mode);
+				},
+				onSelectWebRecent: (item) => {
+					if (activeSection === "editor") openWebEditorFromFile(item.file);
+					else handleSelectFile(item.file, item.mode);
+				},
+				onFallbackWebPicker: (mode) => {
+					if (activeSection === "editor") webEditorInputRef.current?.click();
+					else if (mode === "video") webVideoInputRef.current?.click();
+					else webPhotoInputRef.current?.click();
+				}
+			}) : /* @__PURE__ */ import_jsx_runtime.jsx(HomeScreen, {
+				t,
+				onOpenSettings: handleOpenSettings,
+				onSelectFile: handleSelectFile,
+				onOpenGallery: (mode) => {
+					setLoadError(null);
+					setActiveSection(mode === "video" ? "video" : "photo");
+				},
+				onOpenPhotoEditor: handleOpenPhotoEditor,
+				isLoadingFile,
+				errorMsg: loadError
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(SettingsSheet, {
+				open: settingsOpen,
+				theme,
+				language,
+				t,
+				onChangeTheme: handleChangeTheme,
+				onChangeLanguage: handleChangeLanguage,
+				onClose: () => setSettingsOpen(false)
+			}),
+			exitConfirmOpen && /* @__PURE__ */ import_jsx_runtime.jsx(ExitConfirmModal, {
+				langCode,
+				cancelLabel: t.cancel,
+				onCancel: () => {
+					triggerHaptic(5);
+					setExitConfirmOpen(false);
+				},
+				onConfirm: handleConfirmExit
+			}),
+			isLoadingFile && activeSection !== "home" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-x-0 bottom-20 z-50 flex justify-center pointer-events-none",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-4 py-2.5 rounded-full ios-glass-strong text-xs font-semibold flex items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.openingFile })]
+				})
+			}),
+			toastMsg && /* @__PURE__ */ import_jsx_runtime.jsx(ToastBanner, { message: toastMsg })
+		] });
+	}
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "min-h-screen flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none relative overflow-x-clip",
 		children: [

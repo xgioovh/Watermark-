@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import {
   ArrowLeft,
   BookmarkPlus,
@@ -11,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics';
+import { saveExportToNativeGallery } from '../utils/nativeGallery';
 import {
   ASPECT_PRESETS,
   EditorState,
@@ -54,6 +58,19 @@ const TABS: { id: EditorTab; label: string }[] = [
   { id: 'optics', label: 'Óptica' },
   { id: 'crop', label: 'Recorte' },
 ];
+
+function blobToBase64Data(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = typeof reader.result === 'string' ? reader.result : '';
+      const idx = res.indexOf(',');
+      resolve(idx >= 0 ? res.slice(idx + 1) : res);
+    };
+    reader.onerror = () => reject(new Error('No se pudo leer la imagen editada'));
+    reader.readAsDataURL(blob);
+  });
+}
 
 export const PhotoEditorScreen = React.forwardRef<PhotoEditorHandle, PhotoEditorScreenProps>(
   ({ sourceCanvas, fileName, backdropUrl, onClose, onPickAnotherPhoto, onSendToWatermark }, ref) => {
@@ -125,13 +142,17 @@ export const PhotoEditorScreen = React.forwardRef<PhotoEditorHandle, PhotoEditor
       const target = canvasRef.current;
       if (!target) return;
       const raf = requestAnimationFrame(() => {
-        const out = isComparing
-          ? sourceCanvas
-          : renderEditedCanvas(sourceCanvas, state, true, 960);
-        if (target.width !== out.width) target.width = out.width;
-        if (target.height !== out.height) target.height = out.height;
-        const ctx = target.getContext('2d');
-        ctx?.drawImage(out, 0, 0);
+        try {
+          const out = isComparing
+            ? sourceCanvas
+            : renderEditedCanvas(sourceCanvas, state, true, 960);
+          if (target.width !== out.width) target.width = out.width;
+          if (target.height !== out.height) target.height = out.height;
+          const ctx = target.getContext('2d');
+          ctx?.drawImage(out, 0, 0);
+        } catch {
+          setToast('Error al renderizar la vista previa');
+        }
       });
       return () => cancelAnimationFrame(raf);
     }, [sourceCanvas, state, isComparing]);
@@ -263,17 +284,54 @@ export const PhotoEditorScreen = React.forwardRef<PhotoEditorHandle, PhotoEditor
         const base = fileName.replace(/\.[^.]+$/, '') || 'foto';
         const outName = `${base}_editada.${ext}`;
         const blob = await new Promise<Blob>((resolve, reject) =>
-          full.toBlob((b) => (b ? resolve(b) : reject(new Error('Error'))), mime, asPng ? undefined : 1.0)
+          full.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo codificar la foto'))), mime, asPng ? undefined : 1.0)
         );
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = outName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        setToast(`Guardada (${full.width} × ${full.height} px)`);
+
+        if (Capacitor.isNativePlatform()) {
+          const base64Data = await blobToBase64Data(blob);
+          try {
+            const tempCacheName = `editor_export_${Date.now()}_${outName}`;
+            await Filesystem.writeFile({
+              path: tempCacheName,
+              data: base64Data,
+              directory: Directory.Cache,
+              recursive: true,
+            });
+            const uriRes = await Filesystem.getUri({
+              path: tempCacheName,
+              directory: Directory.Cache,
+            });
+            const album = await saveExportToNativeGallery(uriRes.uri, outName, mime);
+            await Filesystem.deleteFile({
+              path: tempCacheName,
+              directory: Directory.Cache,
+            }).catch(() => {});
+            triggerHaptic(14);
+            setToast(`Guardada en Galería (${album || 'Pictures/Watermark'})`);
+          } catch {
+            await Filesystem.writeFile({
+              path: `Watermark/${outName}`,
+              data: base64Data,
+              directory: Directory.Documents,
+              recursive: true,
+            });
+            triggerHaptic(14);
+            setToast('Guardada en Documentos/Watermark');
+          }
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = outName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          triggerHaptic(12);
+          setToast(`Guardada (${full.width} × ${full.height} px)`);
+        }
+      } catch (err) {
+        setToast(err instanceof Error ? err.message : 'No se pudo guardar la foto');
       } finally {
         setIsExporting(false);
       }
@@ -285,20 +343,47 @@ export const PhotoEditorScreen = React.forwardRef<PhotoEditorHandle, PhotoEditor
       try {
         const full = renderEditedCanvas(sourceCanvas, state, true);
         const base = fileName.replace(/\.[^.]+$/, '') || 'foto';
+        const outName = `${base}_editada.jpg`;
         const blob = await new Promise<Blob>((resolve, reject) =>
-          full.toBlob((b) => (b ? resolve(b) : reject(new Error('Error'))), 'image/jpeg', 1.0)
+          full.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo preparar la foto'))), 'image/jpeg', 1.0)
         );
-        const file = new File([blob], `${base}_editada.jpg`, { type: 'image/jpeg' });
-        if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], title: file.name });
+
+        if (Capacitor.isNativePlatform()) {
+          const base64Data = await blobToBase64Data(blob);
+          const tempCacheName = `editor_share_${Date.now()}_${outName}`;
+          await Filesystem.writeFile({
+            path: tempCacheName,
+            data: base64Data,
+            directory: Directory.Cache,
+            recursive: true,
+          });
+          const uriRes = await Filesystem.getUri({
+            path: tempCacheName,
+            directory: Directory.Cache,
+          });
+          await Share.share({
+            title: outName,
+            files: [uriRes.uri],
+          });
         } else {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = file.name;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-          setToast('Imagen descargada para compartir');
+          const file = new File([blob], outName, { type: 'image/jpeg' });
+          if (navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ files: [file], title: file.name });
+          } else {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = file.name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            setToast('Imagen descargada para compartir');
+          }
+        }
+      } catch (err) {
+        if ((err as DOMException)?.name !== 'AbortError') {
+          setToast(err instanceof Error ? err.message : 'No se pudo compartir la foto');
         }
       } finally {
         setIsExporting(false);
@@ -311,6 +396,8 @@ export const PhotoEditorScreen = React.forwardRef<PhotoEditorHandle, PhotoEditor
       try {
         const full = renderEditedCanvas(sourceCanvas, state, true);
         onSendToWatermark(full, fileName);
+      } catch (err) {
+        setToast(err instanceof Error ? err.message : 'No se pudo enviar la foto a Watermark');
       } finally {
         setIsExporting(false);
       }
@@ -669,7 +756,11 @@ export const PhotoEditorScreen = React.forwardRef<PhotoEditorHandle, PhotoEditor
                                 active ? 'ios-glass-active' : 'ios-glass-option'
                               }`}
                             >
-                              <img src={filterThumbs[lut.id]} alt={lut.name} className="w-16 h-16 object-cover rounded-[12px]" />
+                              {filterThumbs[lut.id] ? (
+                                <img src={filterThumbs[lut.id]} alt={lut.name} className="w-16 h-16 object-cover rounded-[12px]" />
+                              ) : (
+                                <div className="w-16 h-16 rounded-[12px] bg-black/[0.06] dark:bg-white/[0.08] animate-pulse" />
+                              )}
                               <span className="text-[10px] truncate w-full text-center font-medium">{lut.name}</span>
                             </button>
                             <button
@@ -703,7 +794,11 @@ export const PhotoEditorScreen = React.forwardRef<PhotoEditorHandle, PhotoEditor
                             active ? 'ios-glass-active' : 'ios-glass-option'
                           }`}
                         >
-                          <img src={filterThumbs[fp.id]} alt={fp.label} className="w-16 h-16 object-cover rounded-[12px]" />
+                          {filterThumbs[fp.id] ? (
+                            <img src={filterThumbs[fp.id]} alt={fp.label} className="w-16 h-16 object-cover rounded-[12px]" />
+                          ) : (
+                            <div className="w-16 h-16 rounded-[12px] bg-black/[0.06] dark:bg-white/[0.08] animate-pulse" />
+                          )}
                           <span className={`text-[10px] truncate w-full text-center font-medium ${active ? 'text-[var(--wm-accent)] font-semibold' : ''}`}>
                             {fp.shortLabel}
                           </span>

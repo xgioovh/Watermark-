@@ -6,6 +6,7 @@ import {
   Folder,
   Image as ImageIcon,
   Play,
+  Plus,
   RefreshCw,
   ShieldAlert,
   Smartphone,
@@ -25,6 +26,14 @@ import {
   pickMediaFromNativeGallery,
 } from '../utils/nativeGallery';
 
+export interface WebRecentMedia {
+  id: string;
+  name: string;
+  thumbUrl: string;
+  file: File;
+  mode: MediaKind;
+}
+
 export interface InAppGalleryHandle {
   handleBack: () => boolean;
 }
@@ -33,9 +42,13 @@ interface InAppGalleryModalProps {
   open: boolean;
   mode: MediaKind;
   langCode: string;
+  titleOverride?: string;
+  embedded?: boolean;
+  webRecentItems?: WebRecentMedia[];
   onClose: () => void;
   onSelectFile: (file: File, mode: MediaKind) => void;
   onSelectNativeItem?: (item: GalleryItem) => void;
+  onSelectWebRecent?: (item: WebRecentMedia) => void;
   onFallbackWebPicker: (mode: MediaKind) => void;
 }
 
@@ -82,8 +95,8 @@ const COPY: Record<
     opening: 'Abriendo...',
     loading: 'Cargando galería...',
     webTitle: 'Galería del dispositivo',
-    webDesc: 'La galería por carpetas integrada funciona en la app de Android. Aquí puedes elegir un archivo.',
-    chooseFile: 'Elegir archivo',
+    webDesc: 'Toca + para añadir fotos y aparecerán aquí mismo.',
+    chooseFile: 'Elegir del dispositivo',
     otherApp: 'Otra app',
   },
   en: {
@@ -103,8 +116,8 @@ const COPY: Record<
     opening: 'Opening...',
     loading: 'Loading gallery...',
     webTitle: 'Device gallery',
-    webDesc: 'The built-in folder gallery runs inside the Android app. Pick a file here to continue.',
-    chooseFile: 'Choose file',
+    webDesc: 'Tap + to add media and it will appear right here.',
+    chooseFile: 'Choose from device',
     otherApp: 'Other app',
   },
   pt: {
@@ -124,8 +137,8 @@ const COPY: Record<
     opening: 'Abrindo...',
     loading: 'Carregando galeria...',
     webTitle: 'Galeria do aparelho',
-    webDesc: 'A galeria por pastas funciona no app Android. Escolha um arquivo aqui.',
-    chooseFile: 'Escolher arquivo',
+    webDesc: 'Toque em + para adicionar arquivos aqui.',
+    chooseFile: 'Escolher do aparelho',
     otherApp: 'Outro app',
   },
 };
@@ -139,7 +152,22 @@ function formatDuration(ms: number): string {
 }
 
 export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalleryModalProps>(
-  ({ open, mode, langCode, onClose, onSelectFile, onSelectNativeItem, onFallbackWebPicker }, ref) => {
+  (
+    {
+      open,
+      mode,
+      langCode,
+      titleOverride,
+      embedded = false,
+      webRecentItems = [],
+      onClose,
+      onSelectFile,
+      onSelectNativeItem,
+      onSelectWebRecent,
+      onFallbackWebPicker,
+    },
+    ref
+  ) => {
     const copy = COPY[langCode] || COPY.es;
     const isNative = Capacitor.isNativePlatform();
 
@@ -311,7 +339,7 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
         if (isOpeningId || isLaunchingExternal) return;
         triggerHaptic(10);
         if (onSelectNativeItem) {
-          onClose();
+          if (!embedded) onClose();
           onSelectNativeItem(item);
           return;
         }
@@ -320,7 +348,7 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
         try {
           const file = await openNativeMediaItem(item, mode);
           if (file) {
-            onClose();
+            if (!embedded) onClose();
             onSelectFile(file, mode);
           }
         } catch {
@@ -329,7 +357,7 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
           setIsOpeningId(null);
         }
       },
-      [isOpeningId, isLaunchingExternal, mode, onClose, onSelectFile, onSelectNativeItem]
+      [embedded, isOpeningId, isLaunchingExternal, mode, onClose, onSelectFile, onSelectNativeItem]
     );
 
     const handleLaunchExternal = useCallback(
@@ -339,7 +367,6 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
         setShowExternalMenu(false);
 
         if (!isNative) {
-          onClose();
           onFallbackWebPicker(mode);
           return;
         }
@@ -349,7 +376,7 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
         try {
           const file = await pickMediaFromNativeGallery(mode, preferGooglePhotos);
           if (file) {
-            onClose();
+            if (!embedded) onClose();
             onSelectFile(file, mode);
           }
         } catch {
@@ -358,26 +385,32 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
           setIsLaunchingExternal(false);
         }
       },
-      [isLaunchingExternal, isOpeningId, isNative, mode, onClose, onFallbackWebPicker, onSelectFile]
+      [embedded, isLaunchingExternal, isOpeningId, isNative, mode, onClose, onFallbackWebPicker, onSelectFile]
     );
 
     if (!open) return null;
+
+    const matchingWebRecents = webRecentItems.filter((it) =>
+      mode === 'video' ? it.mode === 'video' : it.mode !== 'video'
+    );
 
     const headerTitle =
       view === 'albums'
         ? copy.folders
         : selectedAlbumId === 'all'
-        ? mode === 'video'
-          ? copy.videos
-          : copy.photos
+        ? titleOverride || (mode === 'video' ? copy.videos : copy.photos)
         : activeAlbum.name;
+
+    const rootClass = embedded
+      ? 'min-h-screen flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none relative'
+      : 'fixed inset-0 z-50 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none';
 
     return (
       <div
-        className="fixed inset-0 z-50 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none"
-        role="dialog"
-        aria-modal="true"
-        aria-label={mode === 'video' ? copy.videos : copy.photos}
+        className={rootClass}
+        role={embedded ? undefined : 'dialog'}
+        aria-modal={embedded ? undefined : true}
+        aria-label={headerTitle}
       >
         {/* Minimalist Liquid Glass Header */}
         <header className="sticky top-0 z-20 wm-header shrink-0">
@@ -385,9 +418,16 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
             <button
               type="button"
               onClick={() => {
-                if (view === 'grid' && selectedAlbumId !== 'all' && cameFromAlbums) {
+                if (view === 'grid' && selectedAlbumId !== 'all') {
                   triggerHaptic(6);
-                  setView('albums');
+                  if (cameFromAlbums) {
+                    setView('albums');
+                  } else {
+                    setSelectedAlbumId('all');
+                  }
+                } else if (view === 'albums') {
+                  triggerHaptic(6);
+                  setView('grid');
                 } else {
                   triggerHaptic(6);
                   onClose();
@@ -400,7 +440,7 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
             </button>
 
             <div className="flex flex-col items-center min-w-0">
-              <span className="text-[15px] font-semibold tracking-tight truncate max-w-[190px]">
+              <span className="text-[15px] font-semibold tracking-tight truncate max-w-[210px]">
                 {headerTitle}
               </span>
               {isNative && permStatus !== 'denied' && view === 'grid' && totalItems > 0 && (
@@ -413,19 +453,38 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
                   {Math.max(0, albums.length - 1)}
                 </span>
               )}
+              {!isNative && matchingWebRecents.length > 0 && (
+                <span className="text-[10.5px] font-medium text-[var(--wm-fg-muted)] leading-none mt-0.5 font-mono-tabular">
+                  {matchingWebRecents.length}
+                </span>
+              )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(6);
-                setShowExternalMenu((v) => !v);
-              }}
-              aria-label={copy.otherApp}
-              className="min-h-[38px] min-w-[38px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer"
-            >
-              <ExternalLink className="w-4 h-4" />
-            </button>
+            {isNative ? (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(6);
+                  setShowExternalMenu((v) => !v);
+                }}
+                aria-label={copy.otherApp}
+                className="min-h-[38px] min-w-[38px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer"
+              >
+                <ExternalLink className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(6);
+                  onFallbackWebPicker(mode);
+                }}
+                aria-label={copy.chooseFile}
+                className="min-h-[38px] min-w-[38px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
           {/* View Switcher + Compact Folder Pill Strip */}
@@ -515,27 +574,59 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
             </div>
           )}
 
-          {/* Web Preview Fallback */}
+          {/* Embedded Web Gallery Grid (runs seamlessly inside each option) */}
           {!isNative && (
-            <div className="h-full min-h-[340px] flex items-center justify-center p-5">
-              <div className="w-full max-w-[330px] rounded-[30px] ios-glass-strong p-6 flex flex-col items-center text-center gap-3">
-                <div className="w-12 h-12 rounded-2xl ios-glass-pill flex items-center justify-center text-[var(--wm-accent)]">
-                  <ImageIcon className="w-5 h-5" />
-                </div>
-                <h2 className="text-[16px] font-semibold tracking-tight">{copy.webTitle}</h2>
-                <p className="text-xs text-[var(--wm-fg-muted)] leading-relaxed">{copy.webDesc}</p>
+            <div className="flex flex-col gap-3 pt-1">
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 p-0.5">
                 <button
                   type="button"
                   onClick={() => {
                     triggerHaptic(6);
-                    onClose();
                     onFallbackWebPicker(mode);
                   }}
-                  className="mt-1 w-full min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold active:scale-[0.98] transition-transform cursor-pointer"
+                  className="aspect-square rounded-[20px] border-2 border-dashed border-[var(--wm-accent)]/50 ios-glass-option flex flex-col items-center justify-center gap-1.5 text-[var(--wm-accent)] active:scale-[0.96] transition-transform cursor-pointer p-2 text-center"
                 >
-                  {copy.chooseFile}
+                  <Plus className="w-6 h-6 stroke-[2]" />
+                  <span className="text-[11px] font-semibold leading-tight">
+                    {mode === 'video' ? copy.videos : copy.photos}
+                  </span>
                 </button>
+
+                {matchingWebRecents.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(10);
+                      if (onSelectWebRecent) {
+                        onSelectWebRecent(item);
+                      } else {
+                        onClose();
+                        onSelectFile(item.file, item.mode);
+                      }
+                    }}
+                    className="relative aspect-square rounded-[20px] overflow-hidden bg-black/[0.05] dark:bg-white/[0.06] border border-white/55 dark:border-white/15 active:scale-[0.95] transition-transform cursor-pointer"
+                  >
+                    <img
+                      src={item.thumbUrl}
+                      alt={item.name}
+                      draggable={false}
+                      className="w-full h-full object-cover block"
+                    />
+                    {item.mode === 'video' && (
+                      <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center gap-0.5">
+                        <Play className="w-2.5 h-2.5 fill-current" />
+                      </div>
+                    )}
+                  </button>
+                ))}
               </div>
+
+              {matchingWebRecents.length === 0 && (
+                <p className="text-center text-xs text-[var(--wm-fg-muted)] px-6 pt-3">
+                  {copy.webDesc}
+                </p>
+              )}
             </div>
           )}
 
@@ -713,8 +804,8 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
           )}
         </div>
 
-        {/* Bottom Thumb-Friendly Liquid Glass External Gallery Fallback Bar */}
-        {isNative && (
+        {/* Bottom Thumb-Friendly Liquid Glass Gallery Bar */}
+        {isNative ? (
           <div className="fixed bottom-3.5 left-4 right-4 z-30 pointer-events-none">
             <div className="max-w-[360px] mx-auto p-1.5 rounded-full ios-glass-strong flex items-center gap-1.5 pointer-events-auto">
               <button
@@ -734,6 +825,22 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
               >
                 <ExternalLink className="w-3.5 h-3.5 text-[var(--wm-accent)] shrink-0" />
                 <span className="truncate">{copy.googlePhotos}</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="fixed bottom-3.5 left-4 right-4 z-30 pointer-events-none">
+            <div className="max-w-[300px] mx-auto p-1.5 rounded-full ios-glass-strong pointer-events-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(6);
+                  onFallbackWebPicker(mode);
+                }}
+                className="w-full min-h-[42px] px-4 rounded-full ios-glass-btn-primary text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.97] transition-transform cursor-pointer"
+              >
+                <Smartphone className="w-3.5 h-3.5 shrink-0" />
+                <span>{copy.chooseFile}</span>
               </button>
             </div>
           </div>
