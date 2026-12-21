@@ -12149,10 +12149,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-CgEr9o1z.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-Dypx7Rma.js").then((m) => new m.FilesystemWeb()), []) });
 f();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-CWj0G_YL.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BoByHA03.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12337,6 +12337,38 @@ var ExternalLink = createLucideIcon("external-link", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var FlipHorizontal2 = createLucideIcon("flip-horizontal-2", [
+	["path", {
+		d: "m3 7 5 5-5 5V7",
+		key: "couhi7"
+	}],
+	["path", {
+		d: "m21 7-5 5 5 5V7",
+		key: "6ouia7"
+	}],
+	["path", {
+		d: "M12 20v2",
+		key: "1lh1kg"
+	}],
+	["path", {
+		d: "M12 14v2",
+		key: "8jcxud"
+	}],
+	["path", {
+		d: "M12 8v2",
+		key: "1woqiv"
+	}],
+	["path", {
+		d: "M12 2v2",
+		key: "tus03m"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Folder = createLucideIcon("folder", [["path", {
 	d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
 	key: "1kt360"
@@ -12361,6 +12393,36 @@ var Globe = createLucideIcon("globe", [
 	["path", {
 		d: "M2 12h20",
 		key: "9i4pu4"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ImagePlus = createLucideIcon("image-plus", [
+	["path", {
+		d: "M16 5h6",
+		key: "1vod17"
+	}],
+	["path", {
+		d: "M19 2v6",
+		key: "4bpg5p"
+	}],
+	["path", {
+		d: "M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5",
+		key: "1ue2ih"
+	}],
+	["path", {
+		d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21",
+		key: "1xmnt7"
+	}],
+	["circle", {
+		cx: "9",
+		cy: "9",
+		r: "2",
+		key: "af1f0g"
 	}]
 ]);
 /**
@@ -12522,6 +12584,19 @@ var RotateCcw = createLucideIcon("rotate-ccw", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var RotateCw = createLucideIcon("rotate-cw", [["path", {
+	d: "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8",
+	key: "1p45f6"
+}], ["path", {
+	d: "M21 3v5h-5",
+	key: "1q7to0"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Search = createLucideIcon("search", [["path", {
 	d: "m21 21-4.34-4.34",
 	key: "14j7rj"
@@ -12546,6 +12621,46 @@ var Settings = createLucideIcon("settings", [["path", {
 	r: "3",
 	key: "1v7zrd"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Share2 = createLucideIcon("share-2", [
+	["circle", {
+		cx: "18",
+		cy: "5",
+		r: "3",
+		key: "gq8acd"
+	}],
+	["circle", {
+		cx: "6",
+		cy: "12",
+		r: "3",
+		key: "w7nqdw"
+	}],
+	["circle", {
+		cx: "18",
+		cy: "19",
+		r: "3",
+		key: "1xt0gg"
+	}],
+	["line", {
+		x1: "8.59",
+		x2: "15.42",
+		y1: "13.51",
+		y2: "17.49",
+		key: "47mynk"
+	}],
+	["line", {
+		x1: "15.41",
+		x2: "8.59",
+		y1: "6.51",
+		y2: "10.49",
+		key: "1n3mei"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12628,6 +12743,32 @@ var Smartphone = createLucideIcon("smartphone", [["rect", {
 	d: "M12 18h.01",
 	key: "mhygvu"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Sparkles = createLucideIcon("sparkles", [
+	["path", {
+		d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+		key: "1s2grr"
+	}],
+	["path", {
+		d: "M20 2v4",
+		key: "1rf3ol"
+	}],
+	["path", {
+		d: "M22 4h-4",
+		key: "gwowj6"
+	}],
+	["circle", {
+		cx: "4",
+		cy: "20",
+		r: "2",
+		key: "6kqj1y"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -14306,7 +14447,7 @@ var SILHOUETTE_SEQUENCE = [
 		labelKey: "styleLive"
 	}
 ];
-var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, onOpenGallery, onOpenPhotoEditor, onRegisterFallbackPicker, isLoadingFile, errorMsg, editorComingSoonOpen, onSetEditorComingSoon }) => {
+var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, onOpenGallery, onOpenPhotoEditor, onRegisterFallbackPicker, isLoadingFile, errorMsg }) => {
 	const photoInputRef = import_react.useRef(null);
 	const videoInputRef = import_react.useRef(null);
 	const [pickError, setPickError] = import_react.useState(null);
@@ -14448,12 +14589,13 @@ var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, onOpenGal
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
+								disabled: busy,
 								onClick: () => {
+									if (busy) return;
 									triggerHaptic(6);
-									if (Capacitor.isNativePlatform()) onOpenPhotoEditor();
-									else onSetEditorComingSoon(true);
+									onOpenPhotoEditor();
 								},
-								className: "min-h-[54px] rounded-[24px] ios-glass-pill hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 px-6 text-[var(--wm-fg)] cursor-pointer",
+								className: "min-h-[54px] rounded-[24px] ios-glass-pill hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 px-6 text-[var(--wm-fg)] cursor-pointer disabled:opacity-60",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(SlidersHorizontal, { className: "w-[18px] h-[18px] stroke-[1.75] text-[var(--wm-fg-muted)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[14.5px] font-medium tracking-tight",
 									children: t.photoEditor
@@ -14474,50 +14616,6 @@ var HomeScreen = import_react.memo(({ t, onOpenSettings, onSelectFile, onOpenGal
 						]
 					})
 				]
-			}),
-			editorComingSoonOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/18 dark:bg-black/38 backdrop-blur-md",
-				role: "dialog",
-				"aria-modal": "true",
-				"aria-labelledby": "photo-editor-coming-soon-title",
-				onClick: () => onSetEditorComingSoon(false),
-				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "w-full max-w-[320px] rounded-[32px] ios-glass-strong p-6 flex flex-col items-center text-center gap-3 wm-sheet-enter",
-					onClick: (e) => e.stopPropagation(),
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "w-12 h-12 rounded-2xl ios-glass-pill flex items-center justify-center text-[var(--wm-accent)]",
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(SlidersHorizontal, { className: "w-5 h-5 stroke-[1.8]" })
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-col gap-1",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-									id: "photo-editor-coming-soon-title",
-									className: "text-[16px] font-semibold tracking-tight text-[var(--wm-fg)]",
-									children: t.photoEditor
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[20px] font-bold tracking-tight text-[var(--wm-fg)]",
-									children: t.comingSoon
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-[var(--wm-fg-muted)] leading-relaxed mt-0.5",
-									children: t.comingSoonDesc
-								})
-							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => {
-								triggerHaptic(6);
-								onSetEditorComingSoon(false);
-							},
-							className: "mt-2 w-full min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold active:scale-[0.98] transition-transform cursor-pointer",
-							children: t.close
-						})
-					]
-				})
 			})
 		]
 	});
@@ -14740,9 +14838,12 @@ async function getNativeDeviceName() {
 		return null;
 	}
 }
-async function openNativePhotoEditor() {
+async function openNativePhotoEditor(initialMediaId, initialName) {
 	if (!Capacitor.isNativePlatform()) return null;
-	const res = await GalleryPicker.openPhotoEditor();
+	const res = await GalleryPicker.openPhotoEditor(initialMediaId ? {
+		mediaId: initialMediaId,
+		name: initialName
+	} : void 0);
 	if (!res?.sendToWatermark || !res.path) return null;
 	return {
 		file: await readPickedResultToFile({
@@ -14828,7 +14929,7 @@ function formatDuration(ms) {
 	const s = totalSec % 60;
 	return `${m}:${String(s).padStart(2, "0")}`;
 }
-var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose, onSelectFile, onFallbackWebPicker }, ref) => {
+var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose, onSelectFile, onSelectNativeItem, onFallbackWebPicker }, ref) => {
 	const copy = COPY[langCode] || COPY.es;
 	const isNative = Capacitor.isNativePlatform();
 	const [view, setView] = import_react.useState("grid");
@@ -14990,6 +15091,11 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 	const handlePickItem = import_react.useCallback(async (item) => {
 		if (isOpeningId || isLaunchingExternal) return;
 		triggerHaptic(10);
+		if (onSelectNativeItem) {
+			onClose();
+			onSelectNativeItem(item);
+			return;
+		}
 		setIsOpeningId(item.id);
 		setErrorMsg(null);
 		try {
@@ -15008,7 +15114,8 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, onClose
 		isLaunchingExternal,
 		mode,
 		onClose,
-		onSelectFile
+		onSelectFile,
+		onSelectNativeItem
 	]);
 	const handleLaunchExternal = import_react.useCallback(async (preferGooglePhotos) => {
 		if (isLaunchingExternal || isOpeningId) return;
@@ -16367,6 +16474,2655 @@ function buildBlurredBackdropDataUrl(canvas) {
 		return null;
 	}
 }
+// src/utils/photoEditorEngine.ts
+var INITIAL_EDITOR_STATE = {
+	auto: {
+		enhanceEnabled: false,
+		enhanceAmount: 50,
+		dynamicEnabled: false,
+		dynamicAmount: 50
+	},
+	sky: {
+		enabled: false,
+		preset: "vivid",
+		intensity: 50,
+		reach: 55,
+		invert: false
+	},
+	filter: {
+		preset: "original",
+		customLutId: null,
+		intensity: 100
+	},
+	adjust: {
+		exposure: 0,
+		contrast: 0,
+		highlights: 0,
+		shadows: 0,
+		saturation: 0,
+		vibrance: 0,
+		warmth: 0,
+		tint: 0,
+		blacks: 0
+	},
+	optics: {
+		vignetteIntensity: 0,
+		vignetteSoftness: 60,
+		grainIntensity: 0,
+		grainSize: 0,
+		sharpness: 0
+	},
+	crop: {
+		aspect: "original",
+		rotationTurns: 0,
+		flipH: false,
+		horizonDeg: 0
+	}
+};
+var SKY_PRESETS = [
+	{
+		id: "vivid",
+		label: "Vivid"
+	},
+	{
+		id: "luminous",
+		label: "Luminous"
+	},
+	{
+		id: "radiant",
+		label: "Radiant"
+	},
+	{
+		id: "ember",
+		label: "Ember"
+	},
+	{
+		id: "airy",
+		label: "Airy"
+	},
+	{
+		id: "afterglow",
+		label: "Afterglow"
+	},
+	{
+		id: "stormy",
+		label: "Stormy"
+	}
+];
+var FILTER_CATEGORIES = [
+	{
+		id: "all",
+		label: "Todos"
+	},
+	{
+		id: "leica",
+		label: "Leica"
+	},
+	{
+		id: "zeiss",
+		label: "Zeiss"
+	},
+	{
+		id: "hasselblad",
+		label: "Hasselblad"
+	},
+	{
+		id: "film",
+		label: "Película"
+	},
+	{
+		id: "luts",
+		label: "Mis LUTs"
+	}
+];
+var FILTER_PRESETS = [
+	{
+		id: "original",
+		label: "Original",
+		shortLabel: "Original",
+		category: "all"
+	},
+	{
+		id: "leica_authentic",
+		label: "Leica Authentic",
+		shortLabel: "Authentic",
+		category: "leica"
+	},
+	{
+		id: "leica_vibrant",
+		label: "Leica Vibrant",
+		shortLabel: "Vibrant",
+		category: "leica"
+	},
+	{
+		id: "leica_bw_natural",
+		label: "Leica BW Natural",
+		shortLabel: "BW Natural",
+		category: "leica"
+	},
+	{
+		id: "leica_bw_hc",
+		label: "Leica BW HC",
+		shortLabel: "BW HC",
+		category: "leica"
+	},
+	{
+		id: "leica_eternal",
+		label: "Leica Eternal",
+		shortLabel: "Eternal",
+		category: "leica"
+	},
+	{
+		id: "zeiss_natural",
+		label: "Zeiss Natural",
+		shortLabel: "Natural",
+		category: "zeiss"
+	},
+	{
+		id: "zeiss_tpop",
+		label: "Zeiss T* Pop",
+		shortLabel: "T* Pop",
+		category: "zeiss"
+	},
+	{
+		id: "zeiss_classic_bw",
+		label: "Zeiss Classic BW",
+		shortLabel: "Classic BW",
+		category: "zeiss"
+	},
+	{
+		id: "hasselblad_natural",
+		label: "Hasselblad Natural",
+		shortLabel: "Natural",
+		category: "hasselblad"
+	},
+	{
+		id: "hasselblad_editorial",
+		label: "Hasselblad Editorial",
+		shortLabel: "Editorial",
+		category: "hasselblad"
+	},
+	{
+		id: "classic_chrome",
+		label: "Classic Chrome",
+		shortLabel: "Chrome",
+		category: "film"
+	},
+	{
+		id: "positive_film",
+		label: "Positive Film",
+		shortLabel: "Positive",
+		category: "film"
+	},
+	{
+		id: "portra_400",
+		label: "Portra 400",
+		shortLabel: "Portra 400",
+		category: "film"
+	},
+	{
+		id: "cine_800t",
+		label: "Cine 800T",
+		shortLabel: "Cine 800T",
+		category: "film"
+	}
+];
+var ASPECT_PRESETS = [
+	{
+		id: "original",
+		label: "Original",
+		ratio: null
+	},
+	{
+		id: "1:1",
+		label: "1:1",
+		ratio: 1
+	},
+	{
+		id: "4:5",
+		label: "4:5",
+		ratio: .8
+	},
+	{
+		id: "3:2",
+		label: "3:2",
+		ratio: 1.5
+	},
+	{
+		id: "4:3",
+		label: "4:3",
+		ratio: 4 / 3
+	},
+	{
+		id: "16:9",
+		label: "16:9",
+		ratio: 16 / 9
+	},
+	{
+		id: "9:16",
+		label: "9:16",
+		ratio: 9 / 16
+	},
+	{
+		id: "2.39:1",
+		label: "2.39:1",
+		ratio: 2.39
+	}
+];
+var LUTS_KEY = "wm_editor_luts_v1";
+var RECIPES_KEY = "wm_editor_recipes_v1";
+var parsedLutCache = /* @__PURE__ */ new Map();
+function isEditorStatePristine(s) {
+	const autoActive = s.auto.enhanceEnabled && s.auto.enhanceAmount > 0 || s.auto.dynamicEnabled && s.auto.dynamicAmount > 0;
+	const skyActive = s.sky.enabled && s.sky.intensity > 0;
+	const filterActive = s.filter.intensity > 0 && (s.filter.customLutId !== null || s.filter.preset !== "original");
+	const a = s.adjust;
+	const adjActive = Math.abs(a.exposure) > .01 || a.contrast !== 0 || a.highlights !== 0 || a.shadows !== 0 || a.saturation !== 0 || a.vibrance !== 0 || a.warmth !== 0 || a.tint !== 0 || a.blacks !== 0;
+	const optActive = s.optics.vignetteIntensity > 0 || s.optics.grainIntensity > 0 || s.optics.sharpness > 0;
+	const cropActive = s.crop.aspect !== "original" || s.crop.rotationTurns % 4 !== 0 || s.crop.flipH || Math.abs(s.crop.horizonDeg) > .05;
+	return !autoActive && !skyActive && !filterActive && !adjActive && !optActive && !cropActive;
+}
+function loadStoredLuts() {
+	try {
+		const raw = localStorage.getItem(LUTS_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+function saveStoredLuts(list) {
+	try {
+		localStorage.setItem(LUTS_KEY, JSON.stringify(list));
+	} catch {}
+}
+function loadQuickRecipes() {
+	try {
+		const raw = localStorage.getItem(RECIPES_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+function saveQuickRecipes(list) {
+	try {
+		localStorage.setItem(RECIPES_KEY, JSON.stringify(list));
+	} catch {}
+}
+function parseCubeText(text) {
+	let size = 0;
+	const domainMin = [
+		0,
+		0,
+		0
+	];
+	const domainMax = [
+		1,
+		1,
+		1
+	];
+	let values = null;
+	let idx = 0;
+	const lines = text.split(/\r?\n/);
+	for (const rawLine of lines) {
+		const line = rawLine.split("#")[0].trim();
+		if (!line) continue;
+		const parts = line.split(/\s+/);
+		const head = parts[0].toUpperCase();
+		if (head === "TITLE") continue;
+		if (head === "LUT_1D_SIZE") throw new Error("Solo se admiten LUTs 3D (.cube)");
+		if (head === "LUT_3D_SIZE") {
+			size = parseInt(parts[1], 10);
+			if (!Number.isFinite(size) || size < 2 || size > 65) throw new Error("Tamaño LUT no válido");
+			values = new Float32Array(size * size * size * 3);
+			continue;
+		}
+		if (head === "DOMAIN_MIN" && parts.length >= 4) {
+			domainMin[0] = parseFloat(parts[1]) || 0;
+			domainMin[1] = parseFloat(parts[2]) || 0;
+			domainMin[2] = parseFloat(parts[3]) || 0;
+			continue;
+		}
+		if (head === "DOMAIN_MAX" && parts.length >= 4) {
+			domainMax[0] = parseFloat(parts[1]) || 1;
+			domainMax[1] = parseFloat(parts[2]) || 1;
+			domainMax[2] = parseFloat(parts[3]) || 1;
+			continue;
+		}
+		if (values && parts.length >= 3 && idx + 2 < values.length) {
+			const r = parseFloat(parts[0]);
+			const g = parseFloat(parts[1]);
+			const b = parseFloat(parts[2]);
+			if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {
+				values[idx++] = r;
+				values[idx++] = g;
+				values[idx++] = b;
+			}
+		}
+	}
+	if (!values || idx < values.length) throw new Error("Archivo .cube incompleto o inválido");
+	return {
+		size,
+		domainMin,
+		domainMax,
+		data: values
+	};
+}
+function getParsedLut(id) {
+	const cached = parsedLutCache.get(id);
+	if (cached) return cached;
+	const entry = loadStoredLuts().find((l) => l.id === id);
+	if (!entry) return null;
+	try {
+		const parsed = parseCubeText(entry.rawText);
+		parsedLutCache.set(id, parsed);
+		return parsed;
+	} catch {
+		return null;
+	}
+}
+var clamp01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+var clampByte = (v) => v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+function smoothStep(edge0, edge1, x) {
+	if (edge0 === edge1) return x < edge0 ? 0 : 1;
+	const t = clamp01((x - edge0) / (edge1 - edge0));
+	return t * t * (3 - 2 * t);
+}
+function buildCurve(points) {
+	const lut = /* @__PURE__ */ new Float32Array(256);
+	const pts = [...points].sort((a, b) => a[0] - b[0]);
+	for (let i = 0; i < 256; i++) {
+		const x = i / 255;
+		if (x <= pts[0][0]) lut[i] = clamp01(pts[0][1]);
+		else if (x >= pts[pts.length - 1][0]) lut[i] = clamp01(pts[pts.length - 1][1]);
+		else {
+			let p0 = pts[0];
+			let p1 = pts[1];
+			for (let k = 0; k < pts.length - 1; k++) if (x >= pts[k][0] && x <= pts[k + 1][0]) {
+				p0 = pts[k];
+				p1 = pts[k + 1];
+				break;
+			}
+			const span = Math.max(1e-4, p1[0] - p0[0]);
+			const t = clamp01((x - p0[0]) / span);
+			const s = t * t * (3 - 2 * t);
+			lut[i] = clamp01(p0[1] + (p1[1] - p0[1]) * s);
+		}
+	}
+	return lut;
+}
+function boxBlurFloat(data, w, h, radius) {
+	if (radius <= 0) return;
+	const tmp = new Float32Array(w * h);
+	const win = radius * 2 + 1;
+	for (let y = 0; y < h; y++) {
+		const row = y * w;
+		let sum = 0;
+		for (let k = -radius; k <= radius; k++) sum += data[row + Math.max(0, Math.min(w - 1, k))];
+		for (let x = 0; x < w; x++) {
+			tmp[row + x] = sum / win;
+			sum += data[row + Math.min(w - 1, x + radius + 1)] - data[row + Math.max(0, x - radius)];
+		}
+	}
+	for (let x = 0; x < w; x++) {
+		let sum = 0;
+		for (let k = -radius; k <= radius; k++) sum += tmp[Math.max(0, Math.min(h - 1, k)) * w + x];
+		for (let y = 0; y < h; y++) {
+			data[y * w + x] = sum / win;
+			sum += tmp[Math.min(h - 1, y + radius + 1) * w + x] - tmp[Math.max(0, y - radius) * w + x];
+		}
+	}
+}
+var SH_MASK_LUT = /* @__PURE__ */ new Float32Array(256);
+var HI_MASK_LUT = /* @__PURE__ */ new Float32Array(256);
+for (let i = 0; i < 256; i++) {
+	const l = i / 255;
+	SH_MASK_LUT[i] = Math.pow(clamp01(1 - l / .56), 1.4);
+	HI_MASK_LUT[i] = Math.pow(clamp01((l - .5) / .5), 1.3);
+}
+function applyAutoEnhance(d, amount) {
+	const userScale = clamp01(amount);
+	if (userScale <= .001) return;
+	const pxCount = d.length / 4;
+	const step = Math.max(1, Math.floor(pxCount / 4e4));
+	const hist = /* @__PURE__ */ new Int32Array(256);
+	let sumR = 0;
+	let sumG = 0;
+	let sumB = 0;
+	let sumSat = 0;
+	let samples = 0;
+	for (let i = 0; i < pxCount; i += step) {
+		const o = i * 4;
+		const r = d[o];
+		const g = d[o + 1];
+		const b = d[o + 2];
+		const l = Math.min(255, Math.max(0, Math.floor(.299 * r + .587 * g + .114 * b)));
+		hist[l]++;
+		sumR += r;
+		sumG += g;
+		sumB += b;
+		sumSat += ((r > g ? r > b ? r : b : g > b ? g : b) - (r < g ? r < b ? r : b : g < b ? g : b)) / 255;
+		samples++;
+	}
+	if (samples === 0) return;
+	const avgR = sumR / samples;
+	const avgG = sumG / samples;
+	const avgB = sumB / samples;
+	const avgAll = (avgR + avgG + avgB) / 3;
+	const avgSat = sumSat / samples;
+	const lowTarget = samples * .01;
+	const highTarget = samples * .99;
+	let acc = 0;
+	let p1 = 0;
+	let p99 = 255;
+	for (let b = 0; b < 256; b++) {
+		acc += hist[b];
+		if (acc >= lowTarget) {
+			p1 = b;
+			break;
+		}
+	}
+	acc = 0;
+	for (let b = 0; b < 256; b++) {
+		acc += hist[b];
+		if (acc >= highTarget) {
+			p99 = b;
+			break;
+		}
+	}
+	const rangeDeficit = clamp01((235 - (p99 - p1)) / 120);
+	const expDeficit = clamp01(Math.abs(126 - avgAll) / 90);
+	const castDiff = Math.max(Math.abs(avgR - avgAll), Math.abs(avgG - avgAll), Math.abs(avgB - avgAll)) / 255;
+	const autoMix = clamp01((.46 + .34 * Math.max(rangeDeficit, expDeficit) + .2 * clamp01(castDiff * 4)) * userScale);
+	const warmthRatio = avgB > 1 ? avgR / avgB : 1;
+	const sunsetGuard = warmthRatio > 1.18 ? 1 - clamp01((warmthRatio - 1.18) / .55) * .72 : 1;
+	const wbStrength = .46 * autoMix * sunsetGuard;
+	const clampVal = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+	const gainR = 1 + ((avgR > 10 ? clampVal(avgAll / avgR, .9, 1.1) : 1) - 1) * wbStrength;
+	const gainG = 1 + ((avgG > 10 ? clampVal(avgAll / avgG, .93, 1.07) : 1) - 1) * wbStrength;
+	const gainB = 1 + ((avgB > 10 ? clampVal(avgAll / avgB, .9, 1.1) : 1) - 1) * wbStrength;
+	const effLow = Math.min(38, p1 * .62 * autoMix);
+	const effHigh = 255 - Math.min(38, (255 - p99) * .62 * autoMix);
+	const span = Math.max(132, effHigh - effLow);
+	const midNudge = clampVal((126 - avgAll) / 255, -.09, .16) * autoMix;
+	const mapChannel = (gain) => {
+		const lut = /* @__PURE__ */ new Uint8Array(256);
+		for (let v = 0; v < 256; v++) {
+			let x = clamp01((v * gain - effLow) / span);
+			x = clamp01(x + midNudge * x * (1 - x) * 3.8);
+			const sLift = (x - .5) * (1 + .12 * rangeDeficit * autoMix) + .5;
+			lut[v] = clampByte(clamp01(sLift) * 255);
+		}
+		return lut;
+	};
+	const lutR = mapChannel(gainR);
+	const lutG = mapChannel(gainG);
+	const lutB = mapChannel(gainB);
+	const vibBoost = avgSat < .28 ? clamp01((.28 - avgSat) / .2) * .22 * autoMix : .04 * autoMix;
+	if (vibBoost <= .005) {
+		for (let o = 0; o < d.length; o += 4) {
+			d[o] = lutR[d[o]];
+			d[o + 1] = lutG[d[o + 1]];
+			d[o + 2] = lutB[d[o + 2]];
+		}
+		return;
+	}
+	for (let o = 0; o < d.length; o += 4) {
+		let r = lutR[d[o]];
+		let g = lutG[d[o + 1]];
+		let b = lutB[d[o + 2]];
+		const l = .299 * r + .587 * g + .114 * b;
+		const curSat = ((r > g ? r > b ? r : b : g > b ? g : b) - (r < g ? r < b ? r : b : g < b ? g : b)) / 255;
+		const skinGuard = r > g && g > b && r - b > 20 ? .45 : 1;
+		const mul = 1 + vibBoost * (1 - curSat) * skinGuard;
+		d[o] = clampByte(l + (r - l) * mul);
+		d[o + 1] = clampByte(l + (g - l) * mul);
+		d[o + 2] = clampByte(l + (b - l) * mul);
+	}
+}
+function applyDynamicHdr(d, w, h, amount) {
+	const userScale = clamp01(amount);
+	if (userScale <= .001) return;
+	const pxCount = d.length / 4;
+	const step = Math.max(1, Math.floor(pxCount / 3e4));
+	let darkCount = 0;
+	let brightCount = 0;
+	let total = 0;
+	for (let i = 0; i < pxCount; i += step) {
+		const o = i * 4;
+		const l = .299 * d[o] + .587 * d[o + 1] + .114 * d[o + 2];
+		if (l < 68) darkCount++;
+		else if (l > 192) brightCount++;
+		total++;
+	}
+	const darkFrac = total > 0 ? darkCount / total : .2;
+	const brightFrac = total > 0 ? brightCount / total : .2;
+	const autoMix = clamp01((.48 + .36 * clamp01(darkFrac * 2.2) + .28 * clamp01(brightFrac * 2.2)) * userScale);
+	const scale = Math.min(1, 160 / Math.max(w, h));
+	const bw = Math.max(8, Math.round(w * scale));
+	const bh = Math.max(8, Math.round(h * scale));
+	const base = new Float32Array(bw * bh);
+	for (let by = 0; by < bh; by++) {
+		const sRow = Math.min(h - 1, Math.floor(by * h / bh)) * w;
+		const bRow = by * bw;
+		for (let bx = 0; bx < bw; bx++) {
+			const o = (sRow + Math.min(w - 1, Math.floor(bx * w / bw))) * 4;
+			base[bRow + bx] = (.299 * d[o] + .587 * d[o + 1] + .114 * d[o + 2]) / 255;
+		}
+	}
+	const rad = Math.max(3, Math.floor(Math.min(bw, bh) / 18));
+	boxBlurFloat(base, bw, bh, rad);
+	boxBlurFloat(base, bw, bh, rad);
+	const shPow = (.5 + .34 * clamp01(darkFrac * 2.4)) * autoMix;
+	const hiPow = (.36 + .26 * clamp01(brightFrac * 2.4)) * autoMix;
+	const satScale = .14 * autoMix;
+	for (let y = 0; y < h; y++) {
+		const fy = y / h * (bh - 1);
+		const y0 = Math.floor(fy);
+		const y1 = Math.min(bh - 1, y0 + 1);
+		const wy = fy - y0;
+		const row = y * w;
+		const bRow0 = y0 * bw;
+		const bRow1 = y1 * bw;
+		for (let x = 0; x < w; x++) {
+			const fx = x / w * (bw - 1);
+			const x0 = Math.floor(fx);
+			const x1 = Math.min(bw - 1, x0 + 1);
+			const wx = fx - x0;
+			const top = base[bRow0 + x0] * (1 - wx) + base[bRow0 + x1] * wx;
+			const bot = base[bRow1 + x0] * (1 - wx) + base[bRow1 + x1] * wx;
+			const li = clampByte((top * (1 - wy) + bot * wy) * 255);
+			const shM = SH_MASK_LUT[li];
+			const hiM = HI_MASK_LUT[li];
+			const gain = 1 + shM * shPow - hiM * hiPow;
+			const o = (row + x) * 4;
+			let r = d[o] * gain;
+			let g = d[o + 1] * gain;
+			let b = d[o + 2] * gain;
+			if (r > 255) r = 255;
+			if (g > 255) g = 255;
+			if (b > 255) b = 255;
+			const luma = .299 * r + .587 * g + .114 * b;
+			const satBoost = 1 + satScale * (shM * .5 + hiM * .6);
+			d[o] = clampByte(luma + (r - luma) * satBoost);
+			d[o + 1] = clampByte(luma + (g - luma) * satBoost);
+			d[o + 2] = clampByte(luma + (b - luma) * satBoost);
+		}
+	}
+}
+function applySky(d, w, h, sky) {
+	const intensity = clamp01(sky.intensity / 100);
+	if (!sky.enabled || intensity <= .001) return;
+	const reachFrac = .25 + sky.reach / 100 * .65;
+	const scale = Math.min(1, 200 / Math.max(w, h));
+	const mw = Math.max(12, Math.round(w * scale));
+	const mh = Math.max(12, Math.round(h * scale));
+	const mask = new Float32Array(mw * mh);
+	const lumaSmall = new Float32Array(mw * mh);
+	for (let my = 0; my < mh; my++) {
+		const sy = Math.min(h - 1, Math.floor(my * h / mh));
+		const yNorm = my / Math.max(1, mh - 1);
+		const vertW = smoothStep(reachFrac + .16, reachFrac * .35, yNorm);
+		for (let mx = 0; mx < mw; mx++) {
+			const sx = Math.min(w - 1, Math.floor(mx * w / mw));
+			const o = (sy * w + sx) * 4;
+			const r = d[o] / 255;
+			const g = d[o + 1] / 255;
+			const b = d[o + 2] / 255;
+			const luma = .299 * r + .587 * g + .114 * b;
+			lumaSmall[my * mw + mx] = luma;
+			const mxC = Math.max(r, g, b);
+			const sat = mxC > .001 ? (mxC - Math.min(r, g, b)) / mxC : 0;
+			const lumW = smoothStep(.18, .44, luma);
+			const isBlue = b >= g - .03 && b >= r - .02;
+			const isCloud = sat < .24 && luma > .48;
+			const isSunset = r > g + .02 && (r > b + .03 || b > g + .01) && luma > .32;
+			const isFoliage = g > r + .05 && g > b + .06 && sat > .18;
+			let aff = isBlue ? 1 : isCloud ? .88 : isSunset ? .82 : .36;
+			if (isFoliage) aff *= .12;
+			mask[my * mw + mx] = clamp01(vertW * lumW * aff);
+		}
+	}
+	for (let my = 1; my < mh - 1; my++) for (let mx = 1; mx < mw - 1; mx++) {
+		const i = my * mw + mx;
+		if (Math.abs(lumaSmall[i + 1] - lumaSmall[i - 1]) + Math.abs(lumaSmall[i + mw] - lumaSmall[i - mw]) > .16 && lumaSmall[i] < .45) mask[i] *= .35;
+	}
+	boxBlurFloat(mask, mw, mh, Math.max(2, Math.floor(Math.min(mw, mh) / 48)));
+	let stormBase = null;
+	if (sky.preset === "stormy") {
+		stormBase = lumaSmall.slice();
+		boxBlurFloat(stormBase, mw, mh, Math.max(3, Math.floor(Math.min(mw, mh) / 26)));
+	}
+	const softRoll = (v) => v <= .72 ? Math.max(0, v) : .72 + (v - .72) / (1 + (v - .72) * 2.2);
+	for (let y = 0; y < h; y++) {
+		const fy = y / h * (mh - 1);
+		const y0 = Math.floor(fy);
+		const y1 = Math.min(mh - 1, y0 + 1);
+		const wy = fy - y0;
+		for (let x = 0; x < w; x++) {
+			const fx = x / w * (mw - 1);
+			const x0 = Math.floor(fx);
+			const x1 = Math.min(mw - 1, x0 + 1);
+			const wx = fx - x0;
+			let m = clamp01((mask[y0 * mw + x0] * (1 - wx) + mask[y0 * mw + x1] * wx) * (1 - wy) + (mask[y1 * mw + x0] * (1 - wx) + mask[y1 * mw + x1] * wx) * wy);
+			if (sky.invert) m = 1 - m;
+			const eff = m * intensity;
+			if (eff <= .004) continue;
+			const o = (y * w + x) * 4;
+			const sr = d[o] / 255;
+			const sg = d[o + 1] / 255;
+			const sb = d[o + 2] / 255;
+			const luma = .299 * sr + .587 * sg + .114 * sb;
+			let tr = sr;
+			let tg = sg;
+			let tb = sb;
+			switch (sky.preset) {
+				case "vivid": {
+					tr = ((sr - .5) * 1.18 + .5) * .9;
+					tg = ((sg - .5) * 1.14 + .5) * .97;
+					tb = ((sb - .5) * 1.2 + .5) * 1.14;
+					const l2 = .299 * tr + .587 * tg + .114 * tb;
+					tr = l2 + (tr - l2) * 1.38;
+					tg = l2 + (tg - l2) * 1.32;
+					tb = l2 + (tb - l2) * 1.48;
+					break;
+				}
+				case "luminous":
+					tr = softRoll(sr * 1.13 + .03);
+					tg = softRoll(sg * 1.14 + .03);
+					tb = softRoll(sb * 1.16 + .04);
+					break;
+				case "radiant": {
+					tr = sr * 1.18 + .06;
+					tg = sg * 1.07 + .02;
+					tb = sb * .84;
+					const l2 = .299 * tr + .587 * tg + .114 * tb;
+					tr = l2 + (tr - l2) * 1.25;
+					tg = l2 + (tg - l2) * 1.15;
+					tb = l2 + (tb - l2) * 1.08;
+					break;
+				}
+				case "ember":
+					tr = (sr * 1.26 + .09 - .5) * 1.16 + .5;
+					tg = (sg * .95 + .01 - .5) * 1.1 + .5;
+					tb = (sb * .72 - .5) * 1.08 + .5;
+					break;
+				case "airy": {
+					tr = (sr - .5) * .82 + .55;
+					tg = (sg - .5) * .84 + .56;
+					tb = (sb - .5) * .86 + .59;
+					const l2 = .299 * tr + .587 * tg + .114 * tb;
+					tr = l2 + (tr - l2) * .82;
+					tg = l2 + (tg - l2) * .84;
+					tb = l2 + (tb - l2) * .92;
+					break;
+				}
+				case "afterglow":
+					tr = sr * 1.14 + .07 * (1 - luma * .4);
+					tg = sg * .9;
+					tb = sb * 1.16 + .06 * (1 - luma * .3);
+					break;
+				case "stormy": {
+					const det = (luma - ((stormBase[y0 * mw + x0] * (1 - wx) + stormBase[y0 * mw + x1] * wx) * (1 - wy) + (stormBase[y1 * mw + x0] * (1 - wx) + stormBase[y1 * mw + x1] * wx) * wy)) * 1.45;
+					tr = sr * .84 + det - .03;
+					tg = sg * .88 + det;
+					tb = sb * .96 + det + .04;
+					const l2 = .299 * tr + .587 * tg + .114 * tb;
+					tr = (l2 + (tr - l2) * .68 - .5) * 1.28 + .5;
+					tg = (l2 + (tg - l2) * .72 - .5) * 1.28 + .5;
+					tb = (l2 + (tb - l2) * .82 - .5) * 1.24 + .5;
+					break;
+				}
+			}
+			const inv = 1 - eff;
+			d[o] = clampByte((sr * inv + clamp01(tr) * eff) * 255);
+			d[o + 1] = clampByte((sg * inv + clamp01(tg) * eff) * 255);
+			d[o + 2] = clampByte((sb * inv + clamp01(tb) * eff) * 255);
+		}
+	}
+}
+function getProfileSpec(preset) {
+	switch (preset) {
+		case "original": return null;
+		case "leica_authentic": {
+			const c = buildCurve([
+				[0, 0],
+				[.16, .085],
+				[.5, .49],
+				[.84, .875],
+				[1, .99]
+			]);
+			return {
+				r: c,
+				g: c,
+				b: buildCurve([
+					[0, 0],
+					[.16, .085],
+					[.5, .485],
+					[.84, .86],
+					[1, .975]
+				]),
+				sat: .88,
+				sh: [
+					.015,
+					.005,
+					-.012
+				],
+				hi: [
+					.022,
+					.01,
+					-.015
+				],
+				bgDarken: .09,
+				vignette: .12
+			};
+		}
+		case "leica_vibrant": {
+			const c = buildCurve([
+				[0, 0],
+				[.22, .19],
+				[.5, .52],
+				[.8, .84],
+				[1, .99]
+			]);
+			return {
+				r: c,
+				g: c,
+				b: c,
+				sat: 1.14,
+				redBoost: .1,
+				hi: [
+					.015,
+					.008,
+					-.005
+				]
+			};
+		}
+		case "leica_bw_natural": {
+			const c = buildCurve([
+				[0, .01],
+				[.24, .22],
+				[.52, .52],
+				[.8, .82],
+				[1, .985]
+			]);
+			return {
+				r: c,
+				g: c,
+				b: c,
+				bw: [
+					.3,
+					.59,
+					.11
+				]
+			};
+		}
+		case "leica_bw_hc": {
+			const c = buildCurve([
+				[0, 0],
+				[.18, .07],
+				[.48, .47],
+				[.78, .89],
+				[1, 1]
+			]);
+			return {
+				r: c,
+				g: c,
+				b: c,
+				bw: [
+					.33,
+					.57,
+					.1
+				]
+			};
+		}
+		case "leica_eternal": return {
+			r: buildCurve([
+				[0, .055],
+				[.25, .24],
+				[.55, .54],
+				[.85, .85],
+				[1, .97]
+			]),
+			g: buildCurve([
+				[0, .048],
+				[.25, .235],
+				[.55, .535],
+				[.85, .845],
+				[1, .965]
+			]),
+			b: buildCurve([
+				[0, .04],
+				[.25, .22],
+				[.55, .515],
+				[.85, .82],
+				[1, .945]
+			]),
+			sat: .76,
+			sh: [
+				.032,
+				.015,
+				-.02
+			],
+			hi: [
+				.018,
+				.008,
+				-.01
+			]
+		};
+		case "zeiss_natural": {
+			const c = buildCurve([
+				[0, 0],
+				[.25, .24],
+				[.5, .505],
+				[.75, .765],
+				[1, 1]
+			]);
+			return {
+				r: c,
+				g: c,
+				b: c,
+				sat: 1.02
+			};
+		}
+		case "zeiss_tpop": {
+			const c = buildCurve([
+				[0, 0],
+				[.2, .17],
+				[.5, .51],
+				[.82, .86],
+				[1, 1]
+			]);
+			return {
+				r: c,
+				g: c,
+				b: buildCurve([
+					[0, 0],
+					[.2, .175],
+					[.5, .525],
+					[.82, .875],
+					[1, 1]
+				]),
+				sat: 1.16,
+				micro: .28
+			};
+		}
+		case "zeiss_classic_bw": {
+			const c = buildCurve([
+				[0, .005],
+				[.22, .19],
+				[.5, .51],
+				[.78, .83],
+				[1, .995]
+			]);
+			return {
+				r: c,
+				g: c,
+				b: c,
+				bw: [
+					.27,
+					.61,
+					.12
+				],
+				micro: .2
+			};
+		}
+		case "hasselblad_natural": return {
+			r: buildCurve([
+				[0, .012],
+				[.25, .24],
+				[.55, .56],
+				[.82, .835],
+				[1, .96]
+			]),
+			g: buildCurve([
+				[0, .01],
+				[.25, .238],
+				[.55, .555],
+				[.82, .83],
+				[1, .955]
+			]),
+			b: buildCurve([
+				[0, .008],
+				[.25, .232],
+				[.55, .545],
+				[.82, .82],
+				[1, .945]
+			]),
+			sat: .98,
+			hi: [
+				.025,
+				.014,
+				-.014
+			]
+		};
+		case "hasselblad_editorial": {
+			const c = buildCurve([
+				[0, .032],
+				[.2, .175],
+				[.5, .495],
+				[.82, .835],
+				[1, .95]
+			]);
+			return {
+				r: c,
+				g: c,
+				b: c,
+				sat: .8,
+				sh: [
+					.008,
+					.008,
+					.012
+				],
+				hi: [
+					.016,
+					.01,
+					-.008
+				],
+				bgDarken: .08
+			};
+		}
+		case "classic_chrome": {
+			const c = buildCurve([
+				[0, .015],
+				[.2, .155],
+				[.5, .495],
+				[.82, .845],
+				[1, .975]
+			]);
+			return {
+				r: c,
+				g: c,
+				b: buildCurve([
+					[0, .02],
+					[.2, .165],
+					[.5, .5],
+					[.82, .84],
+					[1, .96]
+				]),
+				sat: .82,
+				sh: [
+					-.015,
+					.01,
+					.024
+				],
+				hi: [
+					.016,
+					.008,
+					-.014
+				],
+				redBoost: .12
+			};
+		}
+		case "positive_film": {
+			const c = buildCurve([
+				[0, 0],
+				[.18, .105],
+				[.5, .51],
+				[.82, .885],
+				[1, 1]
+			]);
+			return {
+				r: c,
+				g: c,
+				b: c,
+				sat: 1.24,
+				sh: [
+					-.028,
+					.018,
+					.036
+				],
+				hi: [
+					.018,
+					.006,
+					-.01
+				]
+			};
+		}
+		case "portra_400": return {
+			r: buildCurve([
+				[0, .048],
+				[.22, .245],
+				[.55, .575],
+				[.85, .865],
+				[1, .97]
+			]),
+			g: buildCurve([
+				[0, .042],
+				[.22, .238],
+				[.55, .562],
+				[.85, .855],
+				[1, .96]
+			]),
+			b: buildCurve([
+				[0, .046],
+				[.22, .23],
+				[.55, .545],
+				[.85, .835],
+				[1, .945]
+			]),
+			sat: .92,
+			sh: [
+				.022,
+				.014,
+				-.008
+			],
+			hi: [
+				.032,
+				.02,
+				-.018
+			],
+			grain: .14
+		};
+		case "cine_800t": return {
+			r: buildCurve([
+				[0, .022],
+				[.22, .165],
+				[.52, .505],
+				[.84, .885],
+				[1, .99]
+			]),
+			g: buildCurve([
+				[0, .032],
+				[.22, .195],
+				[.52, .515],
+				[.84, .865],
+				[1, .975]
+			]),
+			b: buildCurve([
+				[0, .055],
+				[.22, .245],
+				[.52, .52],
+				[.84, .82],
+				[1, .935]
+			]),
+			sat: 1.06,
+			sh: [
+				-.042,
+				.026,
+				.068
+			],
+			hi: [
+				.065,
+				.026,
+				-.045
+			]
+		};
+	}
+}
+function applyCubeLut(d, lut, mix) {
+	const n = lut.size;
+	const n1 = n - 1;
+	const nSq = n * n;
+	const ld = lut.data;
+	const inv = 1 - mix;
+	const spanR = Math.max(1e-4, lut.domainMax[0] - lut.domainMin[0]);
+	const spanG = Math.max(1e-4, lut.domainMax[1] - lut.domainMin[1]);
+	const spanB = Math.max(1e-4, lut.domainMax[2] - lut.domainMin[2]);
+	for (let o = 0; o < d.length; o += 4) {
+		const ri = d[o];
+		const gi = d[o + 1];
+		const bi = d[o + 2];
+		const rf = clamp01((ri / 255 - lut.domainMin[0]) / spanR) * n1;
+		const gf = clamp01((gi / 255 - lut.domainMin[1]) / spanG) * n1;
+		const bf = clamp01((bi / 255 - lut.domainMin[2]) / spanB) * n1;
+		const r0 = Math.floor(rf);
+		const g0 = Math.floor(gf);
+		const b0 = Math.floor(bf);
+		const r1 = Math.min(n1, r0 + 1);
+		const g1 = Math.min(n1, g0 + 1);
+		const b1 = Math.min(n1, b0 + 1);
+		const dr = rf - r0;
+		const dg = gf - g0;
+		const db = bf - b0;
+		const i000 = (b0 * nSq + g0 * n + r0) * 3;
+		const i100 = (b0 * nSq + g0 * n + r1) * 3;
+		const i010 = (b0 * nSq + g1 * n + r0) * 3;
+		const i110 = (b0 * nSq + g1 * n + r1) * 3;
+		const i001 = (b1 * nSq + g0 * n + r0) * 3;
+		const i101 = (b1 * nSq + g0 * n + r1) * 3;
+		const i011 = (b1 * nSq + g1 * n + r0) * 3;
+		const i111 = (b1 * nSq + g1 * n + r1) * 3;
+		const w000 = (1 - dr) * (1 - dg) * (1 - db);
+		const w100 = dr * (1 - dg) * (1 - db);
+		const w010 = (1 - dr) * dg * (1 - db);
+		const w110 = dr * dg * (1 - db);
+		const w001 = (1 - dr) * (1 - dg) * db;
+		const w101 = dr * (1 - dg) * db;
+		const w011 = (1 - dr) * dg * db;
+		const w111 = dr * dg * db;
+		const outR = ld[i000] * w000 + ld[i100] * w100 + ld[i010] * w010 + ld[i110] * w110 + ld[i001] * w001 + ld[i101] * w101 + ld[i011] * w011 + ld[i111] * w111;
+		const outG = ld[i000 + 1] * w000 + ld[i100 + 1] * w100 + ld[i010 + 1] * w010 + ld[i110 + 1] * w110 + ld[i001 + 1] * w001 + ld[i101 + 1] * w101 + ld[i011 + 1] * w011 + ld[i111 + 1] * w111;
+		const outB = ld[i000 + 2] * w000 + ld[i100 + 2] * w100 + ld[i010 + 2] * w010 + ld[i110 + 2] * w110 + ld[i001 + 2] * w001 + ld[i101 + 2] * w101 + ld[i011 + 2] * w011 + ld[i111 + 2] * w111;
+		d[o] = clampByte(ri * inv + clamp01(outR) * 255 * mix);
+		d[o + 1] = clampByte(gi * inv + clamp01(outG) * 255 * mix);
+		d[o + 2] = clampByte(bi * inv + clamp01(outB) * 255 * mix);
+	}
+}
+function applyUnsharp(d, w, h, amount) {
+	const k = clamp01(amount) * .72;
+	if (k <= .005 || w < 4 || h < 4) return;
+	const luma = new Float32Array(w * h);
+	for (let i = 0; i < w * h; i++) {
+		const o = i * 4;
+		luma[i] = .299 * d[o] + .587 * d[o + 1] + .114 * d[o + 2];
+	}
+	const blurred = luma.slice();
+	boxBlurFloat(blurred, w, h, 1);
+	for (let i = 0; i < w * h; i++) {
+		const diff = (luma[i] - blurred[i]) * k;
+		if (Math.abs(diff) < 1) continue;
+		const o = i * 4;
+		d[o] = clampByte(d[o] + diff);
+		d[o + 1] = clampByte(d[o + 1] + diff);
+		d[o + 2] = clampByte(d[o + 2] + diff);
+	}
+}
+function applyVignette(d, w, h, intensity, softness) {
+	const amt = clamp01(intensity) * .85;
+	if (amt <= .001) return;
+	const inner = .22 + (1 - clamp01(softness)) * .45;
+	const outer = 1.08 + clamp01(softness) * .24;
+	const cx = w * .5;
+	const cy = h * .5;
+	for (let y = 0; y < h; y++) {
+		const dy = (y - cy) / Math.max(1, cy);
+		for (let x = 0; x < w; x++) {
+			const dx = (x - cx) / Math.max(1, cx);
+			const dist = Math.sqrt(dx * dx + dy * dy);
+			if (dist <= inner) continue;
+			const mul = 1 - smoothStep(inner, outer, dist) * amt;
+			const o = (y * w + x) * 4;
+			d[o] = clampByte(d[o] * mul);
+			d[o + 1] = clampByte(d[o + 1] * mul);
+			d[o + 2] = clampByte(d[o + 2] * mul);
+		}
+	}
+}
+function grainHash(x, y) {
+	let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0;
+	n = Math.imul(n ^ n >>> 13, 0x4bf19f61) | 0;
+	n = n ^ n >>> 16;
+	return (n & 65535) / 65535;
+}
+function applyGrain(d, w, h, intensity, size) {
+	const amp = clamp01(intensity) * 28;
+	if (amp <= .1) return;
+	const grid = size === 1 ? 420 : 760;
+	for (let y = 0; y < h; y++) {
+		const gy = Math.floor(y * grid / Math.max(1, h));
+		for (let x = 0; x < w; x++) {
+			const noise = (grainHash(Math.floor(x * grid / Math.max(1, w)), gy) - .5) * 2;
+			const o = (y * w + x) * 4;
+			const luma = (.299 * d[o] + .587 * d[o + 1] + .114 * d[o + 2]) / 255;
+			const midW = .35 + .65 * clamp01(1 - Math.abs(luma - .5) * 1.9);
+			const delta = noise * amp * midW;
+			d[o] = clampByte(d[o] + delta);
+			d[o + 1] = clampByte(d[o + 1] + delta);
+			d[o + 2] = clampByte(d[o + 2] + delta);
+		}
+	}
+}
+var previewSourceCache = /* @__PURE__ */ new WeakMap();
+function getScaledSourcePixels(source, sw, sh, maxLongEdge) {
+	const cached = previewSourceCache.get(source);
+	if (cached && cached.maxLongEdge === maxLongEdge && cached.width === sw && cached.height === sh) return cached.pixels;
+	const tmp = document.createElement("canvas");
+	tmp.width = sw;
+	tmp.height = sh;
+	const tctx = tmp.getContext("2d", { willReadFrequently: true });
+	if (!tctx) return null;
+	tctx.drawImage(source, 0, 0, sw, sh);
+	const pixels = tctx.getImageData(0, 0, sw, sh).data;
+	previewSourceCache.set(source, {
+		maxLongEdge,
+		width: sw,
+		height: sh,
+		pixels
+	});
+	return pixels;
+}
+/**
+* Applies the exact ordered editing pipeline:
+* Automático -> Cielo -> Filtros -> Ajustes -> Óptica -> Recorte
+*/
+function renderEditedCanvas(source, state, applyCrop = true, maxLongEdge) {
+	let sw = source.width;
+	let sh = source.height;
+	if (maxLongEdge && Math.max(sw, sh) > maxLongEdge) {
+		const ratio = maxLongEdge / Math.max(sw, sh);
+		sw = Math.max(1, Math.round(sw * ratio));
+		sh = Math.max(1, Math.round(sh * ratio));
+	}
+	const work = document.createElement("canvas");
+	work.width = sw;
+	work.height = sh;
+	const wctx = work.getContext("2d");
+	if (!wctx) return work;
+	if (isEditorStatePristine(state)) wctx.drawImage(source, 0, 0, sw, sh);
+	else {
+		const imgData = wctx.createImageData(sw, sh);
+		const d = imgData.data;
+		if (maxLongEdge && maxLongEdge > 0) {
+			const cachedPixels = getScaledSourcePixels(source, sw, sh, maxLongEdge);
+			if (cachedPixels) d.set(cachedPixels);
+			else {
+				wctx.drawImage(source, 0, 0, sw, sh);
+				d.set(wctx.getImageData(0, 0, sw, sh).data);
+			}
+		} else {
+			wctx.drawImage(source, 0, 0, sw, sh);
+			d.set(wctx.getImageData(0, 0, sw, sh).data);
+		}
+		if (state.auto.enhanceEnabled && state.auto.enhanceAmount > 0) applyAutoEnhance(d, state.auto.enhanceAmount / 100);
+		if (state.auto.dynamicEnabled && state.auto.dynamicAmount > 0) applyDynamicHdr(d, sw, sh, state.auto.dynamicAmount / 100);
+		if (state.sky.enabled && state.sky.intensity > 0) applySky(d, sw, sh, state.sky);
+		if (state.filter.intensity > 0) {
+			const mix = clamp01(state.filter.intensity / 100);
+			if (state.filter.customLutId) {
+				const lut = getParsedLut(state.filter.customLutId);
+				if (lut) applyCubeLut(d, lut, mix);
+			} else {
+				const spec = getProfileSpec(state.filter.preset);
+				if (spec) {
+					const inv = 1 - mix;
+					const sat = spec.sat ?? 1;
+					for (let o = 0; o < d.length; o += 4) {
+						const sr = d[o] / 255;
+						const sg = d[o + 1] / 255;
+						const sb = d[o + 2] / 255;
+						let r;
+						let g;
+						let b;
+						if (spec.bw) {
+							const gray = clamp01(spec.bw[0] * sr + spec.bw[1] * sg + spec.bw[2] * sb);
+							r = g = b = spec.r[clampByte(gray * 255)];
+						} else {
+							r = spec.r[d[o]];
+							g = spec.g[d[o + 1]];
+							b = spec.b[d[o + 2]];
+							const l = .299 * r + .587 * g + .114 * b;
+							if (Math.abs(sat - 1) > .001) {
+								r = l + (r - l) * sat;
+								g = l + (g - l) * sat;
+								b = l + (b - l) * sat;
+							}
+							if (spec.redBoost && r > g && r > b) {
+								const rw = clamp01((r - Math.max(g, b)) * 2) * spec.redBoost;
+								r += rw * .18;
+								g += rw * .03;
+							}
+							if (spec.bgDarken && (b > r || g > r)) {
+								const bw = clamp01((Math.max(b, g) - r) * 1.5) * spec.bgDarken;
+								r *= 1 - bw * .5;
+								g *= 1 - bw * .8;
+								b *= 1 - bw * .8;
+							}
+							const shW = Math.pow(1 - l, 1.6);
+							const hiW = Math.pow(l, 1.6);
+							if (spec.sh) {
+								r += spec.sh[0] * shW;
+								g += spec.sh[1] * shW;
+								b += spec.sh[2] * shW;
+							}
+							if (spec.hi) {
+								r += spec.hi[0] * hiW;
+								g += spec.hi[1] * hiW;
+								b += spec.hi[2] * hiW;
+							}
+						}
+						d[o] = clampByte((sr * inv + clamp01(r) * mix) * 255);
+						d[o + 1] = clampByte((sg * inv + clamp01(g) * mix) * 255);
+						d[o + 2] = clampByte((sb * inv + clamp01(b) * mix) * 255);
+					}
+					if (spec.micro) applyUnsharp(d, sw, sh, spec.micro * mix);
+					if (spec.vignette) applyVignette(d, sw, sh, spec.vignette * mix, .72);
+					if (spec.grain) applyGrain(d, sw, sh, spec.grain * mix, 0);
+				}
+			}
+		}
+		const adj = state.adjust;
+		if (Math.abs(adj.exposure) > .01 || adj.contrast !== 0 || adj.highlights !== 0 || adj.shadows !== 0 || adj.saturation !== 0 || adj.vibrance !== 0 || adj.warmth !== 0 || adj.tint !== 0 || adj.blacks !== 0) {
+			const expMul = Math.pow(2, adj.exposure * .85);
+			const cf = 1 + adj.contrast / 100 * .65;
+			const hiS = adj.highlights / 100 * .34;
+			const shS = adj.shadows / 100 * .38;
+			const satMul = 1 + adj.saturation / 100 * .9;
+			const vib = adj.vibrance / 100 * .85;
+			const warm = adj.warmth / 100 * .14;
+			const tint = adj.tint / 100 * .11;
+			const fade = adj.blacks / 100 * .18;
+			const lut = /* @__PURE__ */ new Float32Array(256);
+			for (let i = 0; i < 256; i++) {
+				let v = clamp01(i / 255 * expMul);
+				if (Math.abs(shS) > .001) v += shS * Math.pow(1 - v, 1.9) * .75;
+				if (Math.abs(hiS) > .001) v += hiS * Math.pow(v, 1.9) * .75;
+				v = (v - .5) * cf + .5;
+				if (fade > .001) v = fade + v * (1 - fade * .45);
+				lut[i] = clamp01(v);
+			}
+			for (let o = 0; o < d.length; o += 4) {
+				let r = lut[d[o]];
+				let g = lut[d[o + 1]];
+				let b = lut[d[o + 2]];
+				if (Math.abs(warm) > 5e-4 || Math.abs(tint) > 5e-4) {
+					r += warm + tint * .45;
+					g -= tint * .65;
+					b -= warm - tint * .45;
+				}
+				if (Math.abs(satMul - 1) > .001 || Math.abs(vib) > .001) {
+					const l = .299 * r + .587 * g + .114 * b;
+					let mul = satMul;
+					if (Math.abs(vib) > .001) {
+						const curSat = clamp01(Math.max(r, g, b) - Math.min(r, g, b));
+						const isSkin = r > g && g > b && r - b > .08;
+						mul += vib * (1 - curSat) * (isSkin ? .42 : 1);
+					}
+					r = l + (r - l) * mul;
+					g = l + (g - l) * mul;
+					b = l + (b - l) * mul;
+				}
+				d[o] = clampByte(clamp01(r) * 255);
+				d[o + 1] = clampByte(clamp01(g) * 255);
+				d[o + 2] = clampByte(clamp01(b) * 255);
+			}
+		}
+		if (state.optics.sharpness > 0) applyUnsharp(d, sw, sh, state.optics.sharpness / 100);
+		if (state.optics.vignetteIntensity > 0) applyVignette(d, sw, sh, state.optics.vignetteIntensity / 100, state.optics.vignetteSoftness / 100);
+		if (state.optics.grainIntensity > 0) applyGrain(d, sw, sh, state.optics.grainIntensity / 100, state.optics.grainSize);
+		wctx.putImageData(imgData, 0, 0);
+	}
+	if (!applyCrop) return work;
+	const turns = (state.crop.rotationTurns % 4 + 4) % 4;
+	const swapWH = turns % 2 === 1;
+	const rw = swapWH ? sh : sw;
+	const rh = swapWH ? sw : sh;
+	const rot = document.createElement("canvas");
+	rot.width = rw;
+	rot.height = rh;
+	const rctx = rot.getContext("2d");
+	if (!rctx) return work;
+	rctx.save();
+	rctx.translate(rw / 2, rh / 2);
+	if (state.crop.flipH) rctx.scale(-1, 1);
+	if (turns !== 0) rctx.rotate(turns * Math.PI / 2);
+	if (Math.abs(state.crop.horizonDeg) > .05) {
+		const rad = Math.abs(state.crop.horizonDeg) * Math.PI / 180;
+		const zoom = Math.max((rw * Math.cos(rad) + rh * Math.sin(rad)) / rw, (rh * Math.cos(rad) + rw * Math.sin(rad)) / rh);
+		rctx.rotate(state.crop.horizonDeg * Math.PI / 180);
+		rctx.scale(zoom, zoom);
+	}
+	rctx.drawImage(work, -sw / 2, -sh / 2, sw, sh);
+	rctx.restore();
+	const ratioObj = ASPECT_PRESETS.find((a) => a.id === state.crop.aspect);
+	if (!ratioObj || !ratioObj.ratio) return rot;
+	const target = ratioObj.ratio;
+	const cur = rw / rh;
+	let cw = rw;
+	let ch = rh;
+	let cx = 0;
+	let cy = 0;
+	if (cur > target) {
+		cw = Math.max(1, Math.round(rh * target));
+		cx = Math.floor((rw - cw) / 2);
+	} else {
+		ch = Math.max(1, Math.round(rw / target));
+		cy = Math.floor((rh - ch) / 2);
+	}
+	if (cw === rw && ch === rh) return rot;
+	const out = document.createElement("canvas");
+	out.width = cw;
+	out.height = ch;
+	out.getContext("2d")?.drawImage(rot, cx, cy, cw, ch, 0, 0, cw, ch);
+	return out;
+}
+// src/components/PhotoEditorScreen.tsx
+var TABS = [
+	{
+		id: "auto",
+		label: "Automático"
+	},
+	{
+		id: "filters",
+		label: "Filtros"
+	},
+	{
+		id: "adjust",
+		label: "Ajustes"
+	},
+	{
+		id: "optics",
+		label: "Óptica"
+	},
+	{
+		id: "crop",
+		label: "Recorte"
+	}
+];
+var PhotoEditorScreen = import_react.forwardRef(({ sourceCanvas, fileName, backdropUrl, onClose, onPickAnotherPhoto, onSendToWatermark }, ref) => {
+	const [state, setState] = import_react.useState(INITIAL_EDITOR_STATE);
+	const [activeTab, setActiveTab] = import_react.useState("auto");
+	const [autoSubPanel, setAutoSubPanel] = import_react.useState("none");
+	const [filterCat, setFilterCat] = import_react.useState("all");
+	const [isComparing, setIsComparing] = import_react.useState(false);
+	const [saveDialogOpen, setSaveDialogOpen] = import_react.useState(false);
+	const [isExporting, setIsExporting] = import_react.useState(false);
+	const [toast, setToast] = import_react.useState(null);
+	const [luts, setLuts] = import_react.useState(() => loadStoredLuts());
+	const [recipes, setRecipes] = import_react.useState(() => loadQuickRecipes());
+	const [recipeModalOpen, setRecipeModalOpen] = import_react.useState(false);
+	const [recipeName, setRecipeName] = import_react.useState("");
+	const [zoom, setZoom] = import_react.useState(1);
+	const pinchRef = import_react.useRef(null);
+	const holdTimerRef = import_react.useRef(null);
+	const canvasRef = import_react.useRef(null);
+	const lutInputRef = import_react.useRef(null);
+	const pristine = import_react.useMemo(() => isEditorStatePristine(state), [state]);
+	import_react.useImperativeHandle(ref, () => ({ handleBack: () => {
+		if (saveDialogOpen) {
+			setSaveDialogOpen(false);
+			return true;
+		}
+		if (recipeModalOpen) {
+			setRecipeModalOpen(false);
+			return true;
+		}
+		if (activeTab === "auto" && autoSubPanel !== "none") {
+			setAutoSubPanel("none");
+			return true;
+		}
+		if (activeTab !== "auto") {
+			setActiveTab("auto");
+			return true;
+		}
+		onClose();
+		return true;
+	} }), [
+		saveDialogOpen,
+		recipeModalOpen,
+		activeTab,
+		autoSubPanel,
+		onClose
+	]);
+	import_react.useEffect(() => {
+		setState(INITIAL_EDITOR_STATE);
+		setActiveTab("auto");
+		setAutoSubPanel("none");
+		setZoom(1);
+	}, [sourceCanvas]);
+	import_react.useEffect(() => {
+		if (!toast) return;
+		const t = window.setTimeout(() => setToast(null), 2600);
+		return () => window.clearTimeout(t);
+	}, [toast]);
+	import_react.useEffect(() => {
+		const target = canvasRef.current;
+		if (!target) return;
+		const raf = requestAnimationFrame(() => {
+			const out = isComparing ? sourceCanvas : renderEditedCanvas(sourceCanvas, state, true, 960);
+			if (target.width !== out.width) target.width = out.width;
+			if (target.height !== out.height) target.height = out.height;
+			target.getContext("2d")?.drawImage(out, 0, 0);
+		});
+		return () => cancelAnimationFrame(raf);
+	}, [
+		sourceCanvas,
+		state,
+		isComparing
+	]);
+	const thumbBase = import_react.useMemo(() => {
+		const c = document.createElement("canvas");
+		const ratio = 148 / Math.max(sourceCanvas.width, sourceCanvas.height);
+		c.width = Math.max(1, Math.round(sourceCanvas.width * ratio));
+		c.height = Math.max(1, Math.round(sourceCanvas.height * ratio));
+		c.getContext("2d")?.drawImage(sourceCanvas, 0, 0, c.width, c.height);
+		return c;
+	}, [sourceCanvas]);
+	const autoThumbs = import_react.useMemo(() => {
+		const make = (partial) => renderEditedCanvas(thumbBase, {
+			...INITIAL_EDITOR_STATE,
+			...partial
+		}, false).toDataURL("image/jpeg", .78);
+		return {
+			enhance: make({ auto: {
+				enhanceEnabled: true,
+				enhanceAmount: 100,
+				dynamicEnabled: false,
+				dynamicAmount: 100
+			} }),
+			dynamic: make({ auto: {
+				enhanceEnabled: false,
+				enhanceAmount: 100,
+				dynamicEnabled: true,
+				dynamicAmount: 100
+			} }),
+			sky: make({ sky: {
+				enabled: true,
+				preset: "vivid",
+				intensity: 68,
+				reach: 55,
+				invert: false
+			} })
+		};
+	}, [thumbBase]);
+	const [filterThumbs, setFilterThumbs] = import_react.useState({});
+	import_react.useEffect(() => {
+		let cancelled = false;
+		const tasks = [...FILTER_PRESETS.map((p) => ({
+			key: p.id,
+			state: {
+				...INITIAL_EDITOR_STATE,
+				filter: {
+					preset: p.id,
+					customLutId: null,
+					intensity: 100
+				}
+			}
+		})), ...luts.map((lut) => ({
+			key: lut.id,
+			state: {
+				...INITIAL_EDITOR_STATE,
+				filter: {
+					preset: "original",
+					customLutId: lut.id,
+					intensity: 100
+				}
+			}
+		}))];
+		setFilterThumbs({});
+		let idx = 0;
+		let rafId = 0;
+		const stepChunk = () => {
+			if (cancelled) return;
+			const batch = {};
+			const end = Math.min(tasks.length, idx + 3);
+			while (idx < end) {
+				const item = tasks[idx++];
+				batch[item.key] = renderEditedCanvas(thumbBase, item.state, false).toDataURL("image/jpeg", .76);
+			}
+			setFilterThumbs((prev) => ({
+				...prev,
+				...batch
+			}));
+			if (idx < tasks.length) rafId = requestAnimationFrame(stepChunk);
+		};
+		rafId = requestAnimationFrame(stepChunk);
+		return () => {
+			cancelled = true;
+			cancelAnimationFrame(rafId);
+		};
+	}, [thumbBase, luts]);
+	const handleReset = import_react.useCallback(() => {
+		if (pristine) return;
+		triggerHaptic(8);
+		setState(INITIAL_EDITOR_STATE);
+		setAutoSubPanel("none");
+		setToast("Foto restaurada al original");
+	}, [pristine]);
+	const handleImportLut = (e) => {
+		const file = e.target.files?.[0];
+		e.target.value = "";
+		if (!file) return;
+		const reader = new FileReader();
+		reader.onload = () => {
+			try {
+				const text = String(reader.result || "");
+				const parsed = parseCubeText(text);
+				const id = `lut_${Date.now()}`;
+				const name = file.name.replace(/\.cube$/i, "").trim() || "LUT";
+				const next = [{
+					id,
+					name,
+					size: parsed.size,
+					rawText: text
+				}, ...luts];
+				setLuts(next);
+				saveStoredLuts(next);
+				setState((prev) => ({
+					...prev,
+					filter: {
+						preset: "original",
+						customLutId: id,
+						intensity: 100
+					}
+				}));
+				setFilterCat("luts");
+				setToast(`LUT "${name}" importado`);
+			} catch (err) {
+				setToast(err instanceof Error ? err.message : "Archivo .cube inválido");
+			}
+		};
+		reader.readAsText(file);
+	};
+	const handleDeleteLut = (id) => {
+		const next = luts.filter((l) => l.id !== id);
+		setLuts(next);
+		saveStoredLuts(next);
+		if (state.filter.customLutId === id) setState((prev) => ({
+			...prev,
+			filter: {
+				preset: "original",
+				customLutId: null,
+				intensity: 100
+			}
+		}));
+	};
+	const handleSaveRecipe = () => {
+		const clean = recipeName.trim() || `Receta ${recipes.length + 1}`;
+		const { crop: _c, ...rest } = state;
+		const next = [{
+			id: `rec_${Date.now()}`,
+			name: clean,
+			state: rest
+		}, ...recipes];
+		setRecipes(next);
+		saveQuickRecipes(next);
+		setRecipeName("");
+		setRecipeModalOpen(false);
+		setToast(`Receta "${clean}" guardada`);
+	};
+	const handleExportSave = async (asPng) => {
+		setSaveDialogOpen(false);
+		setIsExporting(true);
+		await new Promise((r) => setTimeout(r, 30));
+		try {
+			const full = renderEditedCanvas(sourceCanvas, state, true);
+			const mime = asPng ? "image/png" : "image/jpeg";
+			const ext = asPng ? "png" : "jpg";
+			const outName = `${fileName.replace(/\.[^.]+$/, "") || "foto"}_editada.${ext}`;
+			const blob = await new Promise((resolve, reject) => full.toBlob((b) => b ? resolve(b) : reject(/* @__PURE__ */ new Error("Error")), mime, asPng ? void 0 : 1));
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = outName;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			setTimeout(() => URL.revokeObjectURL(url), 1500);
+			setToast(`Guardada (${full.width} × ${full.height} px)`);
+		} finally {
+			setIsExporting(false);
+		}
+	};
+	const handleShare = async () => {
+		setIsExporting(true);
+		await new Promise((r) => setTimeout(r, 30));
+		try {
+			const full = renderEditedCanvas(sourceCanvas, state, true);
+			const base = fileName.replace(/\.[^.]+$/, "") || "foto";
+			const blob = await new Promise((resolve, reject) => full.toBlob((b) => b ? resolve(b) : reject(/* @__PURE__ */ new Error("Error")), "image/jpeg", 1));
+			const file = new File([blob], `${base}_editada.jpg`, { type: "image/jpeg" });
+			if (navigator.canShare?.({ files: [file] })) await navigator.share({
+				files: [file],
+				title: file.name
+			});
+			else {
+				const url = URL.createObjectURL(blob);
+				const a = document.createElement("a");
+				a.href = url;
+				a.download = file.name;
+				a.click();
+				setTimeout(() => URL.revokeObjectURL(url), 1500);
+				setToast("Imagen descargada para compartir");
+			}
+		} finally {
+			setIsExporting(false);
+		}
+	};
+	const handleAddWatermark = async () => {
+		setIsExporting(true);
+		await new Promise((r) => setTimeout(r, 20));
+		try {
+			onSendToWatermark(renderEditedCanvas(sourceCanvas, state, true), fileName);
+		} finally {
+			setIsExporting(false);
+		}
+	};
+	const startHold = () => {
+		if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
+		holdTimerRef.current = window.setTimeout(() => {
+			triggerHaptic(10);
+			setIsComparing(true);
+		}, 160);
+	};
+	const endHold = () => {
+		if (holdTimerRef.current) {
+			window.clearTimeout(holdTimerRef.current);
+			holdTimerRef.current = null;
+		}
+		setIsComparing(false);
+	};
+	const visibleFilters = filterCat === "all" ? FILTER_PRESETS : [FILTER_PRESETS[0], ...FILTER_PRESETS.filter((p) => p.category === filterCat)];
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "min-h-screen flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none relative overflow-x-clip",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx(PhotoBackdrop, { src: backdropUrl }),
+			/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+				ref: lutInputRef,
+				type: "file",
+				accept: ".cube,.CUBE",
+				className: "hidden",
+				onChange: handleImportLut
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("header", {
+				className: "sticky top-0 z-30 wm-header",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "max-w-5xl mx-auto px-3.5 h-14 flex items-center justify-between gap-2",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								triggerHaptic(6);
+								onClose();
+							},
+							"aria-label": "Atrás",
+							className: "min-h-[38px] min-w-[38px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4.5 h-4.5" })
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2 min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[15px] font-semibold tracking-tight truncate",
+								children: "Editor de fotos"
+							}), pristine && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "px-2 py-0.5 rounded-full ios-glass-pill text-[10px] font-semibold text-[var(--wm-fg-muted)]",
+								children: "Original"
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									triggerHaptic(6);
+									onPickAnotherPhoto();
+								},
+								"aria-label": "Cambiar foto",
+								className: "min-h-[38px] min-w-[38px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(ImagePlus, { className: "w-4 h-4" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								disabled: pristine,
+								onClick: handleReset,
+								"aria-label": "Restaurar original",
+								className: "min-h-[38px] min-w-[38px] rounded-full ios-glass-pill flex items-center justify-center text-[var(--wm-fg-muted)] hover:text-[var(--wm-fg)] active:scale-95 transition-transform cursor-pointer disabled:opacity-35",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-4 h-4" })
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("main", {
+				className: "relative z-10 flex-1 w-full max-w-5xl mx-auto px-3.5 pt-2.5 pb-24 flex flex-col gap-3",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "relative flex-1 min-h-[240px] max-h-[50vh] rounded-[28px] ios-glass p-1.5 flex items-center justify-center overflow-hidden touch-none",
+						onPointerDown: startHold,
+						onPointerUp: endHold,
+						onPointerLeave: endHold,
+						onPointerCancel: endHold,
+						onDoubleClick: () => setZoom(1),
+						onTouchMove: (e) => {
+							if (e.touches.length === 2) {
+								endHold();
+								const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+								if (!pinchRef.current) pinchRef.current = {
+									startDist: d,
+									startZoom: zoom
+								};
+								else setZoom(Math.max(1, Math.min(3.5, pinchRef.current.startZoom * d / pinchRef.current.startDist)));
+							}
+						},
+						onTouchEnd: () => {
+							pinchRef.current = null;
+						},
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("canvas", {
+								ref: canvasRef,
+								style: {
+									transform: `scale(${zoom})`,
+									willChange: "transform"
+								},
+								className: "max-w-full max-h-[47vh] w-auto h-auto object-contain rounded-[22px] block"
+							}),
+							activeTab === "crop" && !isComparing && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "pointer-events-none absolute inset-3 rounded-[20px] grid grid-cols-3 grid-rows-3 border border-white/50",
+								children: Array.from({ length: 9 }).map((_, i) => /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "border border-white/30" }, i))
+							}),
+							isComparing && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "absolute top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full ios-glass-strong text-[11px] font-semibold",
+								children: "Original"
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "p-1 rounded-full ios-glass grid grid-cols-5 gap-1",
+						children: TABS.map((t) => {
+							const active = activeTab === t.id;
+							return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									triggerHaptic(5);
+									setActiveTab(t.id);
+									if (t.id !== "auto") setAutoSubPanel("none");
+								},
+								className: `min-h-[36px] rounded-full text-[11px] sm:text-xs font-semibold truncate px-1 transition-all cursor-pointer ${active ? "ios-glass-active text-[var(--wm-fg)]" : "text-[var(--wm-fg-muted)]"}`,
+								children: t.label
+							}, t.id);
+						})
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-[28px] ios-glass p-3.5 min-h-[195px] max-h-[300px] overflow-y-auto no-scrollbar",
+						children: [
+							activeTab === "auto" && autoSubPanel === "none" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "grid grid-cols-3 gap-2.5",
+								children: [
+									{
+										id: "enhance",
+										label: "Mejorar",
+										badge: "Auto",
+										img: autoThumbs.enhance,
+										active: state.auto.enhanceEnabled && state.auto.enhanceAmount > 0,
+										onClick: () => {
+											const nextOn = !state.auto.enhanceEnabled;
+											setState((p) => ({
+												...p,
+												auto: {
+													...p.auto,
+													enhanceEnabled: nextOn,
+													enhanceAmount: 100
+												}
+											}));
+											setToast(nextOn ? "Mejorar automático activado" : "Mejorar desactivado");
+										}
+									},
+									{
+										id: "dynamic",
+										label: "Dinámico",
+										badge: "Auto",
+										img: autoThumbs.dynamic,
+										active: state.auto.dynamicEnabled && state.auto.dynamicAmount > 0,
+										onClick: () => {
+											const nextOn = !state.auto.dynamicEnabled;
+											setState((p) => ({
+												...p,
+												auto: {
+													...p.auto,
+													dynamicEnabled: nextOn,
+													dynamicAmount: 100
+												}
+											}));
+											setToast(nextOn ? "Dinámico automático activado" : "Dinámico desactivado");
+										}
+									},
+									{
+										id: "sky",
+										label: "Cielo",
+										badge: "",
+										img: autoThumbs.sky,
+										active: state.sky.enabled && state.sky.intensity > 0,
+										onClick: () => {
+											if (!state.sky.enabled) setState((p) => ({
+												...p,
+												sky: {
+													...p.sky,
+													enabled: true,
+													intensity: 58
+												}
+											}));
+											setAutoSubPanel("sky");
+										}
+									}
+								].map((card) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => {
+										triggerHaptic(6);
+										card.onClick();
+									},
+									className: `relative rounded-[20px] p-1.5 flex flex-col items-center gap-2 transition-transform active:scale-95 cursor-pointer ${card.active ? "ios-glass-active" : "ios-glass-option"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "relative w-full",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+											src: card.img,
+											alt: card.label,
+											className: "w-full aspect-square object-cover rounded-[14px]"
+										}), card.badge && card.active && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-[var(--wm-accent)] text-white text-[9px] font-bold tracking-wide shadow-sm",
+											children: card.badge
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: `text-xs font-semibold pb-0.5 ${card.active ? "text-[var(--wm-accent)]" : ""}`,
+										children: card.label
+									})]
+								}, card.id))
+							}),
+							activeTab === "auto" && autoSubPanel === "sky" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-col gap-3",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(RulerSlider, {
+										value: state.sky.intensity,
+										onChange: (v) => setState((p) => ({
+											...p,
+											sky: {
+												...p.sky,
+												enabled: v > 0,
+												intensity: v
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-full ios-glass-option",
+										children: SKY_PRESETS.map((sp) => {
+											const active = state.sky.preset === sp.id;
+											return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => {
+													triggerHaptic(5);
+													setState((p) => ({
+														...p,
+														sky: {
+															...p.sky,
+															enabled: true,
+															preset: sp.id
+														}
+													}));
+												},
+												className: `shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${active ? "ios-glass-active text-[var(--wm-accent)]" : "text-[var(--wm-fg-muted)]"}`,
+												children: sp.label
+											}, sp.id);
+										})
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Alcance",
+										min: 0,
+										max: 100,
+										step: 1,
+										defaultVal: 55,
+										value: state.sky.reach,
+										format: (v) => `${Math.round(v)}%`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											sky: {
+												...p.sky,
+												reach: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => {
+												triggerHaptic(5);
+												setState((p) => ({
+													...p,
+													sky: {
+														...p.sky,
+														invert: !p.sky.invert
+													}
+												}));
+											},
+											className: `px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${state.sky.invert ? "ios-glass-active text-[var(--wm-accent)]" : "ios-glass-option text-[var(--wm-fg-muted)]"}`,
+											children: ["Invertir: ", state.sky.invert ? "Sí" : "No"]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => setAutoSubPanel("none"),
+											className: "px-7 min-h-[38px] rounded-full ios-glass-btn-primary text-xs font-semibold cursor-pointer",
+											children: "Listo"
+										})]
+									})
+								]
+							}),
+							activeTab === "filters" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-col gap-3",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex items-center gap-1.5 overflow-x-auto no-scrollbar",
+										children: FILTER_CATEGORIES.map((c) => {
+											const active = filterCat === c.id;
+											return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => {
+													triggerHaptic(4);
+													setFilterCat(c.id);
+												},
+												className: `shrink-0 px-3 py-1 rounded-full text-[11.5px] font-semibold cursor-pointer ${active ? "ios-glass-active text-[var(--wm-accent)]" : "ios-glass-option text-[var(--wm-fg-muted)]"}`,
+												children: c.label
+											}, c.id);
+										})
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-2 overflow-x-auto no-scrollbar pb-1",
+										children: [filterCat === "luts" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => lutInputRef.current?.click(),
+											className: "shrink-0 w-[72px] h-[90px] rounded-[16px] border-2 border-dashed border-[var(--wm-accent)]/70 ios-glass-option flex flex-col items-center justify-center gap-0.5 cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-xs font-bold text-[var(--wm-accent)]",
+												children: "+ LUT"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-[10px] text-[var(--wm-fg-muted)]",
+												children: ".cube"
+											})]
+										}), luts.map((lut) => {
+											const active = state.filter.customLutId === lut.id;
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "relative shrink-0",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: () => setState((p) => ({
+														...p,
+														filter: {
+															preset: "original",
+															customLutId: lut.id,
+															intensity: p.filter.intensity || 100
+														}
+													})),
+													className: `w-[72px] h-[90px] rounded-[16px] p-1 flex flex-col items-center gap-1 cursor-pointer ${active ? "ios-glass-active" : "ios-glass-option"}`,
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+														src: filterThumbs[lut.id],
+														alt: lut.name,
+														className: "w-16 h-16 object-cover rounded-[12px]"
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-[10px] truncate w-full text-center font-medium",
+														children: lut.name
+													})]
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													"aria-label": "Eliminar LUT",
+													onClick: () => handleDeleteLut(lut.id),
+													className: "absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500/85 text-white flex items-center justify-center cursor-pointer",
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-2.5 h-2.5" })
+												})]
+											}, lut.id);
+										})] }), filterCat !== "luts" && visibleFilters.map((fp) => {
+											const active = state.filter.customLutId === null && state.filter.preset === fp.id;
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => {
+													triggerHaptic(5);
+													setState((p) => ({
+														...p,
+														filter: {
+															preset: fp.id,
+															customLutId: null,
+															intensity: p.filter.intensity || 100
+														}
+													}));
+												},
+												className: `shrink-0 w-[72px] h-[92px] rounded-[16px] p-1 flex flex-col items-center gap-1 cursor-pointer ${active ? "ios-glass-active" : "ios-glass-option"}`,
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+													src: filterThumbs[fp.id],
+													alt: fp.label,
+													className: "w-16 h-16 object-cover rounded-[12px]"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: `text-[10px] truncate w-full text-center font-medium ${active ? "text-[var(--wm-accent)] font-semibold" : ""}`,
+													children: fp.shortLabel
+												})]
+											}, fp.id);
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Intensidad",
+										min: 0,
+										max: 100,
+										step: 1,
+										defaultVal: 100,
+										value: state.filter.intensity,
+										format: (v) => `${Math.round(v)}%`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											filter: {
+												...p.filter,
+												intensity: Math.round(v)
+											}
+										}))
+									})
+								]
+							}),
+							activeTab === "adjust" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-col gap-2.5 pb-4",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Exposición",
+										min: -2,
+										max: 2,
+										step: .05,
+										defaultVal: 0,
+										value: state.adjust.exposure,
+										format: (v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)} EV`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											adjust: {
+												...p.adjust,
+												exposure: v
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Contraste",
+										min: -100,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.adjust.contrast,
+										format: (v) => `${v > 0 ? "+" : ""}${Math.round(v)}`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											adjust: {
+												...p.adjust,
+												contrast: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Altas luces",
+										min: -100,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.adjust.highlights,
+										format: (v) => `${v > 0 ? "+" : ""}${Math.round(v)}`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											adjust: {
+												...p.adjust,
+												highlights: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Sombras",
+										min: -100,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.adjust.shadows,
+										format: (v) => `${v > 0 ? "+" : ""}${Math.round(v)}`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											adjust: {
+												...p.adjust,
+												shadows: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Saturación",
+										min: -100,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.adjust.saturation,
+										format: (v) => `${v > 0 ? "+" : ""}${Math.round(v)}`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											adjust: {
+												...p.adjust,
+												saturation: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Vibrancia",
+										min: -100,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.adjust.vibrance,
+										format: (v) => `${v > 0 ? "+" : ""}${Math.round(v)}`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											adjust: {
+												...p.adjust,
+												vibrance: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Calidez",
+										min: -100,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.adjust.warmth,
+										format: (v) => `${v > 0 ? "+" : ""}${Math.round(v)}`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											adjust: {
+												...p.adjust,
+												warmth: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Tinte",
+										min: -100,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.adjust.tint,
+										format: (v) => `${v > 0 ? "+" : ""}${Math.round(v)}`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											adjust: {
+												...p.adjust,
+												tint: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Negros",
+										min: 0,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.adjust.blacks,
+										format: (v) => `${Math.round(v)}%`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											adjust: {
+												...p.adjust,
+												blacks: Math.round(v)
+											}
+										}))
+									})
+								]
+							}),
+							activeTab === "optics" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-col gap-2.5 pb-4",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Viñeta",
+										min: 0,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.optics.vignetteIntensity,
+										format: (v) => `${Math.round(v)}%`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											optics: {
+												...p.optics,
+												vignetteIntensity: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Suavidad viñeta",
+										min: 0,
+										max: 100,
+										step: 1,
+										defaultVal: 60,
+										value: state.optics.vignetteSoftness,
+										format: (v) => `${Math.round(v)}%`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											optics: {
+												...p.optics,
+												vignetteSoftness: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Grano de película",
+										min: 0,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.optics.grainIntensity,
+										format: (v) => `${Math.round(v)}%`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											optics: {
+												...p.optics,
+												grainIntensity: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center justify-between text-xs",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[var(--wm-fg-muted)]",
+											children: "Tamaño grano"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "flex gap-1.5",
+											children: [0, 1].map((sz) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setState((p) => ({
+													...p,
+													optics: {
+														...p.optics,
+														grainSize: sz
+													}
+												})),
+												className: `px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${state.optics.grainSize === sz ? "ios-glass-active text-[var(--wm-accent)]" : "ios-glass-option text-[var(--wm-fg-muted)]"}`,
+												children: sz === 0 ? "Fino" : "Medio"
+											}, sz))
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Nitidez / Microcontraste",
+										min: 0,
+										max: 100,
+										step: 1,
+										defaultVal: 0,
+										value: state.optics.sharpness,
+										format: (v) => `${Math.round(v)}%`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											optics: {
+												...p.optics,
+												sharpness: Math.round(v)
+											}
+										}))
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "pt-2 border-t border-[var(--wm-divider)] flex flex-col gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center justify-between",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-xs font-semibold",
+												children: "Recetas rápidas"
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => setRecipeModalOpen(true),
+												className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-full ios-glass-option text-[11px] font-semibold text-[var(--wm-accent)] cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(BookmarkPlus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Guardar receta" })]
+											})]
+										}), recipes.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "flex items-center gap-1.5 overflow-x-auto no-scrollbar",
+											children: recipes.map((r) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full ios-glass-option",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => {
+														setState((p) => ({
+															...r.state,
+															crop: p.crop
+														}));
+														setToast(`Receta "${r.name}" aplicada`);
+													},
+													className: "text-xs font-medium cursor-pointer",
+													children: r.name
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => {
+														const next = recipes.filter((x) => x.id !== r.id);
+														setRecipes(next);
+														saveQuickRecipes(next);
+													},
+													"aria-label": "Eliminar receta",
+													className: "text-[var(--wm-fg-muted)] hover:text-red-500 cursor-pointer",
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3 h-3" })
+												})]
+											}, r.id))
+										})]
+									})
+								]
+							}),
+							activeTab === "crop" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-col gap-3.5 justify-center py-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex items-center gap-1.5 overflow-x-auto no-scrollbar",
+										children: ASPECT_PRESETS.map((a) => {
+											const active = state.crop.aspect === a.id;
+											return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => {
+													triggerHaptic(4);
+													setState((p) => ({
+														...p,
+														crop: {
+															...p.crop,
+															aspect: a.id
+														}
+													}));
+												},
+												className: `shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${active ? "ios-glass-active text-[var(--wm-accent)]" : "ios-glass-option text-[var(--wm-fg-muted)]"}`,
+												children: a.label
+											}, a.id);
+										})
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-2 gap-2.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => {
+												triggerHaptic(6);
+												setState((p) => ({
+													...p,
+													crop: {
+														...p.crop,
+														rotationTurns: (p.crop.rotationTurns + 1) % 4
+													}
+												}));
+											},
+											className: "min-h-[42px] rounded-full ios-glass-pill text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCw, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Rotar 90°" })]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => {
+												triggerHaptic(6);
+												setState((p) => ({
+													...p,
+													crop: {
+														...p.crop,
+														flipH: !p.crop.flipH
+													}
+												}));
+											},
+											className: `min-h-[42px] rounded-full text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform ${state.crop.flipH ? "ios-glass-active text-[var(--wm-accent)]" : "ios-glass-pill"}`,
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(FlipHorizontal2, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Voltear H" })]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(EditorSlider, {
+										label: "Horizonte",
+										min: -15,
+										max: 15,
+										step: .25,
+										defaultVal: 0,
+										value: state.crop.horizonDeg,
+										format: (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)}°`,
+										onChange: (v) => setState((p) => ({
+											...p,
+											crop: {
+												...p.crop,
+												horizonDeg: v
+											}
+										}))
+									})
+								]
+							})
+						]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed bottom-3.5 left-4 right-4 z-30",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "max-w-md mx-auto p-1.5 rounded-full ios-glass-strong grid grid-cols-3 gap-1.5",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							disabled: isExporting,
+							onClick: () => setSaveDialogOpen(true),
+							className: "min-h-[44px] rounded-full ios-glass-pill text-xs font-semibold cursor-pointer active:scale-95 transition-transform disabled:opacity-50",
+							children: "Guardar"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							disabled: isExporting,
+							onClick: () => void handleShare(),
+							className: "min-h-[44px] rounded-full ios-glass-pill text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-transform disabled:opacity-50",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Compartir" })]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							disabled: isExporting,
+							onClick: () => void handleAddWatermark(),
+							className: "min-h-[44px] rounded-full ios-glass-btn-primary text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-transform disabled:opacity-50",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Añadir marca" })]
+						})
+					]
+				})
+			}),
+			saveDialogOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-50 bg-black/20 dark:bg-black/40 backdrop-blur-md flex items-center justify-center p-6",
+				onClick: () => setSaveDialogOpen(false),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-[320px] rounded-[30px] ios-glass-strong p-5 flex flex-col gap-2.5 wm-sheet-enter",
+					onClick: (e) => e.stopPropagation(),
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-[15px] font-semibold text-center mb-1",
+							children: "Guardar en calidad original"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => void handleExportSave(false),
+							className: "min-h-[46px] rounded-full ios-glass-btn-primary text-xs font-semibold cursor-pointer",
+							children: "JPEG 100% (1:1 original)"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => void handleExportSave(true),
+							className: "min-h-[46px] rounded-full ios-glass-pill text-xs font-semibold cursor-pointer",
+							children: "PNG sin pérdida (1:1 original)"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setSaveDialogOpen(false),
+							className: "min-h-[40px] rounded-full text-xs text-[var(--wm-fg-muted)] cursor-pointer",
+							children: "Cancelar"
+						})
+					]
+				})
+			}),
+			recipeModalOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-50 bg-black/20 dark:bg-black/40 backdrop-blur-md flex items-center justify-center p-6",
+				onClick: () => setRecipeModalOpen(false),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-[320px] rounded-[30px] ios-glass-strong p-5 flex flex-col gap-3 wm-sheet-enter",
+					onClick: (e) => e.stopPropagation(),
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-[15px] font-semibold text-center",
+							children: "Guardar receta rápida"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							value: recipeName,
+							onChange: (e) => setRecipeName(e.target.value),
+							placeholder: "Ej. Atardecer cálido",
+							className: "w-full px-4 py-2.5 rounded-full ios-glass-pill text-sm outline-none"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-2 gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setRecipeModalOpen(false),
+								className: "min-h-[42px] rounded-full ios-glass-pill text-xs font-semibold cursor-pointer",
+								children: "Cancelar"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: handleSaveRecipe,
+								className: "min-h-[42px] rounded-full ios-glass-btn-primary text-xs font-semibold cursor-pointer",
+								children: "Guardar"
+							})]
+						})
+					]
+				})
+			}),
+			toast && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full ios-glass-strong text-xs font-semibold whitespace-nowrap pointer-events-none",
+				children: toast
+			})
+		]
+	});
+});
+var RulerSlider = ({ value, onChange }) => {
+	const dragRef = import_react.useRef(null);
+	const ticks = import_react.useMemo(() => Array.from({ length: 51 }, (_, i) => i * 2), []);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "relative w-full h-[54px] rounded-full ios-glass-strong flex items-center px-4 overflow-hidden touch-none cursor-ew-resize",
+		onPointerDown: (e) => {
+			e.currentTarget.setPointerCapture(e.pointerId);
+			dragRef.current = {
+				x: e.clientX,
+				startVal: value
+			};
+		},
+		onPointerMove: (e) => {
+			if (!dragRef.current) return;
+			const dx = e.clientX - dragRef.current.x;
+			const next = Math.max(0, Math.min(100, Math.round(dragRef.current.startVal - dx / 3.6)));
+			if (next !== value) {
+				if (next % 5 === 0) triggerHaptic(3);
+				onChange(next);
+			}
+		},
+		onPointerUp: () => {
+			dragRef.current = null;
+		},
+		onPointerCancel: () => {
+			dragRef.current = null;
+		},
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+			className: "text-[15px] font-bold font-mono-tabular w-9 text-center shrink-0",
+			children: value
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "relative flex-1 h-full overflow-hidden flex items-center justify-center",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "flex items-center gap-[6px] transition-transform duration-75",
+				style: { transform: `translateX(${(50 - value) * 3.8}px)` },
+				children: ticks.map((t) => {
+					const major = t % 10 === 0;
+					const dist = Math.abs(t - value);
+					const alpha = Math.max(.18, 1 - dist / 42);
+					return /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "w-[1.5px] rounded-full bg-current shrink-0",
+						style: {
+							height: major ? 18 : 10,
+							opacity: alpha
+						}
+					}, t);
+				})
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: "absolute left-1/2 -translate-x-1/2 w-[2.5px] h-7 rounded-full pointer-events-none",
+				style: { backgroundColor: "var(--wm-accent)" }
+			})]
+		})]
+	});
+};
+var EditorSlider = ({ label, min, max, step, defaultVal, value, format, onChange }) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+	className: "flex flex-col gap-1",
+	children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "flex items-center justify-between text-xs",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: label }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+			type: "button",
+			onClick: () => {
+				triggerHaptic(5);
+				onChange(defaultVal);
+			},
+			className: "font-mono-tabular font-semibold text-[var(--wm-accent)] cursor-pointer",
+			children: format(value)
+		})]
+	}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+		type: "range",
+		min,
+		max,
+		step,
+		value,
+		onDoubleClick: () => onChange(defaultVal),
+		onChange: (e) => onChange(parseFloat(e.target.value)),
+		className: "wm-slider w-full"
+	})]
+});
 // src/utils/exif.ts
 function readUint16(view, offset, littleEndian) {
 	if (offset + 2 > view.byteLength) return 0;
@@ -21553,11 +24309,14 @@ function App() {
 	const [theme, setTheme] = import_react.useState(() => loadThemePreference());
 	const [language, setLanguage] = import_react.useState(() => loadLanguagePreference());
 	const [settingsOpen, setSettingsOpen] = import_react.useState(false);
-	const [editorComingSoonOpen, setEditorComingSoonOpen] = import_react.useState(false);
 	const [exitConfirmOpen, setExitConfirmOpen] = import_react.useState(false);
 	const [galleryOpen, setGalleryOpen] = import_react.useState(false);
 	const [galleryMode, setGalleryMode] = import_react.useState("photo");
+	const [galleryTarget, setGalleryTarget] = import_react.useState("watermark");
+	const [webEditorMedia, setWebEditorMedia] = import_react.useState(null);
 	const galleryRef = import_react.useRef(null);
+	const webEditorRef = import_react.useRef(null);
+	const webEditorInputRef = import_react.useRef(null);
 	const fallbackWebPickerRef = import_react.useRef(null);
 	const { code: langCode, dir: textDir, t } = resolveLanguage(language);
 	const [palette, setPalette] = import_react.useState(DEFAULT_PALETTE);
@@ -21671,34 +24430,32 @@ function App() {
 	const cleanupMediaUrls = import_react.useCallback((m) => {
 		if (m?.videoUrl) URL.revokeObjectURL(m.videoUrl);
 	}, []);
-	const handleOpenPhotoEditor = import_react.useCallback(async () => {
+	const loadEditedHandoffIntoWatermark = import_react.useCallback(async (handoff) => {
+		const { file, exif } = handoff;
+		const parseRational = (raw) => {
+			if (!raw) return null;
+			if (raw.includes("/")) {
+				const [n, d] = raw.split("/").map(Number);
+				return d && Number.isFinite(n / d) ? n / d : null;
+			}
+			const v = Number(raw);
+			return Number.isFinite(v) ? v : null;
+		};
+		const focalNum = parseRational(exif.focal35mm) ?? parseRational(exif.focalLength);
+		const fNum = parseRational(exif.fNumber);
+		const expNum = parseRational(exif.exposureTime);
+		const mappedExif = {
+			make: exif.make || void 0,
+			model: exif.model || void 0,
+			focalLength: focalNum ? `${Math.round(focalNum)}mm` : void 0,
+			aperture: fNum ? `f/${fNum % 1 === 0 ? fNum.toFixed(0) : fNum.toFixed(1)}` : void 0,
+			shutterSpeed: expNum ? expNum >= 1 ? `${expNum.toFixed(1)}s` : `1/${Math.max(1, Math.round(1 / expNum))}s` : void 0,
+			iso: exif.iso ? `ISO ${exif.iso.replace(/[^0-9]/g, "")}` : void 0,
+			dateTimeRaw: exif.dateTimeOriginal || exif.dateTime || void 0
+		};
+		setIsLoadingFile(true);
+		setLoadError(null);
 		try {
-			const handoff = await openNativePhotoEditor();
-			if (!handoff) return;
-			const { file, exif } = handoff;
-			const parseRational = (raw) => {
-				if (!raw) return null;
-				if (raw.includes("/")) {
-					const [n, d] = raw.split("/").map(Number);
-					return d && Number.isFinite(n / d) ? n / d : null;
-				}
-				const v = Number(raw);
-				return Number.isFinite(v) ? v : null;
-			};
-			const focalNum = parseRational(exif.focal35mm) ?? parseRational(exif.focalLength);
-			const fNum = parseRational(exif.fNumber);
-			const expNum = parseRational(exif.exposureTime);
-			const mappedExif = {
-				make: exif.make || void 0,
-				model: exif.model || void 0,
-				focalLength: focalNum ? `${Math.round(focalNum)}mm` : void 0,
-				aperture: fNum ? `f/${fNum % 1 === 0 ? fNum.toFixed(0) : fNum.toFixed(1)}` : void 0,
-				shutterSpeed: expNum ? expNum >= 1 ? `${expNum.toFixed(1)}s` : `1/${Math.max(1, Math.round(1 / expNum))}s` : void 0,
-				iso: exif.iso ? `ISO ${exif.iso.replace(/[^0-9]/g, "")}` : void 0,
-				dateTimeRaw: exif.dateTimeOriginal || exif.dateTime || void 0
-			};
-			setIsLoadingFile(true);
-			setLoadError(null);
 			const coverCanvas = await decodeImageWithOrientation(file, 1);
 			const extracted = extractPaletteFromCanvas(coverCanvas);
 			setPalette(extracted);
@@ -21734,6 +24491,7 @@ function App() {
 				keepAudio: false
 			};
 			cleanupMediaUrls(media);
+			setWebEditorMedia(null);
 			setMedia(loaded);
 			setExportMode("photo_png");
 			setExportQuality("original");
@@ -21741,11 +24499,106 @@ function App() {
 			setActiveTab("estilos");
 			setToastMsg("Foto editada lista para añadir marca");
 		} catch (err) {
-			setLoadError(err instanceof Error ? err.message : "No se pudo abrir el editor de fotos.");
+			setLoadError(err instanceof Error ? err.message : "No se pudo cargar la foto editada.");
 		} finally {
 			setIsLoadingFile(false);
 		}
 	}, [cleanupMediaUrls, media]);
+	const openWebEditorFromFile = import_react.useCallback(async (file) => {
+		setIsLoadingFile(true);
+		setLoadError(null);
+		try {
+			const buf = await file.arrayBuffer();
+			const exifRes = file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name) || new Uint8Array(buf)[0] === 255 && new Uint8Array(buf)[1] === 216 ? parseJpegExif(buf) : {
+				data: {},
+				orientation: 1,
+				rawExifSegment: null
+			};
+			const canvas = await decodeImageWithOrientation(file, exifRes.orientation);
+			const extracted = extractPaletteFromCanvas(canvas);
+			const blurUrl = buildBlurredBackdropDataUrl(canvas);
+			setPalette(extracted);
+			setWebEditorMedia({
+				canvas,
+				fileName: file.name,
+				backdropUrl: blurUrl,
+				originalExifSegment: exifRes.rawExifSegment,
+				originalExifData: exifRes.data
+			});
+		} catch (err) {
+			setLoadError(err instanceof Error ? err.message : "No se pudo abrir la foto en el editor.");
+		} finally {
+			setIsLoadingFile(false);
+		}
+	}, []);
+	const handleOpenPhotoEditor = import_react.useCallback(() => {
+		setLoadError(null);
+		if (Capacitor.isNativePlatform()) {
+			setGalleryMode("photo");
+			setGalleryTarget("editor");
+			setGalleryOpen(true);
+			return;
+		}
+		webEditorInputRef.current?.click();
+	}, []);
+	const handleSelectNativeItemForEditor = import_react.useCallback(async (item) => {
+		try {
+			const handoff = await openNativePhotoEditor(item.id, item.name);
+			if (!handoff) return;
+			await loadEditedHandoffIntoWatermark(handoff);
+		} catch (err) {
+			setLoadError(err instanceof Error ? err.message : "No se pudo abrir el editor de fotos.");
+		}
+	}, [loadEditedHandoffIntoWatermark]);
+	const handleSendWebEditorToWatermark = import_react.useCallback((editedCanvas, fileName) => {
+		const origin = webEditorMedia;
+		const extracted = extractPaletteFromCanvas(editedCanvas);
+		setPalette(extracted);
+		setBackdropUrl(buildBlurredBackdropDataUrl(editedCanvas));
+		const exifData = origin?.originalExifData ?? {};
+		const exifMarketingName = resolveMarketingDeviceName(exifData.make, exifData.model);
+		const resolvedDeviceName = savedDeviceNameRef.current !== null ? savedDeviceNameRef.current : exifMarketingName || nativeDeviceNameRef.current || "Mi Dispositivo";
+		const baseData = {
+			...makeDefaultData(),
+			...exifData,
+			model: resolvedDeviceName,
+			make: "",
+			showGps: false
+		};
+		const loaded = {
+			kind: "photo",
+			fileName,
+			fileSize: 0,
+			mimeType: "image/png",
+			width: editedCanvas.width,
+			height: editedCanvas.height,
+			coverCanvas: editedCanvas,
+			originalExifSegment: origin?.originalExifSegment ?? null,
+			originalExifData: exifData,
+			videoBlob: null,
+			videoUrl: null,
+			durationSec: 0,
+			fpsEstimate: 30,
+			hasAudio: false,
+			presentationTimestampUs: 0,
+			trimStartSec: 0,
+			trimEndSec: 0,
+			coverTimeSec: 0,
+			keepAudio: false
+		};
+		cleanupMediaUrls(media);
+		setWebEditorMedia(null);
+		setMedia(loaded);
+		setExportMode("photo_png");
+		setExportQuality("original");
+		setData(baseData);
+		setActiveTab("estilos");
+		setToastMsg("Foto editada lista para añadir marca");
+	}, [
+		cleanupMediaUrls,
+		media,
+		webEditorMedia
+	]);
 	const handleCloseEditor = import_react.useCallback(() => {
 		triggerHaptic(8);
 		cleanupMediaUrls(media);
@@ -21772,12 +24625,8 @@ function App() {
 			setSettingsOpen(false);
 			return true;
 		}
-		if (editorComingSoonOpen) {
-			triggerHaptic(6);
-			setEditorComingSoonOpen(false);
-			return true;
-		}
 		if (galleryOpen && galleryRef.current?.handleBack()) return true;
+		if (webEditorMedia && webEditorRef.current?.handleBack()) return true;
 		if (media) {
 			if (activeTab === "logo") {
 				triggerHaptic(6);
@@ -22202,11 +25051,43 @@ function App() {
 		}
 	};
 	if (!media) return /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ import_jsx_runtime.jsx(HomeScreen, {
+		/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+			ref: webEditorInputRef,
+			type: "file",
+			accept: "image/*,.jpg,.jpeg,.png,.webp,.heic,.heif",
+			className: "hidden",
+			onChange: (e) => {
+				const file = e.target.files?.[0];
+				e.target.value = "";
+				if (file) {
+					triggerHaptic(10);
+					openWebEditorFromFile(file);
+				}
+			}
+		}),
+		webEditorMedia ? /* @__PURE__ */ import_jsx_runtime.jsx(PhotoEditorScreen, {
+			ref: webEditorRef,
+			sourceCanvas: webEditorMedia.canvas,
+			fileName: webEditorMedia.fileName,
+			backdropUrl: webEditorMedia.backdropUrl,
+			onClose: () => {
+				setWebEditorMedia(null);
+				setPalette(DEFAULT_PALETTE);
+			},
+			onPickAnotherPhoto: () => {
+				if (Capacitor.isNativePlatform()) {
+					setGalleryMode("photo");
+					setGalleryTarget("editor");
+					setGalleryOpen(true);
+				} else webEditorInputRef.current?.click();
+			},
+			onSendToWatermark: handleSendWebEditorToWatermark
+		}) : /* @__PURE__ */ import_jsx_runtime.jsx(HomeScreen, {
 			t,
 			onOpenSettings: handleOpenSettings,
 			onSelectFile: handleSelectFile,
 			onOpenGallery: (mode) => {
+				setGalleryTarget("watermark");
 				setGalleryMode(mode);
 				setGalleryOpen(true);
 			},
@@ -22215,9 +25096,7 @@ function App() {
 				fallbackWebPickerRef.current = fn;
 			},
 			isLoadingFile,
-			errorMsg: loadError,
-			editorComingSoonOpen,
-			onSetEditorComingSoon: setEditorComingSoonOpen
+			errorMsg: loadError
 		}),
 		/* @__PURE__ */ import_jsx_runtime.jsx(InAppGalleryModal, {
 			ref: galleryRef,
@@ -22225,8 +25104,15 @@ function App() {
 			mode: galleryMode,
 			langCode,
 			onClose: () => setGalleryOpen(false),
-			onSelectFile: handleSelectFile,
-			onFallbackWebPicker: (mode) => fallbackWebPickerRef.current?.(mode)
+			onSelectFile: (file, mode) => {
+				if (galleryTarget === "editor") openWebEditorFromFile(file);
+				else handleSelectFile(file, mode);
+			},
+			onSelectNativeItem: galleryTarget === "editor" ? handleSelectNativeItemForEditor : void 0,
+			onFallbackWebPicker: (mode) => {
+				if (galleryTarget === "editor") webEditorInputRef.current?.click();
+				else fallbackWebPickerRef.current?.(mode);
+			}
 		}),
 		/* @__PURE__ */ import_jsx_runtime.jsx(SettingsSheet, {
 			open: settingsOpen,

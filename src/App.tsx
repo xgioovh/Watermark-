@@ -10,6 +10,7 @@ import { HomeScreen } from './components/HomeScreen';
 import { InAppGalleryHandle, InAppGalleryModal } from './components/InAppGalleryModal';
 import { LogoTab } from './components/LogoTab';
 import { buildBlurredBackdropDataUrl, PhotoBackdrop } from './components/PhotoBackdrop';
+import { PhotoEditorHandle, PhotoEditorScreen } from './components/PhotoEditorScreen';
 import { PreviewCanvas } from './components/PreviewCanvas';
 import { SettingsSheet } from './components/SettingsSheet';
 import {
@@ -34,6 +35,8 @@ import {
 } from './utils/logoTools';
 import { parseMotionPhoto } from './utils/motionPhoto';
 import {
+  EditedPhotoHandoff,
+  GalleryItem,
   getNativeDeviceName,
   openNativePhotoEditor,
   saveExportToNativeGallery,
@@ -62,6 +65,14 @@ import {
 } from './utils/videoProcessor';
 
 type EditorTab = 'estilos' | 'datos' | 'logo';
+
+interface WebEditorMedia {
+  canvas: HTMLCanvasElement;
+  fileName: string;
+  backdropUrl: string | null;
+  originalExifSegment: Uint8Array | null;
+  originalExifData: Partial<WatermarkData>;
+}
 
 const INITIAL_STYLE: WatermarkStyleConfig = {
   styleId: 'liquid_glass',
@@ -159,11 +170,14 @@ export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadThemePreference());
   const [language, setLanguage] = useState<LanguageSetting>(() => loadLanguagePreference());
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [editorComingSoonOpen, setEditorComingSoonOpen] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryMode, setGalleryMode] = useState<MediaKind>('photo');
+  const [galleryTarget, setGalleryTarget] = useState<'watermark' | 'editor'>('watermark');
+  const [webEditorMedia, setWebEditorMedia] = useState<WebEditorMedia | null>(null);
   const galleryRef = useRef<InAppGalleryHandle>(null);
+  const webEditorRef = useRef<PhotoEditorHandle>(null);
+  const webEditorInputRef = useRef<HTMLInputElement>(null);
   const fallbackWebPickerRef = useRef<((mode: MediaKind) => void) | null>(null);
 
   const { code: langCode, dir: textDir, t } = resolveLanguage(language);
@@ -319,11 +333,8 @@ export default function App() {
     }
   }, []);
 
-  const handleOpenPhotoEditor = useCallback(async () => {
-    try {
-      const handoff = await openNativePhotoEditor();
-      if (!handoff) return;
-
+  const loadEditedHandoffIntoWatermark = useCallback(
+    async (handoff: EditedPhotoHandoff) => {
       const { file, exif } = handoff;
       const parseRational = (raw?: string): number | null => {
         if (!raw) return null;
@@ -356,15 +367,141 @@ export default function App() {
       setIsLoadingFile(true);
       setLoadError(null);
 
-      const coverCanvas = await decodeImageWithOrientation(file, 1);
-      const extracted = extractPaletteFromCanvas(coverCanvas);
-      setPalette(extracted);
-      setBackdropUrl(buildBlurredBackdropDataUrl(coverCanvas));
+      try {
+        const coverCanvas = await decodeImageWithOrientation(file, 1);
+        const extracted = extractPaletteFromCanvas(coverCanvas);
+        setPalette(extracted);
+        setBackdropUrl(buildBlurredBackdropDataUrl(coverCanvas));
 
-      const exifMarketingName = resolveMarketingDeviceName(
-        mappedExif.make,
-        mappedExif.model
+        const exifMarketingName = resolveMarketingDeviceName(
+          mappedExif.make,
+          mappedExif.model
+        );
+        const resolvedDeviceName =
+          savedDeviceNameRef.current !== null
+            ? savedDeviceNameRef.current
+            : exifMarketingName || nativeDeviceNameRef.current || 'Mi Dispositivo';
+
+        const baseData: WatermarkData = {
+          ...makeDefaultData(),
+          ...Object.fromEntries(
+            Object.entries(mappedExif).filter(([, v]) => v !== undefined)
+          ),
+          model: resolvedDeviceName,
+          make: '',
+          showGps: false,
+        };
+
+        const loaded: LoadedMedia = {
+          kind: 'photo',
+          fileName: file.name,
+          fileSize: file.size,
+          mimeType: 'image/png',
+          width: coverCanvas.width,
+          height: coverCanvas.height,
+          coverCanvas,
+          originalExifSegment: null,
+          originalExifData: mappedExif,
+          videoBlob: null,
+          videoUrl: null,
+          durationSec: 0,
+          fpsEstimate: 30,
+          hasAudio: false,
+          presentationTimestampUs: 0,
+          trimStartSec: 0,
+          trimEndSec: 0,
+          coverTimeSec: 0,
+          keepAudio: false,
+        };
+
+        cleanupMediaUrls(media);
+        setWebEditorMedia(null);
+        setMedia(loaded);
+        setExportMode('photo_png');
+        setExportQuality('original');
+        setData(baseData);
+        setActiveTab('estilos');
+        setToastMsg('Foto editada lista para añadir marca');
+      } catch (err) {
+        setLoadError(
+          err instanceof Error ? err.message : 'No se pudo cargar la foto editada.'
+        );
+      } finally {
+        setIsLoadingFile(false);
+      }
+    },
+    [cleanupMediaUrls, media]
+  );
+
+  const openWebEditorFromFile = useCallback(async (file: File) => {
+    setIsLoadingFile(true);
+    setLoadError(null);
+    try {
+      const buf = await file.arrayBuffer();
+      const isJpeg =
+        file.type === 'image/jpeg' ||
+        /\.jpe?g$/i.test(file.name) ||
+        (new Uint8Array(buf)[0] === 0xff && new Uint8Array(buf)[1] === 0xd8);
+
+      const exifRes = isJpeg
+        ? parseJpegExif(buf)
+        : { data: {}, orientation: 1, rawExifSegment: null };
+
+      const canvas = await decodeImageWithOrientation(file, exifRes.orientation);
+      const extracted = extractPaletteFromCanvas(canvas);
+      const blurUrl = buildBlurredBackdropDataUrl(canvas);
+      setPalette(extracted);
+      setWebEditorMedia({
+        canvas,
+        fileName: file.name,
+        backdropUrl: blurUrl,
+        originalExifSegment: exifRes.rawExifSegment,
+        originalExifData: exifRes.data,
+      });
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : 'No se pudo abrir la foto en el editor.'
       );
+    } finally {
+      setIsLoadingFile(false);
+    }
+  }, []);
+
+  const handleOpenPhotoEditor = useCallback(() => {
+    setLoadError(null);
+    if (Capacitor.isNativePlatform()) {
+      setGalleryMode('photo');
+      setGalleryTarget('editor');
+      setGalleryOpen(true);
+      return;
+    }
+    webEditorInputRef.current?.click();
+  }, []);
+
+  const handleSelectNativeItemForEditor = useCallback(
+    async (item: GalleryItem) => {
+      try {
+        const handoff = await openNativePhotoEditor(item.id, item.name);
+        if (!handoff) return;
+        await loadEditedHandoffIntoWatermark(handoff);
+      } catch (err) {
+        setLoadError(
+          err instanceof Error ? err.message : 'No se pudo abrir el editor de fotos.'
+        );
+      }
+    },
+    [loadEditedHandoffIntoWatermark]
+  );
+
+  const handleSendWebEditorToWatermark = useCallback(
+    (editedCanvas: HTMLCanvasElement, fileName: string) => {
+      const origin = webEditorMedia;
+      const extracted = extractPaletteFromCanvas(editedCanvas);
+      setPalette(extracted);
+      setBackdropUrl(buildBlurredBackdropDataUrl(editedCanvas));
+
+      const exifData = origin?.originalExifData ?? {};
+      const exifMarketingName = resolveMarketingDeviceName(exifData.make, exifData.model);
       const resolvedDeviceName =
         savedDeviceNameRef.current !== null
           ? savedDeviceNameRef.current
@@ -372,9 +509,7 @@ export default function App() {
 
       const baseData: WatermarkData = {
         ...makeDefaultData(),
-        ...Object.fromEntries(
-          Object.entries(mappedExif).filter(([, v]) => v !== undefined)
-        ),
+        ...exifData,
         model: resolvedDeviceName,
         make: '',
         showGps: false,
@@ -382,14 +517,14 @@ export default function App() {
 
       const loaded: LoadedMedia = {
         kind: 'photo',
-        fileName: file.name,
-        fileSize: file.size,
+        fileName,
+        fileSize: 0,
         mimeType: 'image/png',
-        width: coverCanvas.width,
-        height: coverCanvas.height,
-        coverCanvas,
-        originalExifSegment: null,
-        originalExifData: mappedExif,
+        width: editedCanvas.width,
+        height: editedCanvas.height,
+        coverCanvas: editedCanvas,
+        originalExifSegment: origin?.originalExifSegment ?? null,
+        originalExifData: exifData,
         videoBlob: null,
         videoUrl: null,
         durationSec: 0,
@@ -403,20 +538,16 @@ export default function App() {
       };
 
       cleanupMediaUrls(media);
+      setWebEditorMedia(null);
       setMedia(loaded);
       setExportMode('photo_png');
       setExportQuality('original');
       setData(baseData);
       setActiveTab('estilos');
       setToastMsg('Foto editada lista para añadir marca');
-    } catch (err) {
-      setLoadError(
-        err instanceof Error ? err.message : 'No se pudo abrir el editor de fotos.'
-      );
-    } finally {
-      setIsLoadingFile(false);
-    }
-  }, [cleanupMediaUrls, media]);
+    },
+    [cleanupMediaUrls, media, webEditorMedia]
+  );
 
   const handleCloseEditor = useCallback(() => {
     triggerHaptic(8);
@@ -448,12 +579,10 @@ export default function App() {
       setSettingsOpen(false);
       return true;
     }
-    if (editorComingSoonOpen) {
-      triggerHaptic(6);
-      setEditorComingSoonOpen(false);
+    if (galleryOpen && galleryRef.current?.handleBack()) {
       return true;
     }
-    if (galleryOpen && galleryRef.current?.handleBack()) {
+    if (webEditorMedia && webEditorRef.current?.handleBack()) {
       return true;
     }
     if (media) {
@@ -999,31 +1128,82 @@ export default function App() {
   if (!media) {
     return (
       <>
-        <HomeScreen
-          t={t}
-          onOpenSettings={handleOpenSettings}
-          onSelectFile={handleSelectFile}
-          onOpenGallery={(mode) => {
-            setGalleryMode(mode);
-            setGalleryOpen(true);
+        <input
+          ref={webEditorInputRef}
+          type="file"
+          accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) {
+              triggerHaptic(10);
+              void openWebEditorFromFile(file);
+            }
           }}
-          onOpenPhotoEditor={handleOpenPhotoEditor}
-          onRegisterFallbackPicker={(fn) => {
-            fallbackWebPickerRef.current = fn;
-          }}
-          isLoadingFile={isLoadingFile}
-          errorMsg={loadError}
-          editorComingSoonOpen={editorComingSoonOpen}
-          onSetEditorComingSoon={setEditorComingSoonOpen}
         />
+        {webEditorMedia ? (
+          <PhotoEditorScreen
+            ref={webEditorRef}
+            sourceCanvas={webEditorMedia.canvas}
+            fileName={webEditorMedia.fileName}
+            backdropUrl={webEditorMedia.backdropUrl}
+            onClose={() => {
+              setWebEditorMedia(null);
+              setPalette(DEFAULT_PALETTE);
+            }}
+            onPickAnotherPhoto={() => {
+              if (Capacitor.isNativePlatform()) {
+                setGalleryMode('photo');
+                setGalleryTarget('editor');
+                setGalleryOpen(true);
+              } else {
+                webEditorInputRef.current?.click();
+              }
+            }}
+            onSendToWatermark={handleSendWebEditorToWatermark}
+          />
+        ) : (
+          <HomeScreen
+            t={t}
+            onOpenSettings={handleOpenSettings}
+            onSelectFile={handleSelectFile}
+            onOpenGallery={(mode) => {
+              setGalleryTarget('watermark');
+              setGalleryMode(mode);
+              setGalleryOpen(true);
+            }}
+            onOpenPhotoEditor={handleOpenPhotoEditor}
+            onRegisterFallbackPicker={(fn) => {
+              fallbackWebPickerRef.current = fn;
+            }}
+            isLoadingFile={isLoadingFile}
+            errorMsg={loadError}
+          />
+        )}
         <InAppGalleryModal
           ref={galleryRef}
           open={galleryOpen}
           mode={galleryMode}
           langCode={langCode}
           onClose={() => setGalleryOpen(false)}
-          onSelectFile={handleSelectFile}
-          onFallbackWebPicker={(mode) => fallbackWebPickerRef.current?.(mode)}
+          onSelectFile={(file, mode) => {
+            if (galleryTarget === 'editor') {
+              void openWebEditorFromFile(file);
+            } else {
+              void handleSelectFile(file, mode);
+            }
+          }}
+          onSelectNativeItem={
+            galleryTarget === 'editor' ? handleSelectNativeItemForEditor : undefined
+          }
+          onFallbackWebPicker={(mode) => {
+            if (galleryTarget === 'editor') {
+              webEditorInputRef.current?.click();
+            } else {
+              fallbackWebPickerRef.current?.(mode);
+            }
+          }}
         />
         <SettingsSheet
           open={settingsOpen}

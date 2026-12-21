@@ -35,6 +35,7 @@ interface InAppGalleryModalProps {
   langCode: string;
   onClose: () => void;
   onSelectFile: (file: File, mode: MediaKind) => void;
+  onSelectNativeItem?: (item: GalleryItem) => void;
   onFallbackWebPicker: (mode: MediaKind) => void;
 }
 
@@ -138,7 +139,7 @@ function formatDuration(ms: number): string {
 }
 
 export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalleryModalProps>(
-  ({ open, mode, langCode, onClose, onSelectFile, onFallbackWebPicker }, ref) => {
+  ({ open, mode, langCode, onClose, onSelectFile, onSelectNativeItem, onFallbackWebPicker }, ref) => {
     const copy = COPY[langCode] || COPY.es;
     const isNative = Capacitor.isNativePlatform();
 
@@ -309,6 +310,11 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
       async (item: GalleryItem) => {
         if (isOpeningId || isLaunchingExternal) return;
         triggerHaptic(10);
+        if (onSelectNativeItem) {
+          onClose();
+          onSelectNativeItem(item);
+          return;
+        }
         setIsOpeningId(item.id);
         setErrorMsg(null);
         try {
@@ -323,7 +329,7 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
           setIsOpeningId(null);
         }
       },
-      [isOpeningId, isLaunchingExternal, mode, onClose, onSelectFile]
+      [isOpeningId, isLaunchingExternal, mode, onClose, onSelectFile, onSelectNativeItem]
     );
 
     const handleLaunchExternal = useCallback(

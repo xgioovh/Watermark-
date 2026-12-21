@@ -104,6 +104,21 @@ public class GalleryPickerPlugin extends Plugin {
     @PluginMethod
     public void openPhotoEditor(PluginCall call) {
         Intent intent = new Intent(getContext(), PhotoEditorActivity.class);
+        String mediaId = call.getString("mediaId", "");
+        String fileName = call.getString("name", "");
+        if (mediaId != null && !mediaId.isEmpty()) {
+            try {
+                long id = Long.parseLong(mediaId);
+                Uri itemUri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id);
+                intent.putExtra(PhotoEditorActivity.EXTRA_INITIAL_URI, itemUri.toString());
+                if (fileName != null && !fileName.isEmpty()) {
+                    intent.putExtra(PhotoEditorActivity.EXTRA_INITIAL_NAME, fileName);
+                }
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) {
+                // Fall back to picker inside PhotoEditorActivity
+            }
+        }
         try {
             startActivityForResult(call, intent, "onPhotoEditorResult");
         } catch (Exception e) {

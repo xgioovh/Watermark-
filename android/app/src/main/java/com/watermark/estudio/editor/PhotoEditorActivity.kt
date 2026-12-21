@@ -54,9 +54,11 @@ class PhotoEditorActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_SEND_TO_WATERMARK = "send_to_watermark"
+        const val EXTRA_INITIAL_URI = "initial_uri"
+        const val EXTRA_INITIAL_NAME = "initial_name"
     }
 
-    private enum class AutoSubPanel { NONE, ENHANCE, DYNAMIC, SKY }
+    private enum class AutoSubPanel { NONE, SKY }
 
     private lateinit var theme: GlassTheme
     private lateinit var rootFrame: FrameLayout
@@ -166,8 +168,13 @@ class PhotoEditorActivity : AppCompatActivity() {
             }
         })
 
-        // Launch native system photo selector immediately (no preloaded sample photo)
-        launchPhotoPicker()
+        // Load photo chosen inside the built-in Liquid Glass gallery directly (zero extra picker popup)
+        val initialUriStr = intent?.getStringExtra(EXTRA_INITIAL_URI)
+        if (!initialUriStr.isNullOrBlank()) {
+            loadPhotoFromUri(Uri.parse(initialUriStr))
+        } else {
+            launchPhotoPicker()
+        }
     }
 
     override fun onDestroy() {
@@ -217,7 +224,8 @@ class PhotoEditorActivity : AppCompatActivity() {
             try {
                 val result = withContext(Dispatchers.Default) {
                     val resolver = contentResolver
-                    val name = queryFileName(uri) ?: "foto.jpg"
+                    val hintName = intent?.getStringExtra(EXTRA_INITIAL_NAME)
+                    val name = hintName?.takeIf { it.isNotBlank() } ?: queryFileName(uri) ?: "foto.jpg"
                     val exif = ExifSnapshot.readFromUri(resolver, uri)
                     val basePreview = PhotoProcessingEngine.decodeUprightBitmap(
                         resolver = resolver,
@@ -628,7 +636,7 @@ class PhotoEditorActivity : AppCompatActivity() {
         val snapshot = editorState
         renderJob?.cancel()
         renderJob = lifecycleScope.launch {
-            if (!immediate) delay(28L)
+            if (!immediate) delay(16L)
             try {
                 val out = withContext(Dispatchers.Default) {
                     PhotoProcessingEngine.applyPipeline(
@@ -665,26 +673,6 @@ class PhotoEditorActivity : AppCompatActivity() {
         val content: View = when (activeTab) {
             EditorTab.AUTO -> when (autoSubPanel) {
                 AutoSubPanel.NONE -> buildAutoCardsPanel()
-                AutoSubPanel.ENHANCE -> buildRulerSubPanel(
-                    title = "Mejorar",
-                    initialValue = editorState.auto.enhanceAmount,
-                    onChange = { v ->
-                        editorState = editorState.copy(
-                            auto = editorState.auto.copy(enhanceEnabled = v > 0, enhanceAmount = v)
-                        )
-                        schedulePreviewRender()
-                    }
-                )
-                AutoSubPanel.DYNAMIC -> buildRulerSubPanel(
-                    title = "Dinámico",
-                    initialValue = editorState.auto.dynamicAmount,
-                    onChange = { v ->
-                        editorState = editorState.copy(
-                            auto = editorState.auto.copy(dynamicEnabled = v > 0, dynamicAmount = v)
-                        )
-                        schedulePreviewRender()
-                    }
-                )
                 AutoSubPanel.SKY -> buildSkyPanel()
             }
             EditorTab.FILTERS -> buildFiltersPanel()
@@ -734,27 +722,33 @@ class PhotoEditorActivity : AppCompatActivity() {
                     it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     when (key) {
                         "enhance" -> {
-                            if (!editorState.auto.enhanceEnabled) {
-                                editorState = editorState.copy(
-                                    auto = editorState.auto.copy(enhanceEnabled = true, enhanceAmount = 50)
-                                )
-                                schedulePreviewRender(immediate = true)
-                            }
-                            autoSubPanel = AutoSubPanel.ENHANCE
+                            val nextOn = !editorState.auto.enhanceEnabled
+                            editorState = editorState.copy(
+                                auto = editorState.auto.copy(enhanceEnabled = nextOn, enhanceAmount = 100)
+                            )
+                            schedulePreviewRender(immediate = true)
+                            Toast.makeText(
+                                this@PhotoEditorActivity,
+                                if (nextOn) "Mejorar automático activado" else "Mejorar desactivado",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                         "dynamic" -> {
-                            if (!editorState.auto.dynamicEnabled) {
-                                editorState = editorState.copy(
-                                    auto = editorState.auto.copy(dynamicEnabled = true, dynamicAmount = 50)
-                                )
-                                schedulePreviewRender(immediate = true)
-                            }
-                            autoSubPanel = AutoSubPanel.DYNAMIC
+                            val nextOn = !editorState.auto.dynamicEnabled
+                            editorState = editorState.copy(
+                                auto = editorState.auto.copy(dynamicEnabled = nextOn, dynamicAmount = 100)
+                            )
+                            schedulePreviewRender(immediate = true)
+                            Toast.makeText(
+                                this@PhotoEditorActivity,
+                                if (nextOn) "Dinámico automático activado" else "Dinámico desactivado",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                         "sky" -> {
                             if (!editorState.sky.enabled) {
                                 editorState = editorState.copy(
-                                    sky = editorState.sky.copy(enabled = true, intensity = 50)
+                                    sky = editorState.sky.copy(enabled = true, intensity = 58)
                                 )
                                 schedulePreviewRender(immediate = true)
                             }
@@ -779,6 +773,27 @@ class PhotoEditorActivity : AppCompatActivity() {
                     dp(98f)
                 )
             )
+            if (active && (key == "enhance" || key == "dynamic")) {
+                val badge = TextView(this).apply {
+                    text = "Auto"
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
+                    typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    setPadding(dp(6f), dp(2f), dp(6f), dp(2f))
+                    background = theme.primaryButtonDrawable(this@PhotoEditorActivity)
+                }
+                imgHolder.addView(
+                    badge,
+                    FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        Gravity.TOP or Gravity.END
+                    ).apply {
+                        topMargin = dp(6f)
+                        marginEnd = dp(6f)
+                    }
+                )
+            }
             card.addView(
                 imgHolder,
                 LinearLayout.LayoutParams(
@@ -808,49 +823,6 @@ class PhotoEditorActivity : AppCompatActivity() {
         col.addView(
             row,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        )
-        return col
-    }
-
-    private fun buildRulerSubPanel(
-        title: String,
-        initialValue: Int,
-        onChange: (Int) -> Unit
-    ): View {
-        val col = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(6f), dp(4f), dp(6f), dp(4f))
-        }
-
-        val label = TextView(this).apply {
-            text = title
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setTextColor(theme.fg)
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(12f))
-        }
-        col.addView(label)
-
-        val ruler = RulerSliderView(this, theme).apply {
-            value = initialValue
-            onValueChanged = { v -> onChange(v) }
-        }
-        col.addView(
-            ruler,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(58f)).apply {
-                bottomMargin = dp(18f)
-            }
-        )
-
-        val doneBtn = makeDoneButton {
-            autoSubPanel = AutoSubPanel.NONE
-            rebuildActivePanel()
-        }
-        col.addView(
-            doneBtn,
-            LinearLayout.LayoutParams(dp(132f), dp(42f))
         )
         return col
     }
@@ -1607,12 +1579,12 @@ class PhotoEditorActivity : AppCompatActivity() {
                 val out = HashMap<String, Bitmap>()
                 out["enhance"] = PhotoProcessingEngine.applyPipeline(
                     this@PhotoEditorActivity, base,
-                    EditorState(auto = AutoState(enhanceEnabled = true, enhanceAmount = 60)),
+                    EditorState(auto = AutoState(enhanceEnabled = true, enhanceAmount = 100)),
                     applyCropStage = false
                 )
                 out["dynamic"] = PhotoProcessingEngine.applyPipeline(
                     this@PhotoEditorActivity, base,
-                    EditorState(auto = AutoState(dynamicEnabled = true, dynamicAmount = 60)),
+                    EditorState(auto = AutoState(dynamicEnabled = true, dynamicAmount = 100)),
                     applyCropStage = false
                 )
                 out["sky"] = PhotoProcessingEngine.applyPipeline(
@@ -1635,6 +1607,7 @@ class PhotoEditorActivity : AppCompatActivity() {
         val base = thumbBaseBitmap ?: return
         thumbJob?.cancel()
         thumbJob = lifecycleScope.launch {
+            delay(100L)
             val map = withContext(Dispatchers.Default) {
                 val out = HashMap<String, Bitmap>()
                 for (preset in FilterPreset.entries) {

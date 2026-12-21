@@ -14,8 +14,6 @@ interface HomeScreenProps {
   onRegisterFallbackPicker?: (fn: (mode: MediaKind) => void) => void;
   isLoadingFile: boolean;
   errorMsg: string | null;
-  editorComingSoonOpen: boolean;
-  onSetEditorComingSoon: (open: boolean) => void;
 }
 
 const SILHOUETTE_SEQUENCE: { id: WatermarkStyleId; labelKey: keyof UIStrings }[] = [
@@ -38,8 +36,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
   onRegisterFallbackPicker,
   isLoadingFile,
   errorMsg,
-  editorComingSoonOpen,
-  onSetEditorComingSoon,
 }) => {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
@@ -199,15 +195,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
 
           <button
             type="button"
+            disabled={busy}
             onClick={() => {
+              if (busy) return;
               triggerHaptic(6);
-              if (Capacitor.isNativePlatform()) {
-                onOpenPhotoEditor();
-              } else {
-                onSetEditorComingSoon(true);
-              }
+              onOpenPhotoEditor();
             }}
-            className="min-h-[54px] rounded-[24px] ios-glass-pill hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 px-6 text-[var(--wm-fg)] cursor-pointer"
+            className="min-h-[54px] rounded-[24px] ios-glass-pill hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 px-6 text-[var(--wm-fg)] cursor-pointer disabled:opacity-60"
           >
             <SlidersHorizontal className="w-[18px] h-[18px] stroke-[1.75] text-[var(--wm-fg-muted)]" />
             <span className="text-[14.5px] font-medium tracking-tight">{t.photoEditor}</span>
@@ -226,49 +220,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
           </button>
         </div>
       </main>
-
-      {editorComingSoonOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/18 dark:bg-black/38 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="photo-editor-coming-soon-title"
-          onClick={() => onSetEditorComingSoon(false)}
-        >
-          <div
-            className="w-full max-w-[320px] rounded-[32px] ios-glass-strong p-6 flex flex-col items-center text-center gap-3 wm-sheet-enter"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-12 h-12 rounded-2xl ios-glass-pill flex items-center justify-center text-[var(--wm-accent)]">
-              <SlidersHorizontal className="w-5 h-5 stroke-[1.8]" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <h2
-                id="photo-editor-coming-soon-title"
-                className="text-[16px] font-semibold tracking-tight text-[var(--wm-fg)]"
-              >
-                {t.photoEditor}
-              </h2>
-              <p className="text-[20px] font-bold tracking-tight text-[var(--wm-fg)]">
-                {t.comingSoon}
-              </p>
-              <p className="text-xs text-[var(--wm-fg-muted)] leading-relaxed mt-0.5">
-                {t.comingSoonDesc}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(6);
-                onSetEditorComingSoon(false);
-              }}
-              className="mt-2 w-full min-h-[44px] rounded-full ios-glass-btn-primary text-sm font-semibold active:scale-[0.98] transition-transform cursor-pointer"
-            >
-              {t.close}
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 });

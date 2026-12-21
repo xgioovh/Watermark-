@@ -278,14 +278,23 @@ object PhotoProcessingEngine {
     // 1. AUTOMÁTICO — Mejorar & Dinámico
     // =========================================================================
 
+    // Precomputed power LUTs eliminate millions of Math.pow calls per frame
+    private val SH_MASK_LUT = FloatArray(256) { i ->
+        (1f - ((i / 255f) / 0.56f)).coerceIn(0f, 1f).pow(1.4f)
+    }
+    private val HI_MASK_LUT = FloatArray(256) { i ->
+        (((i / 255f) - 0.50f) / 0.50f).coerceIn(0f, 1f).pow(1.3f)
+    }
+
     private fun applyAutoEnhance(pixels: IntArray, amount: Float) {
-        val mix = amount.coerceIn(0f, 1f)
-        if (mix <= 0.001f) return
+        val userScale = amount.coerceIn(0f, 1f)
+        if (userScale <= 0.001f) return
 
         val hist = IntArray(256)
         var sumR = 0.0
         var sumG = 0.0
         var sumB = 0.0
+        var sumSat = 0.0
         val step = max(1, pixels.size / 60000)
         var samples = 0
 
@@ -300,31 +309,21 @@ object PhotoProcessingEngine {
             sumR += r
             sumG += g
             sumB += b
+            val mx = max(r, max(g, b))
+            val mn = min(r, min(g, b))
+            sumSat += (mx - mn) / 255.0
             samples++
             i += step
         }
         if (samples == 0) return
 
-        // Clamped Gray World white balance (damped automatically for warm sunset/golden light)
         val avgR = sumR / samples
         val avgG = sumG / samples
         val avgB = sumB / samples
         val avgAll = (avgR + avgG + avgB) / 3.0
-        val warmthRatio = if (avgB > 1.0) (avgR / avgB) else 1.0
-        val sunsetGuard = if (warmthRatio > 1.18) {
-            (1.0 - ((warmthRatio - 1.18) / 0.55).coerceIn(0.0, 0.72)).toFloat()
-        } else 1f
+        val avgSat = (sumSat / samples).toFloat()
 
-        val wbStrength = 0.42f * mix * sunsetGuard
-        val rawGainR = if (avgR > 10.0) (avgAll / avgR).toFloat().coerceIn(0.90f, 1.10f) else 1f
-        val rawGainG = if (avgG > 10.0) (avgAll / avgG).toFloat().coerceIn(0.93f, 1.07f) else 1f
-        val rawGainB = if (avgB > 10.0) (avgAll / avgB).toFloat().coerceIn(0.90f, 1.10f) else 1f
-
-        val gainR = 1f + (rawGainR - 1f) * wbStrength
-        val gainG = 1f + (rawGainG - 1f) * wbStrength
-        val gainB = 1f + (rawGainB - 1f) * wbStrength
-
-        // Histogram 1% / 99% gentle contrast stretch
+        // Histogram 1% / 99% to adapt automatically to each photo
         val lowTarget = (samples * 0.01f).toInt()
         val highTarget = (samples * 0.99f).toInt()
         var acc = 0
@@ -346,28 +345,76 @@ object PhotoProcessingEngine {
             }
         }
 
-        val effLow = (p1 * 0.55f * mix).coerceAtMost(36f)
-        val effHigh = 255f - ((255 - p99) * 0.55f * mix).coerceAtMost(36f)
-        val span = max(140f, effHigh - effLow)
+        val rangeDeficit = ((235f - (p99 - p1)) / 120f).coerceIn(0f, 1f)
+        val expDeficit = (abs(126f - avgAll.toFloat()) / 90f).coerceIn(0f, 1f)
+        val castDiff = max(abs(avgR - avgAll), max(abs(avgG - avgAll), abs(avgB - avgAll))).toFloat() / 255f
+        val autoMix = ((0.46f + 0.34f * max(rangeDeficit, expDeficit) + 0.20f * (castDiff * 4f).coerceIn(0f, 1f)) * userScale).coerceIn(0f, 1f)
 
-        // Subtle exposure nudge toward balanced midtone luminance
-        val midNudge = ((122f - avgAll.toFloat()) / 255f).coerceIn(-0.08f, 0.14f) * mix
+        // Clamped Gray World white balance (damped automatically for warm sunset/golden light)
+        val warmthRatio = if (avgB > 1.0) (avgR / avgB) else 1.0
+        val sunsetGuard = if (warmthRatio > 1.18) {
+            (1.0 - ((warmthRatio - 1.18) / 0.55).coerceIn(0.0, 0.72)).toFloat()
+        } else 1f
+
+        val wbStrength = 0.46f * autoMix * sunsetGuard
+        val rawGainR = if (avgR > 10.0) (avgAll / avgR).toFloat().coerceIn(0.90f, 1.10f) else 1f
+        val rawGainG = if (avgG > 10.0) (avgAll / avgG).toFloat().coerceIn(0.93f, 1.07f) else 1f
+        val rawGainB = if (avgB > 10.0) (avgAll / avgB).toFloat().coerceIn(0.90f, 1.10f) else 1f
+
+        val gainR = 1f + (rawGainR - 1f) * wbStrength
+        val gainG = 1f + (rawGainG - 1f) * wbStrength
+        val gainB = 1f + (rawGainB - 1f) * wbStrength
+
+        val effLow = (p1 * 0.62f * autoMix).coerceAtMost(38f)
+        val effHigh = 255f - ((255 - p99) * 0.62f * autoMix).coerceAtMost(38f)
+        val span = max(132f, effHigh - effLow)
+
+        // Adaptive midtone exposure nudge + gentle micro-contrast S-curve for flat photos
+        val midNudge = ((126f - avgAll.toFloat()) / 255f).coerceIn(-0.09f, 0.16f) * autoMix
+        val microContrast = 0.12f * rangeDeficit * autoMix
 
         val lutR = IntArray(256)
         val lutG = IntArray(256)
         val lutB = IntArray(256)
         for (v in 0..255) {
-            lutR[v] = mapAutoChannel(v, gainR, effLow, span, midNudge)
-            lutG[v] = mapAutoChannel(v, gainG, effLow, span, midNudge)
-            lutB[v] = mapAutoChannel(v, gainB, effLow, span, midNudge)
+            lutR[v] = mapAutoChannel(v, gainR, effLow, span, midNudge, microContrast)
+            lutG[v] = mapAutoChannel(v, gainG, effLow, span, midNudge, microContrast)
+            lutB[v] = mapAutoChannel(v, gainB, effLow, span, midNudge, microContrast)
+        }
+
+        val vibBoost = if (avgSat < 0.28f) {
+            ((0.28f - avgSat) / 0.20f).coerceIn(0f, 1f) * 0.22f * autoMix
+        } else {
+            0.04f * autoMix
+        }
+
+        if (vibBoost <= 0.005f) {
+            for (p in pixels.indices) {
+                val c = pixels[p]
+                val a = c and 0xFF000000.toInt()
+                val nr = lutR[(c ushr 16) and 0xFF]
+                val ng = lutG[(c ushr 8) and 0xFF]
+                val nb = lutB[c and 0xFF]
+                pixels[p] = a or (nr shl 16) or (ng shl 8) or nb
+            }
+            return
         }
 
         for (p in pixels.indices) {
             val c = pixels[p]
             val a = c and 0xFF000000.toInt()
-            val nr = lutR[(c ushr 16) and 0xFF]
-            val ng = lutG[(c ushr 8) and 0xFF]
-            val nb = lutB[c and 0xFF]
+            val r = lutR[(c ushr 16) and 0xFF]
+            val g = lutG[(c ushr 8) and 0xFF]
+            val b = lutB[c and 0xFF]
+            val l = 0.299f * r + 0.587f * g + 0.114f * b
+            val mx = max(r, max(g, b))
+            val mn = min(r, min(g, b))
+            val curSat = (mx - mn) / 255f
+            val skinGuard = if (r > g && g > b && r - b > 20) 0.45f else 1f
+            val mul = 1f + vibBoost * (1f - curSat) * skinGuard
+            val nr = (l + (r - l) * mul).roundToInt().coerceIn(0, 255)
+            val ng = (l + (g - l) * mul).roundToInt().coerceIn(0, 255)
+            val nb = (l + (b - l) * mul).roundToInt().coerceIn(0, 255)
             pixels[p] = a or (nr shl 16) or (ng shl 8) or nb
         }
     }
@@ -377,24 +424,48 @@ object PhotoProcessingEngine {
         gain: Float,
         effLow: Float,
         span: Float,
-        midNudge: Float
+        midNudge: Float,
+        microContrast: Float
     ): Int {
         var x = ((v * gain - effLow) / span).coerceIn(0f, 1f)
         if (abs(midNudge) > 0.001f) {
-            x = (x + midNudge * x * (1f - x) * 3.6f).coerceIn(0f, 1f)
+            x = (x + midNudge * x * (1f - x) * 3.8f).coerceIn(0f, 1f)
+        }
+        if (microContrast > 0.001f) {
+            x = ((x - 0.5f) * (1f + microContrast) + 0.5f).coerceIn(0f, 1f)
         }
         return (x * 255f).roundToInt().coerceIn(0, 255)
     }
 
     /**
-     * Soft local HDR that lifts dark shadows & recovers bright highlights with minimal halos.
+     * Adaptive local HDR that auto-calibrates shadow lift & highlight recovery per image.
      */
     private fun applyDynamicHdr(pixels: IntArray, w: Int, h: Int, amount: Float) {
-        val mix = amount.coerceIn(0f, 1f)
-        if (mix <= 0.001f) return
+        val userScale = amount.coerceIn(0f, 1f)
+        if (userScale <= 0.001f) return
+
+        // Analyze shadow & highlight distribution to auto-calibrate HDR strength
+        val step = max(1, pixels.size / 30000)
+        var darkCount = 0
+        var brightCount = 0
+        var total = 0
+        var idx = 0
+        while (idx < pixels.size) {
+            val c = pixels[idx]
+            val r = (c ushr 16) and 0xFF
+            val g = (c ushr 8) and 0xFF
+            val b = c and 0xFF
+            val l = 0.299f * r + 0.587f * g + 0.114f * b
+            if (l < 68f) darkCount++ else if (l > 192f) brightCount++
+            total++
+            idx += step
+        }
+        val darkFrac = if (total > 0) darkCount.toFloat() / total else 0.2f
+        val brightFrac = if (total > 0) brightCount.toFloat() / total else 0.2f
+        val autoMix = ((0.48f + 0.36f * (darkFrac * 2.2f).coerceIn(0f, 1f) + 0.28f * (brightFrac * 2.2f).coerceIn(0f, 1f)) * userScale).coerceIn(0f, 1f)
 
         // Downsampled luminance base map for fast halo-free local adaptation
-        val maxBaseDim = 220
+        val maxBaseDim = 180
         val scale = min(1f, maxBaseDim.toFloat() / max(w, h).toFloat())
         val bw = max(8, (w * scale).roundToInt())
         val bh = max(8, (h * scale).roundToInt())
@@ -419,8 +490,9 @@ object PhotoProcessingEngine {
         boxBlurFloat(base, bw, bh, radius)
         boxBlurFloat(base, bw, bh, radius)
 
-        val shadowLiftPower = 0.62f * mix
-        val highlightRecoverPower = 0.44f * mix
+        val shadowLiftPower = (0.50f + 0.34f * (darkFrac * 2.4f).coerceIn(0f, 1f)) * autoMix
+        val highlightRecoverPower = (0.36f + 0.26f * (brightFrac * 2.4f).coerceIn(0f, 1f)) * autoMix
+        val satScale = 0.14f * autoMix
 
         for (y in 0 until h) {
             val fy = (y.toFloat() / h) * (bh - 1)
@@ -440,34 +512,32 @@ object PhotoProcessingEngine {
                 val top = base[bRow0 + x0] * (1f - wx) + base[bRow0 + x1] * wx
                 val bot = base[bRow1 + x0] * (1f - wx) + base[bRow1 + x1] * wx
                 val localL = top * (1f - wy) + bot * wy
+                val li = (localL * 255f).toInt().coerceIn(0, 255)
 
                 val c = pixels[row + x]
                 val a = c and 0xFF000000.toInt()
-                val r = ((c ushr 16) and 0xFF) / 255f
-                val g = ((c ushr 8) and 0xFF) / 255f
-                val b = (c and 0xFF) / 255f
+                val r = ((c ushr 16) and 0xFF).toFloat()
+                val g = ((c ushr 8) and 0xFF).toFloat()
+                val b = (c and 0xFF).toFloat()
 
-                // Shadow lift strongest when local luminance is low
-                val shMask = (1f - (localL / 0.56f)).coerceIn(0f, 1f).pow(1.4f)
-                // Highlight compression strongest when local luminance is bright
-                val hiMask = ((localL - 0.50f) / 0.50f).coerceIn(0f, 1f).pow(1.3f)
+                val shMask = SH_MASK_LUT[li]
+                val hiMask = HI_MASK_LUT[li]
 
                 val gain = 1f + shMask * shadowLiftPower - hiMask * highlightRecoverPower
-                var nr = (r * gain).coerceIn(0f, 1f)
-                var ng = (g * gain).coerceIn(0f, 1f)
-                var nb = (b * gain).coerceIn(0f, 1f)
+                var nr = min(255f, r * gain)
+                var ng = min(255f, g * gain)
+                var nb = min(255f, b * gain)
 
-                // Slight natural contrast recovery in lifted shadows
                 val luma = 0.299f * nr + 0.587f * ng + 0.114f * nb
-                val satBoost = 1f + 0.10f * mix * (shMask * 0.5f + hiMask * 0.6f)
-                nr = (luma + (nr - luma) * satBoost).coerceIn(0f, 1f)
-                ng = (luma + (ng - luma) * satBoost).coerceIn(0f, 1f)
-                nb = (luma + (nb - luma) * satBoost).coerceIn(0f, 1f)
+                val satBoost = 1f + satScale * (shMask * 0.5f + hiMask * 0.6f)
+                nr = (luma + (nr - luma) * satBoost).coerceIn(0f, 255f)
+                ng = (luma + (ng - luma) * satBoost).coerceIn(0f, 255f)
+                nb = (luma + (nb - luma) * satBoost).coerceIn(0f, 255f)
 
                 pixels[row + x] = a or
-                    ((nr * 255f).roundToInt().coerceIn(0, 255) shl 16) or
-                    ((ng * 255f).roundToInt().coerceIn(0, 255) shl 8) or
-                    (nb * 255f).roundToInt().coerceIn(0, 255)
+                    (nr.roundToInt() shl 16) or
+                    (ng.roundToInt() shl 8) or
+                    nb.roundToInt()
             }
         }
     }

@@ -64,7 +64,7 @@ interface PhotoEditorResult {
 }
 
 interface GalleryPickerPluginInterface {
-  openPhotoEditor(): Promise<PhotoEditorResult>;
+  openPhotoEditor(options?: { mediaId?: string; name?: string }): Promise<PhotoEditorResult>;
   hasGooglePhotos(): Promise<{ installed: boolean }>;
   ensureMediaPermission(options: { mode: MediaKind }): Promise<{ status: MediaPermissionStatus }>;
   listMediaAlbums(options: { mode: MediaKind }): Promise<{ albums: GalleryAlbum[]; totalCount: number }>;
@@ -270,9 +270,14 @@ export async function getNativeDeviceName(): Promise<string | null> {
   }
 }
 
-export async function openNativePhotoEditor(): Promise<EditedPhotoHandoff | null> {
+export async function openNativePhotoEditor(
+  initialMediaId?: string,
+  initialName?: string
+): Promise<EditedPhotoHandoff | null> {
   if (!Capacitor.isNativePlatform()) return null;
-  const res = await GalleryPicker.openPhotoEditor();
+  const res = await GalleryPicker.openPhotoEditor(
+    initialMediaId ? { mediaId: initialMediaId, name: initialName } : undefined
+  );
   if (!res?.sendToWatermark || !res.path) return null;
   const file = await readPickedResultToFile(
     {
