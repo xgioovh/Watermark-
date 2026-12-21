@@ -637,6 +637,9 @@
       --tw-rotate-z: initial;
       --tw-skew-x: initial;
       --tw-skew-y: initial;
+      --tw-pan-x: initial;
+      --tw-pan-y: initial;
+      --tw-pinch-zoom: initial;
       --tw-divide-y-reverse: 0;
       --tw-border-style: solid;
       --tw-leading: initial;
@@ -1723,6 +1726,11 @@
     cursor: pointer;
   }
 
+  .touch-pan-y {
+    --tw-pan-y: pan-y;
+    touch-action: var(--tw-pan-x, ) var(--tw-pan-y, ) var(--tw-pinch-zoom, );
+  }
+
   .touch-none {
     touch-action: none;
   }
@@ -1861,12 +1869,16 @@
     overflow-x: clip;
   }
 
+  .overflow-x-hidden {
+    overflow-x: hidden;
+  }
+
   .overflow-y-auto {
     overflow-y: auto;
   }
 
-  .overscroll-contain {
-    overscroll-behavior: contain;
+  .overscroll-y-contain {
+    overscroll-behavior-y: contain;
   }
 
   .rounded {
@@ -2586,6 +2598,10 @@
 
   .py-4 {
     padding-block: calc(var(--spacing) * 4);
+  }
+
+  .py-5 {
+    padding-block: calc(var(--spacing) * 5);
   }
 
   .py-8 {
@@ -3662,7 +3678,6 @@
   color: var(--wm-fg);
   background-image: linear-gradient(145deg, rgba(var(--wm-orb-1), var(--wm-orb-alpha-1)) 0%, rgba(var(--wm-orb-2), var(--wm-orb-alpha-2)) 52%, rgba(var(--wm-orb-3), var(--wm-orb-alpha-3)) 100%), radial-gradient(120% 100% at 0% 0%, rgba(var(--wm-orb-1), var(--wm-orb-alpha-4)) 0%, transparent 100%), radial-gradient(120% 100% at 100% 100%, rgba(var(--wm-orb-3), var(--wm-orb-alpha-4)) 0%, transparent 100%);
   transition: background-color .48s cubic-bezier(.22, 1, .36, 1), color .26s;
-  position: relative;
 }
 
 .wm-backdrop-img {
@@ -3927,6 +3942,21 @@ input[type="range"].wm-slider::-moz-range-thumb {
 }
 
 @property --tw-skew-y {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-pan-x {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-pan-y {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-pinch-zoom {
   syntax: "*";
   inherits: false
 }

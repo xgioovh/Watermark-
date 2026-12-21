@@ -12149,10 +12149,10 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/filesystem/dist/esm/index.js
-var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-D3bVUjs6.js").then((m) => new m.FilesystemWeb()), []) });
+var Filesystem = registerPlugin("Filesystem", { web: () => __vitePreload(() => import("./web-SrDheXMm.js").then((m) => new m.FilesystemWeb()), []) });
 f();
 // node_modules/@capacitor/share/dist/esm/index.js
-var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-adwQToe8.js").then((m) => new m.ShareWeb()), []) });
+var Share = registerPlugin("Share", { web: () => __vitePreload(() => import("./web-BLLgyETv.js").then((m) => new m.ShareWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -14734,7 +14734,24 @@ async function readPickedResultToFile(res, mode) {
 	return new File([blob], res.name || "media", { type: res.mimeType || blob.type || fallbackMime });
 }
 var jsThumbCache = /* @__PURE__ */ new Map();
-var JS_THUMB_CACHE_MAX = 260;
+var JS_THUMB_CACHE_MAX = 240;
+var THUMB_MAX_CONCURRENT = 4;
+var thumbInFlight = 0;
+var thumbQueue = [];
+function runWithThumbLimit(fn) {
+	return new Promise((resolve, reject) => {
+		const start = () => {
+			thumbInFlight++;
+			fn().then(resolve, reject).finally(() => {
+				thumbInFlight--;
+				const next = thumbQueue.pop();
+				if (next) next();
+			});
+		};
+		if (thumbInFlight < THUMB_MAX_CONCURRENT) start();
+		else thumbQueue.push(start);
+	});
+}
 async function checkGooglePhotosInstalled() {
 	if (!Capacitor.isNativePlatform()) return false;
 	try {
@@ -14763,6 +14780,7 @@ async function listNativeMediaItems(mode, albumId, offset, limit = 90) {
 	if (!Capacitor.isNativePlatform()) return {
 		items: [],
 		total: 0,
+		nextOffset: 0,
 		hasMore: false
 	};
 	return GalleryPicker.listMediaItems({
@@ -14772,17 +14790,17 @@ async function listNativeMediaItems(mode, albumId, offset, limit = 90) {
 		limit
 	});
 }
-async function fetchNativeThumbnail(id, mode, size = 280) {
+async function fetchNativeThumbnail(id, mode, size = 220) {
 	if (!id || !Capacitor.isNativePlatform()) return null;
 	const key = `${mode === "video" ? "v" : "i"}_${id}_${size}`;
 	const hit = jsThumbCache.get(key);
 	if (hit) return hit;
 	try {
-		const res = await GalleryPicker.getMediaThumbnail({
+		const res = await runWithThumbLimit(() => GalleryPicker.getMediaThumbnail({
 			id,
 			mode,
 			size
-		});
+		}));
 		if (res?.dataUrl) {
 			if (jsThumbCache.size >= JS_THUMB_CACHE_MAX) {
 				const firstKey = jsThumbCache.keys().next().value;
@@ -14854,7 +14872,8 @@ var COPY = {
 		webTitle: "Galería del dispositivo",
 		webDesc: "Toca + para añadir fotos y aparecerán aquí mismo.",
 		chooseFile: "Elegir del dispositivo",
-		otherApp: "Otra app"
+		otherApp: "Otra app",
+		loadMore: "Cargar más"
 	},
 	en: {
 		photos: "Photos",
@@ -14875,7 +14894,8 @@ var COPY = {
 		webTitle: "Device gallery",
 		webDesc: "Tap + to add media and it will appear right here.",
 		chooseFile: "Choose from device",
-		otherApp: "Other app"
+		otherApp: "Other app",
+		loadMore: "Load more"
 	},
 	pt: {
 		photos: "Fotos",
@@ -14896,7 +14916,8 @@ var COPY = {
 		webTitle: "Galeria do aparelho",
 		webDesc: "Toque em + para adicionar arquivos aqui.",
 		chooseFile: "Escolher do aparelho",
-		otherApp: "Outro app"
+		otherApp: "Outro app",
+		loadMore: "Carregar mais"
 	}
 };
 function formatDuration(ms) {
@@ -14927,6 +14948,8 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 	const scrollRef = import_react.useRef(null);
 	const sentinelRef = import_react.useRef(null);
 	const loadSeqRef = import_react.useRef(0);
+	const nextOffsetRef = import_react.useRef(0);
+	const loadingMoreRef = import_react.useRef(false);
 	const activeAlbum = albums.find((a) => a.id === selectedAlbumId) || {
 		id: "all",
 		name: copy.all,
@@ -14965,25 +14988,47 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 	]);
 	const fetchPage = import_react.useCallback(async (albumId, offset, replace) => {
 		if (!isNative) return;
+		if (!replace && loadingMoreRef.current) return;
 		const seq = ++loadSeqRef.current;
+		loadingMoreRef.current = true;
 		setIsLoadingItems(true);
 		setErrorMsg(null);
 		try {
-			const res = await listNativeMediaItems(mode, albumId, offset, 90);
+			const res = await listNativeMediaItems(mode, albumId, offset, 60);
 			if (seq !== loadSeqRef.current) return;
 			setTotalItems(res.total);
 			setHasMore(res.hasMore);
-			setItems((prev) => replace ? res.items : [...prev, ...res.items]);
+			nextOffsetRef.current = typeof res.nextOffset === "number" ? res.nextOffset : offset + res.items.length;
+			setItems((prev) => {
+				if (replace) return res.items;
+				const seen = new Set(prev.map((p) => p.id));
+				const uniqueNew = res.items.filter((it) => !seen.has(it.id));
+				return uniqueNew.length > 0 ? [...prev, ...uniqueNew] : prev;
+			});
 		} catch {
 			if (seq !== loadSeqRef.current) return;
 			setErrorMsg(copy.noItems);
 		} finally {
-			if (seq === loadSeqRef.current) setIsLoadingItems(false);
+			if (seq === loadSeqRef.current) {
+				loadingMoreRef.current = false;
+				setIsLoadingItems(false);
+			}
 		}
 	}, [
 		isNative,
 		mode,
 		copy.noItems
+	]);
+	const loadNextPage = import_react.useCallback(() => {
+		if (!isNative || view !== "grid" || !hasMore || loadingMoreRef.current || isLoadingItems) return;
+		fetchPage(selectedAlbumId, nextOffsetRef.current, false);
+	}, [
+		isNative,
+		view,
+		hasMore,
+		isLoadingItems,
+		selectedAlbumId,
+		fetchPage
 	]);
 	const loadGallery = import_react.useCallback(async () => {
 		if (!isNative) {
@@ -15000,6 +15045,8 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 			if (status === "denied") {
 				setAlbums([]);
 				setItems([]);
+				nextOffsetRef.current = 0;
+				setHasMore(false);
 				setIsLoadingAlbums(false);
 				return;
 			}
@@ -15008,6 +15055,7 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 			setTotalItems(albumRes.totalCount);
 			setSelectedAlbumId("all");
 			setCameFromAlbums(false);
+			nextOffsetRef.current = 0;
 			await fetchPage("all", 0, true);
 		} catch {
 			setPermStatus("denied");
@@ -15028,6 +15076,8 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 		setErrorMsg(null);
 		setIsOpeningId(null);
 		setIsLaunchingExternal(false);
+		nextOffsetRef.current = 0;
+		loadingMoreRef.current = false;
 		loadGallery();
 	}, [
 		open,
@@ -15039,6 +15089,8 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 		setSelectedAlbumId(albumId);
 		setCameFromAlbums(fromAlbumsGrid);
 		setView("grid");
+		nextOffsetRef.current = 0;
+		loadingMoreRef.current = false;
 		if (scrollRef.current) scrollRef.current.scrollTop = 0;
 		fetchPage(albumId, 0, true);
 	}, [fetchPage]);
@@ -15046,12 +15098,12 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 		if (!open || !isNative || view !== "grid" || !hasMore || isLoadingItems) return;
 		const node = sentinelRef.current;
 		const root = scrollRef.current;
-		if (!node) return;
+		if (!node || !root) return;
 		const obs = new IntersectionObserver((entries) => {
-			if (entries.some((e) => e.isIntersecting) && !isLoadingItems && hasMore) fetchPage(selectedAlbumId, items.length, false);
+			if (entries.some((e) => e.isIntersecting)) loadNextPage();
 		}, {
 			root,
-			rootMargin: "320px"
+			rootMargin: "500px"
 		});
 		obs.observe(node);
 		return () => obs.disconnect();
@@ -15061,9 +15113,19 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 		view,
 		hasMore,
 		isLoadingItems,
-		selectedAlbumId,
 		items.length,
-		fetchPage
+		loadNextPage
+	]);
+	const handleContainerScroll = import_react.useCallback((e) => {
+		if (!isNative || view !== "grid" || !hasMore || isLoadingItems) return;
+		const el = e.currentTarget;
+		if (el.scrollTop + el.clientHeight >= el.scrollHeight - 600) loadNextPage();
+	}, [
+		isNative,
+		view,
+		hasMore,
+		isLoadingItems,
+		loadNextPage
 	]);
 	const handlePickItem = import_react.useCallback(async (item) => {
 		if (isOpeningId || isLaunchingExternal) return;
@@ -15130,13 +15192,13 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 	const matchingWebRecents = webRecentItems.filter((it) => mode === "video" ? it.mode === "video" : it.mode !== "video");
 	const headerTitle = view === "albums" ? copy.folders : selectedAlbumId === "all" ? titleOverride || (mode === "video" ? copy.videos : copy.photos) : activeAlbum.name;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: embedded ? "min-h-screen flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none relative" : "fixed inset-0 z-50 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none",
+		className: embedded ? "fixed inset-0 z-10 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none overflow-hidden" : "fixed inset-0 z-50 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none overflow-hidden",
 		role: embedded ? void 0 : "dialog",
 		"aria-modal": embedded ? void 0 : true,
 		"aria-label": headerTitle,
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
-				className: "sticky top-0 z-20 wm-header shrink-0",
+				className: "relative z-20 wm-header shrink-0",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "max-w-4xl mx-auto px-3.5 h-14 flex items-center justify-between gap-2",
 					children: [
@@ -15244,7 +15306,12 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				ref: scrollRef,
-				className: "flex-1 overflow-y-auto overscroll-contain max-w-4xl w-full mx-auto px-2.5 sm:px-4 pt-2 pb-24",
+				onScroll: handleContainerScroll,
+				style: {
+					WebkitOverflowScrolling: "touch",
+					touchAction: "pan-y"
+				},
+				className: "flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y max-w-4xl w-full mx-auto px-2.5 sm:px-4 pt-2 pb-28",
 				children: [
 					errorMsg && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "mx-1 mb-2.5 px-4 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/30 text-red-700 dark:text-red-200 text-xs text-center",
@@ -15360,13 +15427,14 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => handleSelectAlbum(alb.id, true),
+								style: { touchAction: "pan-y" },
 								className: "rounded-[22px] ios-glass p-2 flex flex-col gap-2 text-left active:scale-[0.97] transition-transform cursor-pointer",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "w-full aspect-square rounded-[16px] overflow-hidden bg-black/[0.04] dark:bg-white/[0.05] relative",
 									children: alb.coverId ? /* @__PURE__ */ import_jsx_runtime.jsx(LazyThumb, {
 										id: alb.coverId,
 										mode,
-										size: 320,
+										size: 280,
 										rootRef: scrollRef,
 										alt: label
 									}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -15400,12 +15468,13 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 								type: "button",
 								onClick: () => void handlePickItem(item),
 								disabled: Boolean(isOpeningId) || isLaunchingExternal,
+								style: { touchAction: "pan-y" },
 								className: "relative aspect-square rounded-[16px] overflow-hidden bg-black/[0.05] dark:bg-white/[0.06] border border-white/50 dark:border-white/10 active:scale-[0.95] transition-transform cursor-pointer",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx(LazyThumb, {
 										id: item.id,
 										mode,
-										size: 260,
+										size: 220,
 										rootRef: scrollRef,
 										alt: item.name
 									}),
@@ -15422,8 +15491,18 @@ var InAppGalleryModal = import_react.forwardRef(({ open, mode, langCode, titleOv
 						})
 					}), hasMore && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						ref: sentinelRef,
-						className: "h-14 flex items-center justify-center text-xs text-[var(--wm-fg-muted)]",
-						children: isLoadingItems && /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" })
+						className: "py-5 flex items-center justify-center text-xs text-[var(--wm-fg-muted)]",
+						children: isLoadingItems ? /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-5 h-5 rounded-full border-2 border-current border-t-transparent animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: loadNextPage,
+							className: "px-5 min-h-[38px] rounded-full ios-glass-pill text-xs font-semibold text-[var(--wm-fg)] cursor-pointer active:scale-95 transition-transform",
+							children: [
+								copy.loadMore,
+								" (",
+								Math.max(0, totalItems - items.length),
+								")"
+							]
+						})
 					})] }) })
 				]
 			}),

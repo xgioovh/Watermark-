@@ -265,7 +265,7 @@ public class GalleryPickerPlugin extends Plugin {
                     MediaStore.MediaColumns.DATE_MODIFIED
                 };
 
-                String sortOrder = MediaStore.MediaColumns.DATE_MODIFIED + " DESC";
+                String sortOrder = MediaStore.MediaColumns.DATE_MODIFIED + " DESC, " + MediaStore.MediaColumns._ID + " DESC";
                 Map<String, JSObject> albumMap = new LinkedHashMap<>();
                 Map<String, Integer> counts = new LinkedHashMap<>();
                 int totalCount = 0;
@@ -362,13 +362,18 @@ public class GalleryPickerPlugin extends Plugin {
                 String selection = null;
                 String[] selectionArgs = null;
                 if (albumId != null && !albumId.isEmpty() && !"all".equals(albumId)) {
-                    selection = MediaStore.MediaColumns.BUCKET_ID + " = ?";
-                    selectionArgs = new String[]{ albumId };
+                    if ("other".equals(albumId)) {
+                        selection = MediaStore.MediaColumns.BUCKET_ID + " IS NULL OR " + MediaStore.MediaColumns.BUCKET_ID + " = ''";
+                    } else {
+                        selection = MediaStore.MediaColumns.BUCKET_ID + " = ?";
+                        selectionArgs = new String[]{ albumId };
+                    }
                 }
 
-                String sortOrder = MediaStore.MediaColumns.DATE_MODIFIED + " DESC";
+                String sortOrder = MediaStore.MediaColumns.DATE_MODIFIED + " DESC, " + MediaStore.MediaColumns._ID + " DESC";
                 JSArray items = new JSArray();
                 int total = 0;
+                int consumed = 0;
                 boolean hasMore = false;
 
                 try (Cursor cursor = resolver.query(collection, projection, selection, selectionArgs, sortOrder)) {
@@ -386,6 +391,7 @@ public class GalleryPickerPlugin extends Plugin {
                         if (offset < total && cursor.moveToPosition(offset)) {
                             int fetched = 0;
                             do {
+                                consumed++;
                                 long itemId = idIdx >= 0 ? cursor.getLong(idIdx) : -1;
                                 if (itemId < 0) continue;
                                 String name = nameIdx >= 0 ? cursor.getString(nameIdx) : "";
@@ -410,7 +416,7 @@ public class GalleryPickerPlugin extends Plugin {
                                 fetched++;
                             } while (fetched < limit && cursor.moveToNext());
 
-                            hasMore = (offset + fetched) < total;
+                            hasMore = (offset + consumed) < total;
                         }
                     }
                 }
@@ -418,6 +424,7 @@ public class GalleryPickerPlugin extends Plugin {
                 JSObject res = new JSObject();
                 res.put("items", items);
                 res.put("total", total);
+                res.put("nextOffset", offset + consumed);
                 res.put("hasMore", hasMore);
                 resolveOnUi(call, res);
             } catch (Exception e) {
@@ -483,7 +490,7 @@ public class GalleryPickerPlugin extends Plugin {
                 }
 
                 ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                bmp.compress(Bitmap.CompressFormat.JPEG, 76, baos);
+                bmp.compress(Bitmap.CompressFormat.JPEG, 68, baos);
                 byte[] jpegBytes = baos.toByteArray();
                 String dataUrl = "data:image/jpeg;base64," + Base64.encodeToString(jpegBytes, Base64.NO_WRAP);
                 thumbCache.put(cacheKey, dataUrl);

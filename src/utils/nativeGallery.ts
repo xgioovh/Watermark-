@@ -73,7 +73,7 @@ interface GalleryPickerPluginInterface {
     albumId?: string;
     offset?: number;
     limit?: number;
-  }): Promise<{ items: GalleryItem[]; total: number; hasMore: boolean }>;
+  }): Promise<{ items: GalleryItem[]; total: number; nextOffset?: number; hasMore: boolean }>;
   getMediaThumbnail(options: {
     id: string;
     mode: MediaKind;
@@ -149,9 +149,32 @@ async function readPickedResultToFile(
   });
 }
 
-// Fast JS-side cache of thumbnails so folder switching and scrolling stay instant
+// Fast JS-side cache + concurrency limiter so scrolling never floods the Capacitor bridge
 const jsThumbCache = new Map<string, string>();
-const JS_THUMB_CACHE_MAX = 260;
+const JS_THUMB_CACHE_MAX = 240;
+const THUMB_MAX_CONCURRENT = 4;
+let thumbInFlight = 0;
+const thumbQueue: (() => void)[] = [];
+
+function runWithThumbLimit<T>(fn: () => Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const start = () => {
+      thumbInFlight++;
+      fn()
+        .then(resolve, reject)
+        .finally(() => {
+          thumbInFlight--;
+          const next = thumbQueue.pop(); // LIFO favors thumbnails currently on screen while scrolling
+          if (next) next();
+        });
+    };
+    if (thumbInFlight < THUMB_MAX_CONCURRENT) {
+      start();
+    } else {
+      thumbQueue.push(start);
+    }
+  });
+}
 
 export async function checkGooglePhotosInstalled(): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return false;
@@ -187,9 +210,9 @@ export async function listNativeMediaItems(
   albumId: string,
   offset: number,
   limit = 90
-): Promise<{ items: GalleryItem[]; total: number; hasMore: boolean }> {
+): Promise<{ items: GalleryItem[]; total: number; nextOffset?: number; hasMore: boolean }> {
   if (!Capacitor.isNativePlatform()) {
-    return { items: [], total: 0, hasMore: false };
+    return { items: [], total: 0, nextOffset: 0, hasMore: false };
   }
   return GalleryPicker.listMediaItems({ mode, albumId, offset, limit });
 }
@@ -197,14 +220,16 @@ export async function listNativeMediaItems(
 export async function fetchNativeThumbnail(
   id: string,
   mode: MediaKind,
-  size = 280
+  size = 220
 ): Promise<string | null> {
   if (!id || !Capacitor.isNativePlatform()) return null;
   const key = `${mode === 'video' ? 'v' : 'i'}_${id}_${size}`;
   const hit = jsThumbCache.get(key);
   if (hit) return hit;
   try {
-    const res = await GalleryPicker.getMediaThumbnail({ id, mode, size });
+    const res = await runWithThumbLimit(() =>
+      GalleryPicker.getMediaThumbnail({ id, mode, size })
+    );
     if (res?.dataUrl) {
       if (jsThumbCache.size >= JS_THUMB_CACHE_MAX) {
         const firstKey = jsThumbCache.keys().next().value;

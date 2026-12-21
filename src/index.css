@@ -253,7 +253,6 @@
 
 /* Seamless edge-free ambient Material You wash (zero circles or hard shapes) */
 .ios-ambient-bg {
-  position: relative;
   background-color: var(--wm-bg);
   color: var(--wm-fg);
   background-image:

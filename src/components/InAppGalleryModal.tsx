@@ -76,6 +76,7 @@ const COPY: Record<
     webDesc: string;
     chooseFile: string;
     otherApp: string;
+    loadMore: string;
   }
 > = {
   es: {
@@ -98,6 +99,7 @@ const COPY: Record<
     webDesc: 'Toca + para añadir fotos y aparecerán aquí mismo.',
     chooseFile: 'Elegir del dispositivo',
     otherApp: 'Otra app',
+    loadMore: 'Cargar más',
   },
   en: {
     photos: 'Photos',
@@ -119,6 +121,7 @@ const COPY: Record<
     webDesc: 'Tap + to add media and it will appear right here.',
     chooseFile: 'Choose from device',
     otherApp: 'Other app',
+    loadMore: 'Load more',
   },
   pt: {
     photos: 'Fotos',
@@ -140,6 +143,7 @@ const COPY: Record<
     webDesc: 'Toque em + para adicionar arquivos aqui.',
     chooseFile: 'Escolher do aparelho',
     otherApp: 'Outro app',
+    loadMore: 'Carregar mais',
   },
 };
 
@@ -191,6 +195,8 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
     const scrollRef = useRef<HTMLDivElement>(null);
     const sentinelRef = useRef<HTMLDivElement>(null);
     const loadSeqRef = useRef(0);
+    const nextOffsetRef = useRef(0);
+    const loadingMoreRef = useRef(false);
 
     const activeAlbum = albums.find((a) => a.id === selectedAlbumId) || {
       id: 'all',
@@ -235,26 +241,45 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
     const fetchPage = useCallback(
       async (albumId: string, offset: number, replace: boolean) => {
         if (!isNative) return;
+        if (!replace && loadingMoreRef.current) return;
         const seq = ++loadSeqRef.current;
+        loadingMoreRef.current = true;
         setIsLoadingItems(true);
         setErrorMsg(null);
         try {
-          const res = await listNativeMediaItems(mode, albumId, offset, 90);
+          const res = await listNativeMediaItems(mode, albumId, offset, 60);
           if (seq !== loadSeqRef.current) return;
           setTotalItems(res.total);
           setHasMore(res.hasMore);
-          setItems((prev) => (replace ? res.items : [...prev, ...res.items]));
+          nextOffsetRef.current =
+            typeof res.nextOffset === 'number'
+              ? res.nextOffset
+              : offset + res.items.length;
+          setItems((prev) => {
+            if (replace) return res.items;
+            const seen = new Set(prev.map((p) => p.id));
+            const uniqueNew = res.items.filter((it) => !seen.has(it.id));
+            return uniqueNew.length > 0 ? [...prev, ...uniqueNew] : prev;
+          });
         } catch {
           if (seq !== loadSeqRef.current) return;
           setErrorMsg(copy.noItems);
         } finally {
           if (seq === loadSeqRef.current) {
+            loadingMoreRef.current = false;
             setIsLoadingItems(false);
           }
         }
       },
       [isNative, mode, copy.noItems]
     );
+
+    const loadNextPage = useCallback(() => {
+      if (!isNative || view !== 'grid' || !hasMore || loadingMoreRef.current || isLoadingItems) {
+        return;
+      }
+      void fetchPage(selectedAlbumId, nextOffsetRef.current, false);
+    }, [isNative, view, hasMore, isLoadingItems, selectedAlbumId, fetchPage]);
 
     const loadGallery = useCallback(async () => {
       if (!isNative) {
@@ -274,6 +299,8 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
         if (status === 'denied') {
           setAlbums([]);
           setItems([]);
+          nextOffsetRef.current = 0;
+          setHasMore(false);
           setIsLoadingAlbums(false);
           return;
         }
@@ -282,6 +309,7 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
         setTotalItems(albumRes.totalCount);
         setSelectedAlbumId('all');
         setCameFromAlbums(false);
+        nextOffsetRef.current = 0;
         await fetchPage('all', 0, true);
       } catch {
         setPermStatus('denied');
@@ -300,6 +328,8 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
       setErrorMsg(null);
       setIsOpeningId(null);
       setIsLaunchingExternal(false);
+      nextOffsetRef.current = 0;
+      loadingMoreRef.current = false;
       void loadGallery();
     }, [open, mode, loadGallery]);
 
@@ -310,29 +340,42 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
         setSelectedAlbumId(albumId);
         setCameFromAlbums(fromAlbumsGrid);
         setView('grid');
+        nextOffsetRef.current = 0;
+        loadingMoreRef.current = false;
         if (scrollRef.current) scrollRef.current.scrollTop = 0;
         void fetchPage(albumId, 0, true);
       },
       [fetchPage]
     );
 
-    // Infinite scroll sentinel for large libraries
+    // Infinite scroll sentinel for large libraries (paired with onScroll fallback below)
     useEffect(() => {
       if (!open || !isNative || view !== 'grid' || !hasMore || isLoadingItems) return;
       const node = sentinelRef.current;
       const root = scrollRef.current;
-      if (!node) return;
+      if (!node || !root) return;
       const obs = new IntersectionObserver(
         (entries) => {
-          if (entries.some((e) => e.isIntersecting) && !isLoadingItems && hasMore) {
-            void fetchPage(selectedAlbumId, items.length, false);
+          if (entries.some((e) => e.isIntersecting)) {
+            loadNextPage();
           }
         },
-        { root, rootMargin: '320px' }
+        { root, rootMargin: '500px' }
       );
       obs.observe(node);
       return () => obs.disconnect();
-    }, [open, isNative, view, hasMore, isLoadingItems, selectedAlbumId, items.length, fetchPage]);
+    }, [open, isNative, view, hasMore, isLoadingItems, items.length, loadNextPage]);
+
+    const handleContainerScroll = useCallback(
+      (e: React.UIEvent<HTMLDivElement>) => {
+        if (!isNative || view !== 'grid' || !hasMore || isLoadingItems) return;
+        const el = e.currentTarget;
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 600) {
+          loadNextPage();
+        }
+      },
+      [isNative, view, hasMore, isLoadingItems, loadNextPage]
+    );
 
     const handlePickItem = useCallback(
       async (item: GalleryItem) => {
@@ -402,8 +445,8 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
         : activeAlbum.name;
 
     const rootClass = embedded
-      ? 'min-h-screen flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none relative'
-      : 'fixed inset-0 z-50 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none';
+      ? 'fixed inset-0 z-10 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none overflow-hidden'
+      : 'fixed inset-0 z-50 flex flex-col ios-ambient-bg text-[var(--wm-fg)] select-none overflow-hidden';
 
     return (
       <div
@@ -413,7 +456,7 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
         aria-label={headerTitle}
       >
         {/* Minimalist Liquid Glass Header */}
-        <header className="sticky top-0 z-20 wm-header shrink-0">
+        <header className="relative z-20 wm-header shrink-0">
           <div className="max-w-4xl mx-auto px-3.5 h-14 flex items-center justify-between gap-2">
             <button
               type="button"
@@ -550,10 +593,12 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
           )}
         </header>
 
-        {/* Scrollable Content */}
+        {/* Bounded Native-Feeling Scrollable Content */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto overscroll-contain max-w-4xl w-full mx-auto px-2.5 sm:px-4 pt-2 pb-24"
+          onScroll={handleContainerScroll}
+          style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y max-w-4xl w-full mx-auto px-2.5 sm:px-4 pt-2 pb-28"
         >
           {errorMsg && (
             <div className="mx-1 mb-2.5 px-4 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/30 text-red-700 dark:text-red-200 text-xs text-center">
@@ -699,6 +744,7 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
                         key={alb.id}
                         type="button"
                         onClick={() => handleSelectAlbum(alb.id, true)}
+                        style={{ touchAction: 'pan-y' }}
                         className="rounded-[22px] ios-glass p-2 flex flex-col gap-2 text-left active:scale-[0.97] transition-transform cursor-pointer"
                       >
                         <div className="w-full aspect-square rounded-[16px] overflow-hidden bg-black/[0.04] dark:bg-white/[0.05] relative">
@@ -706,7 +752,7 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
                             <LazyThumb
                               id={alb.coverId}
                               mode={mode}
-                              size={320}
+                              size={280}
                               rootRef={scrollRef}
                               alt={label}
                             />
@@ -760,12 +806,13 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
                           type="button"
                           onClick={() => void handlePickItem(item)}
                           disabled={Boolean(isOpeningId) || isLaunchingExternal}
+                          style={{ touchAction: 'pan-y' }}
                           className="relative aspect-square rounded-[16px] overflow-hidden bg-black/[0.05] dark:bg-white/[0.06] border border-white/50 dark:border-white/10 active:scale-[0.95] transition-transform cursor-pointer"
                         >
                           <LazyThumb
                             id={item.id}
                             mode={mode}
-                            size={260}
+                            size={220}
                             rootRef={scrollRef}
                             alt={item.name}
                           />
@@ -787,14 +834,22 @@ export const InAppGalleryModal = React.forwardRef<InAppGalleryHandle, InAppGalle
                     })}
                   </div>
 
-                  {/* Pagination sentinel */}
+                  {/* Pagination sentinel + manual fallback button */}
                   {hasMore && (
                     <div
                       ref={sentinelRef}
-                      className="h-14 flex items-center justify-center text-xs text-[var(--wm-fg-muted)]"
+                      className="py-5 flex items-center justify-center text-xs text-[var(--wm-fg-muted)]"
                     >
-                      {isLoadingItems && (
-                        <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                      {isLoadingItems ? (
+                        <span className="w-5 h-5 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={loadNextPage}
+                          className="px-5 min-h-[38px] rounded-full ios-glass-pill text-xs font-semibold text-[var(--wm-fg)] cursor-pointer active:scale-95 transition-transform"
+                        >
+                          {copy.loadMore} ({Math.max(0, totalItems - items.length)})
+                        </button>
                       )}
                     </div>
                   )}
